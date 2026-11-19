@@ -4,7 +4,7 @@
    - El contenido guardado se sanea antes de publicarse para evitar inyección de scripts. */
 (function(){
   'use strict';
-  var KEY='srl_site_edits_v1', TABLE='site_content';
+  var KEY='srl_site_edits_v2', TABLE='site_content';
   var TEXT_SEL=[
     'main h1','main h2','main h3','main .eyebrow','main .hero-lead','main .sec-intro',
     'main .lead','main .person-badge','main .person-role','main .person-bio','main .person-tags li',
@@ -72,8 +72,9 @@
       var changed=false;
       r.data.forEach(function(row){
         if(!row||typeof row.key!=='string') return;
-        if(/^t\d+$/.test(row.key)){ data.text[row.key]=row.value; changed=true; }
-        else if(/^i\d+$/.test(row.key)){ data.images[row.key]=safeImage(row.value); changed=true; }
+        var m=/^v2_([ti]\d+)$/.exec(row.key); if(!m) return;
+        if(m[1][0]==='t'){ data.text[m[1]]=row.value; changed=true; }
+        else { data.images[m[1]]=safeImage(row.value); changed=true; }
       });
       if(changed){ apply(); writeLocal(); }
     }).catch(function(){});
@@ -92,8 +93,8 @@
     writeLocal();
     if(!(window.SRL&&window.SRL.sb)){ status('Guardado en este navegador.'); return; }
     var rows=[];
-    Object.keys(data.text).forEach(function(k){ rows.push({key:k,value:data.text[k]}); });
-    Object.keys(data.images).forEach(function(k){ if(safeImage(data.images[k])) rows.push({key:k,value:data.images[k]}); });
+    Object.keys(data.text).forEach(function(k){ rows.push({key:'v2_'+k,value:data.text[k]}); });
+    Object.keys(data.images).forEach(function(k){ if(safeImage(data.images[k])) rows.push({key:'v2_'+k,value:data.images[k]}); });
     if(!rows.length){ status('No hay cambios que guardar.'); return; }
     status('Guardando…');
     window.SRL.sb.from(TABLE).upsert(rows,{onConflict:'key'}).then(function(r){
