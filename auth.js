@@ -18,11 +18,15 @@
   sb.auth.onAuthStateChange(function(ev){ if(ev==='SIGNED_OUT') toLogin(); });
   sb.auth.getSession().then(async function(r){
     var s=r.data&&r.data.session; if(!s){ toLogin(); return; }
-    var p=null; try{ p=(await sb.from('profiles').select('nombre,rol').eq('id',s.user.id).maybeSingle()).data; }catch(e){}
+    var p=null; try{ p=(await sb.from('profiles').select('*').eq('id',s.user.id).maybeSingle()).data; }catch(e){}
     var admin=!!(p&&p.rol==='admin'), nombre=(p&&p.nombre)||s.user.email.split('@')[0];
     SRL.user={id:s.user.id,email:s.user.email,nombre:nombre,rol:admin?'admin':'miembro'};
     if(need==='admin'&&!admin){ location.replace('portal.html'); return; }
+    if(p&&p.aprobado===false&&!admin){ ready(function(){ document.documentElement.classList.remove('auth-pending');
+      document.body.innerHTML='<p style="font:16px system-ui;padding:40px">Tu cuenta está pendiente de aprobación. <a href="index.html">Volver al inicio</a></p>'; }); return; }
     ready(function(){
+      if(p&&(p.es_general||p.rol==='coordinador'||p.rol==='especialidad')){ var l=document.createElement('a'); l.href='especialidad.html'; l.textContent='Mi panel';
+        l.style.cssText='position:fixed;right:16px;bottom:16px;z-index:99;background:#0a7b94;color:#fff;padding:10px 16px;border-radius:6px'; document.body.appendChild(l); }
       var ini=nombre.split(/\s+/).filter(Boolean).slice(0,2).map(function(w){return w[0].toUpperCase();}).join('');
       qsa('[data-user-name]').forEach(function(e){e.textContent=nombre;});
       qsa('[data-user-av]').forEach(function(e){e.textContent=ini;});

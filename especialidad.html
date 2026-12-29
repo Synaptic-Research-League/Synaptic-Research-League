@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Especialidad · Synaptic Research League</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:760px;margin:0 auto;padding:20px;color:#10222f}h1,h2{color:#0e283a}input,select,textarea,button{font:inherit;padding:8px;margin:4px 0;max-width:100%}textarea{width:100%;box-sizing:border-box;min-height:160px}#txt{white-space:pre-wrap}button{background:#0a7b94;color:#fff;border:0;cursor:pointer}[hidden]{display:none}</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script></head><body>
+<a href="index.html">Inicio</a> · <a href="acceso.html">Entrar</a>
+<p><label>Especialidad <select id="sel"></select></label></p>
+<p id="yo"></p><h1 id="h"></h1><div id="txt"></div>
+<div id="ed" hidden><textarea id="ta" aria-label="Contenido de la página"></textarea><button id="save">Guardar contenido</button></div>
+<h2 id="hc"></h2><ul id="list"></ul>
+<form id="fc" hidden><input type="date" name="fecha" required> <input name="nombre" placeholder="Congreso" required> <input name="lugar" placeholder="Lugar"> <button>Añadir congreso</button></form>
+<section id="cg" hidden><h2>Subcoordinadores de esta especialidad</h2><ul id="subs"></ul><select id="who"></select> <button id="add">Nombrar</button></section>
+<div id="priv" hidden>
+<h2>Publicaciones</h2><ul id="pubs"></ul><form id="fp"><input name="t" placeholder="Título" required> <input name="a" placeholder="Autores"> <input name="v" placeholder="Revista o congreso"> <button>Publicar</button></form>
+<h2>Manuscritos y documentos</h2><ul id="docs"></ul><form id="fd"><input name="titulo" placeholder="Título" required> <input type="file" name="file" required> <button>Subir</button></form>
+<h2>Mis fechas</h2><ul id="dates"></ul><form id="ff"><input type="date" name="fecha" required> <input name="nombre" placeholder="Actividad" required> <button>Añadir fecha</button></form>
+<h2>Miembros por aprobar</h2><ul id="pend"></ul></div>
+<section id="gen" hidden><h2>Cargos de la plancha</h2><ul id="plan"></ul><select id="gwho" aria-label="Persona"></select> <select id="gcargo" aria-label="Cargo"></select> <button id="gadd">Asignar</button></section>
+<p id="msg" role="status"></p>
+<script>
+const sb=supabase.createClient('https://ncikqsyqyivdmtvtpidn.supabase.co','sb_publishable_Esscr4NHrxRf1Hq0vulvzw_7VoVd5AV');
+const ESP=['Cardiología','Gastroenterología','Cirugía General','Cirugía Pediátrica','Hematología','Psiquiatría','Traumatología y Ortopedia','Ginecología y Obstetricia','Oncología','Endocrinología','Otorrinolaringología','Nefrología','Infectología','Neurociencias','Pediatría'];
+const $=id=>document.getElementById(id), q=new URLSearchParams(location.search).get('e');
+let E=ESP.includes(q)?q:ESP[0], YEAR=new Date().getFullYear();
+ESP.forEach(e=>$('sel').add(new Option(e,e,false,e===E)));
+$('sel').onchange=()=>location.search='?e='+encodeURIComponent($('sel').value);
+const CARGOS=['Coordinador de Finanzas','Coordinadora Académica','Coordinadora de Subgrupos','Coordinadora de Documentación y Redacción Científica','Coordinadora de Relaciones Públicas'];
+const folder=()=>E.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ /g,'-');
+const say=t=>$('msg').textContent=t;
+const check=r=>{say(r.error?'No se pudo completar: '+r.error.message:'Guardado.');return !r.error;};
+function li(ul,text,label,fn){const l=document.createElement('li');l.textContent=text+' ';if(fn){const b=document.createElement('button');b.textContent=label;b.onclick=fn;l.append(b);}$(ul).append(l);}
+let edit=false, level=0;
+async function load(){
+  const p=await sb.from('especialidad_paginas').select('contenido').eq('slug',E).maybeSingle();
+  if(p.error)return say('Falta ejecutar cargos.sql en Supabase.');
+  $('txt').textContent=$('ta').value=p.data?p.data.contenido:'';
+  $('hc').textContent='Congresos '+YEAR;
+  const c=await sb.from('congresos').select('*').eq('slug',E).gte('fecha',YEAR+'-01-01').lte('fecha',YEAR+'-12-31').order('fecha');
+  $('list').textContent='';
+  (c.data||[]).forEach(x=>li('list',x.fecha+' · '+x.nombre+(x.lugar?' · '+x.lugar:''),'Quitar',edit&&(async()=>{if(check(await sb.from('congresos').delete().eq('id',x.id)))load();})));
+  if(!(c.data||[]).length)li('list','Aún no hay congresos registrados.');
+}
+async function rows(table,ul,text,extra){
+  const r=await sb.from(table).select('*').eq(table==='publicaciones'?'especialidad':'slug',E);
+  $(ul).textContent='';
+  (r.data||[]).forEach(x=>{li(ul,text(x),'Quitar',async()=>{if(!confirm('¿Quitar este elemento?'))return;
+    if(check(await sb.from(table).delete().eq('id',x.id))){if(x.path)await sb.storage.from('especialidades').remove([x.path]);panel();}});
+    if(extra)extra(x,$(ul).lastChild);});
+}
+async function panel(){
+  $('priv').hidden=!edit;
+  if(edit){
+    rows('publicaciones','pubs',x=>x.t+(x.v?' · '+x.v:''));
+    rows('esp_fechas','dates',x=>x.fecha+' · '+x.nombre);
+    rows('esp_documentos','docs',x=>x.titulo,(x,l)=>{const b=document.createElement('button');b.textContent='Descargar';
+      b.onclick=async()=>{const r=await sb.storage.from('especialidades').createSignedUrl(x.path,60,{download:true});if(r.data)location.href=r.data.signedUrl;else check(r);};l.append(' ',b);});
+  }
+  const p=await sb.rpc('pendientes'); $('pend').textContent='';
+  (p.data||[]).forEach(u=>li('pend',(u.nombre||'')+' '+u.email,'Aprobar',async()=>{if(check(await sb.rpc('aprobar',{target:u.id})))panel();}));
+}
+function send(id,fn){$(id).onsubmit=async e=>{e.preventDefault();const r=await fn(Object.fromEntries(new FormData(e.target)));if(check(r)){e.target.reset();panel();}};}
+send('fp',f=>sb.from('publicaciones').insert({...f,especialidad:E}));
+send('ff',f=>sb.from('esp_fechas').insert({...f,slug:E}));
+send('fd',async f=>{const path=folder()+'/'+Date.now()+'.'+f.file.name.split('.').pop().replace(/\W/g,'');
+  const u=await sb.storage.from('especialidades').upload(path,f.file); if(u.error)return u;
+  return sb.from('esp_documentos').insert({slug:E,titulo:f.titulo,path});});
+function general(list){
+  $('gen').hidden=false; $('plan').textContent=''; $('gwho').textContent=''; $('gcargo').textContent='';
+  [...CARGOS,'Administrador','Miembro'].forEach(c=>$('gcargo').add(new Option(c)));
+  const set=async(id,rol,cargo)=>{if(check(await sb.rpc('admin_set_cargo',{target:id,nuevo_rol:rol,esp:cargo})))cargos();};
+  list.forEach(u=>{const n=u.nombre||u.email; $('gwho').add(new Option(n,u.id));
+    if(u.cargo||u.rol==='admin')li('plan',n+' · '+(u.cargo||'Administrador'),'Quitar',()=>set(u.id,'estudiante',null));});
+  $('gadd').onclick=()=>{const c=$('gcargo').value;if(!$('gwho').value)return;
+    c==='Administrador'?set($('gwho').value,'admin',null):c==='Miembro'?set($('gwho').value,'estudiante',null):set($('gwho').value,'coordinador',c);};
+}
+async function cargos(){
+  const r=await sb.rpc('listar_cargos'); if(r.error)return;
+  $('cg').hidden=false; $('subs').textContent=''; $('who').textContent='';
+  const set=async(id,rol)=>{if(check(await sb.rpc('admin_set_cargo',{target:id,nuevo_rol:rol,esp:E})))cargos();};
+  if(level===4)general(r.data);
+  r.data.forEach(u=>{const n=u.nombre||u.email;
+    if(u.rol==='especialidad'&&u.especialidad===E)li('subs',n,'Quitar',()=>set(u.id,'estudiante'));
+    else if(u.rol==='estudiante'||u.rol==='especialidad')$('who').add(new Option(n+(u.especialidad?' ('+u.especialidad+')':''),u.id));});
+  $('add').onclick=()=>$('who').value&&set($('who').value,'especialidad');
+}
+(async()=>{
+  const {data:{session}}=await sb.auth.getSession();
+  if(session){
+    const me=(await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle()).data||{};
+    level=me.rol==='admin'?(me.es_general?4:3):me.rol==='coordinador'?2:me.rol==='especialidad'?1:0;
+    if(!q&&ESP.includes(me.especialidad)){E=me.especialidad;$('sel').value=E;}
+    $('yo').textContent=level===4?'Coordinador General':me.cargo||(level===1?'Subcoordinación de especialidad':'');
+    const r=await sb.rpc('edita_especialidad',{s:E}); edit=r.data===true;
+    $('ed').hidden=$('fc').hidden=!edit;
+    if(level){cargos();panel();}
+  }
+  $('h').textContent=E;
+  load();
+})();
+$('save').onclick=async()=>{if(check(await sb.from('especialidad_paginas').upsert({slug:E,contenido:$('ta').value})))load();};
+$('fc').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));if(check(await sb.from('congresos').insert({...f,slug:E}))){e.target.reset();load();}};
+</script></body></html>
