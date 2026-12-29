@@ -1616,7 +1616,7 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
         var rl = profile.querySelector('[data-profile-role]');
         if(av) av.textContent = initialsOf(u.nombre);
         if(nm) nm.textContent = u.nombre;
-        if(rl) rl.textContent = u.rol === 'admin' ? 'Administrador' : 'Miembro de la liga';
+        if(rl) rl.textContent = u.etiqueta || 'Miembro de la liga';
       }
     }
   }

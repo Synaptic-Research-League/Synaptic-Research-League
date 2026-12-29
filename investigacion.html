@@ -669,7 +669,7 @@ async function loadTeam(){
   try{
     const {data,error}=await SRL.sb.from('profiles').select('*').order('nombre');
     if(error||!Array.isArray(data)||!data.length)return;
-    TEAM=data.map(p=>({id:p.id,nombre:p.nombre||p.id.slice(0,8),rol:p.rol==='admin'?'admin':'member',tipo:p.rol,cargo:p.cargo,esp:p.especialidad,general:p.es_general}));
+    TEAM=data.map(p=>({id:p.id,nombre:p.nombre||p.id.slice(0,8),rol:p.es_general||p.rol==='admin'||p.rol==='coordinador'?'admin':'member',tipo:p.rol,cargo:p.cargo,esp:p.especialidad,general:p.es_general}));
     if(!TEAM.some(t=>t.id===SRL.user.id))TEAM.unshift({id:SRL.user.id,nombre:ME,rol:SRL.user.rol});
     render();
   }catch(e){}
@@ -687,7 +687,7 @@ function applyMode(){
   const av=document.getElementById('userAv');
   if(av)av.textContent=ME.split(' ').filter(w=>/^[A-ZÁÉÍÓÚ]/.test(w)).slice(-2).map(w=>w[0]).join('')||'MS';
   const nm=document.getElementById('userName');if(nm)nm.textContent=ME;
-  const rl=document.getElementById('userRole');if(rl)rl.textContent=isAdmin()?'Administrador · acceso total':'Miembro de la liga';
+  const rl=document.getElementById('userRole');if(rl)rl.textContent=SRL.user.etiqueta;
 }
 function setMode(m){
   if(m==='admin'&&!isAdmin()){toast('Tu cuenta no tiene permisos de administración.');return;}
@@ -1341,7 +1341,7 @@ function initials(n){
 }
 const CARGOS=['Coordinador de Finanzas','Coordinadora Académica','Coordinadora de Subgrupos','Coordinadora de Documentación y Redacción Científica','Coordinadora de Relaciones Públicas'];
 const soyGeneral=()=>!!TEAM.find(x=>x.id===SRL.user.id&&x.general);
-const cargoDe=t=>t.general?'Coordinador General':t.cargo||(t.tipo==='admin'||t.rol==='admin'?'Administrador':t.tipo==='especialidad'?'Subcoordinación · '+t.esp:'Miembro');
+const cargoDe=t=>t.general?'Coordinador General':(t.tipo==='especialidad'?'Coordinador de subgrupo · '+t.esp:t.rol==='admin'?t.cargo||(t.tipo==='coordinador'?'Coordinador':'Administrador'):'Miembro');
 const opcionesCargo=t=>{const actual=cargoDe(t);return [...new Set([actual,'Miembro','Administrador',...CARGOS])].map(c=>`<option ${c===actual?'selected':''}>${esc(c)}</option>`).join('');};
 function vEquipo(){
   const admins=TEAM.filter(t=>t.rol==='admin').length;
@@ -1364,14 +1364,14 @@ function vEquipo(){
         const admin=t.rol==='admin';
         const me=t.nombre===ME;
         return `<tr>
-          <td><div class="person-cell"><span class="avatar">${initials(t.nombre)}</span><div><b>${esc(t.nombre)}</b>${me?' <span class="you-tag">Tú</span>':''}<small>${admin?'Acceso completo al panel':'Miembro · solo lectura'}</small></div></div></td>
+          <td><div class="person-cell"><span class="avatar">${initials(t.nombre)}</span><div><b>${esc(t.nombre)}</b>${me?' <span class="you-tag">Tú</span>':''}<small>${admin?'Acceso completo al panel':t.tipo==='especialidad'?'Edita su subgrupo':'Miembro · solo lectura'}</small></div></div></td>
           <td><span class="role-pill ${admin?'admin':''}">${esc(cargoDe(t))}</span></td>
           <td class="n"><div class="role-actions">${me||t.general?'<span class="sm mut">No se puede cambiar</span>':!soyGeneral()?'<span class="sm mut">Solo el Coordinador General</span>':`<select data-cargo data-user="${esc(t.id)}" aria-label="Cargo de ${esc(t.nombre)}">${opcionesCargo(t)}</select>`}</div></td>
         </tr>`;
       }).join('')}</tbody>
     </table></div>
   </section>
-  <p class="note" style="margin-top:18px">Los roles se guardan en la tabla <b>profiles</b> de Supabase y se aplican la próxima vez que la persona inicie sesión. Solo el Coordinador General puede cambiar cargos.</p>`;
+  <p class="note" style="margin-top:18px">Los roles se guardan en la tabla <b>profiles</b> de Supabase y se aplican la próxima vez que la persona inicie sesión. Solo el Coordinador General puede cambiar coordinadores. Todos los coordinadores pueden <a href="especialidad.html">nombrar o quitar coordinadores de subgrupo</a>.</p>`;
 }
 
 /* ===== Vista: sitio y formularios ===== */

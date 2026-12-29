@@ -77,9 +77,9 @@ async function cargos(){
   const {data:{session}}=await sb.auth.getSession();
   if(session){
     const me=(await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle()).data||{};
-    level=me.rol==='admin'?(me.es_general?4:3):me.rol==='coordinador'?2:me.rol==='especialidad'?1:0;
+    level=me.es_general?4:me.rol==='admin'?3:me.rol==='coordinador'?2:me.rol==='especialidad'?1:0;
     if(!q&&ESP.includes(me.especialidad)){E=me.especialidad;$('sel').value=E;}
-    $('yo').textContent=level===4?'Coordinador General':me.cargo||(level===1?'Subcoordinación de especialidad':'');
+    $('yo').textContent=level===4?'Coordinador General':(level===1?'Coordinador de subgrupo · '+me.especialidad:me.cargo||'');
     const r=await sb.rpc('edita_especialidad',{s:E}); edit=r.data===true;
     $('ed').hidden=$('fc').hidden=!edit;
     if(level){cargos();panel();}

@@ -19,18 +19,20 @@
   sb.auth.getSession().then(async function(r){
     var s=r.data&&r.data.session; if(!s){ toLogin(); return; }
     var p=null; try{ p=(await sb.from('profiles').select('*').eq('id',s.user.id).maybeSingle()).data; }catch(e){}
-    var admin=!!(p&&p.rol==='admin'), nombre=(p&&p.nombre)||s.user.email.split('@')[0];
-    SRL.user={id:s.user.id,email:s.user.email,nombre:nombre,rol:admin?'admin':'miembro'};
+    var nombre=(p&&p.nombre)||s.user.email.split('@')[0];
+    var rol=p&&p.rol, general=!!(p&&p.es_general);
+    var admin=general||rol==='admin'||rol==='coordinador';
+    var etiqueta=general?'Coordinador General'
+      :rol==='coordinador'?(p.cargo||'Coordinador')
+      :rol==='especialidad'?'Coordinador de subgrupo'+(p.especialidad?' · '+p.especialidad:'')
+      :rol==='admin'?(p.cargo||'Administrador'):'Miembro';
+    SRL.user={id:s.user.id,email:s.user.email,nombre:nombre,rol:admin?'admin':'miembro',etiqueta:etiqueta};
     if(need==='admin'&&!admin){ location.replace('portal.html'); return; }
-    if(p&&p.aprobado===false&&!admin){ ready(function(){ document.documentElement.classList.remove('auth-pending');
-      document.body.innerHTML='<p style="font:16px system-ui;padding:40px">Tu cuenta está pendiente de aprobación. <a href="index.html">Volver al inicio</a></p>'; }); return; }
     ready(function(){
-      if(p&&(p.es_general||p.rol==='coordinador'||p.rol==='especialidad')){ var l=document.createElement('a'); l.href='especialidad.html'; l.textContent='Mi panel';
-        l.style.cssText='position:fixed;right:16px;bottom:16px;z-index:99;background:#0a7b94;color:#fff;padding:10px 16px;border-radius:6px'; document.body.appendChild(l); }
       var ini=nombre.split(/\s+/).filter(Boolean).slice(0,2).map(function(w){return w[0].toUpperCase();}).join('');
       qsa('[data-user-name]').forEach(function(e){e.textContent=nombre;});
       qsa('[data-user-av]').forEach(function(e){e.textContent=ini;});
-      qsa('[data-user-role]').forEach(function(e){e.textContent=admin?'Administrador':'Miembro';});
+      qsa('[data-user-role]').forEach(function(e){e.textContent=etiqueta;});
       qsa('[data-auth-only]').forEach(function(e){e.hidden=false;});
       qsa('[data-admin-only]').forEach(function(e){e.hidden=!admin;});
       qsa('[data-logout]').forEach(function(b){b.addEventListener('click',function(){SRL.signOut();});});

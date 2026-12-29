@@ -34,11 +34,17 @@
       if(!session){ announce(null); return; }
       var perfil=null;
       try{
-        perfil=(await sb.from('profiles').select('nombre,rol').eq('id',session.user.id).maybeSingle()).data;
+        perfil=(await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle()).data;
       }catch(e){}
       var nombre=(perfil&&perfil.nombre)||session.user.email.split('@')[0];
-      var admin=!!(perfil&&perfil.rol==='admin');
-      announce({id:session.user.id,email:session.user.email,nombre:nombre,rol:admin?'admin':'miembro'});
+      var p=perfil;
+      var rol=p&&p.rol, general=!!(p&&p.es_general);
+      var admin=general||rol==='admin'||rol==='coordinador';
+      var etiqueta=general?'Coordinador General'
+        :rol==='coordinador'?(p.cargo||'Coordinador')
+        :rol==='especialidad'?'Coordinador de subgrupo'+(p.especialidad?' · '+p.especialidad:'')
+        :rol==='admin'?(p.cargo||'Administrador'):'Miembro';
+      announce({id:session.user.id,email:session.user.email,nombre:nombre,rol:admin?'admin':'miembro',etiqueta:etiqueta});
     }catch(e){
       announce(null);
     }finally{ busy=false; }
