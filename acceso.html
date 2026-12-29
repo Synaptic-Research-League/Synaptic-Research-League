@@ -29,10 +29,8 @@ main{flex:1;display:grid;place-items:center;padding:24px 20px 64px}
 <header class="ah"><a href="index.html"><img src="emblema.png" alt="">Synaptic Research League</a></header>
 <main><section class="ac">
   <div id="vLogin">
-    <div class="tabs" role="tablist"><button type="button" id="tL" role="tab" aria-selected="true">Entrar</button><button type="button" id="tS" role="tab" aria-selected="false">Crear cuenta</button></div>
-    <h1 id="t">Entrar</h1><p class="s" id="s">Usa el correo con el que te registraste.</p>
+    <h1 id="t">Entrar</h1><p class="s" id="s">Usa el correo de tu cuenta. Las cuentas las crea la coordinación de la liga.</p>
     <form id="f" novalidate>
-      <div id="nf" hidden><label for="nom">Nombre completo</label><input id="nom" autocomplete="name" maxlength="120"></div>
       <label for="em">Correo electrónico</label><input id="em" type="email" autocomplete="email" required>
       <label for="pw">Contraseña</label><input id="pw" type="password" autocomplete="current-password" minlength="8" required>
       <button class="btn" type="submit" id="go">Entrar</button>
@@ -47,14 +45,14 @@ main{flex:1;display:grid;place-items:center;padding:24px 20px 64px}
     <div id="msg2" role="status" aria-live="polite"></div>
   </div>
 </section></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
 const URL_='https://ncikqsyqyivdmtvtpidn.supabase.co', KEY_='sb_publishable_Esscr4NHrxRf1Hq0vulvzw_7VoVd5AV';
 const $=i=>document.getElementById(i);
 const sb=window.supabase?supabase.createClient(URL_,KEY_):null;
 const q=new URLSearchParams(location.search).get('next')||'';
 const dest=/^[a-z0-9_-]+\.html$/i.test(q)?q:'portal.html';
-let mode='login', recovering=/type=recovery/.test(location.hash);
+let recovering=/type=recovery/.test(location.hash);
 const say=(el,t,k)=>{el.replaceChildren();if(!t)return;const d=document.createElement('div');d.className='m '+k;d.textContent=t;el.append(d)};
 function friendly(err){
   console.error('Supabase:',err); const raw=(err&&err.message)||'', m=raw.toLowerCase();
@@ -70,19 +68,12 @@ function friendly(err){
   if(m.includes('password'))return 'La contraseña debe tener al menos 8 caracteres.';
   return 'No pudimos completar la acción. Detalle técnico: '+(raw||'sin detalle');
 }
-function setMode(m){mode=m;const s=m==='signup';$('tL').setAttribute('aria-selected',!s);$('tS').setAttribute('aria-selected',s);$('nf').hidden=!s;
-  $('t').textContent=s?'Crear cuenta':'Entrar';$('s').textContent=s?'Te enviaremos un correo para confirmar tu cuenta.':'Usa el correo con el que te registraste.';
-  $('go').textContent=s?'Crear cuenta':'Entrar';$('pw').autocomplete=s?'new-password':'current-password';$('fg').hidden=s;say($('msg'),'')}
-$('tL').onclick=()=>setMode('login');$('tS').onclick=()=>setMode('signup');
 $('f').addEventListener('submit',async e=>{e.preventDefault();if(!sb)return say($('msg'),'No se pudo cargar Supabase. Revisa tu conexión.','e');
   const email=$('em').value.trim(),password=$('pw').value;
   if(!email||password.length<8)return say($('msg'),'Escribe tu correo y una contraseña de al menos 8 caracteres.','e');
   $('go').disabled=true;say($('msg'),'');
   try{
-    if(mode==='signup'){const nombre=$('nom').value.trim();if(!nombre)return say($('msg'),'Escribe tu nombre completo.','e');
-      const{error}=await sb.auth.signUp({email,password,options:{data:{nombre},emailRedirectTo:location.origin+location.pathname}});if(error)throw error;
-      say($('msg'),'Cuenta creada. Revisa tu correo y confirma para poder entrar.','o');
-    }else{const{error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;location.replace(dest)}
+    const{error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;location.replace(dest);
   }catch(err){say($('msg'),friendly(err),'e')}finally{$('go').disabled=false}});
 $('fg').onclick=async()=>{if(!sb)return;const email=$('em').value.trim();if(!email)return say($('msg'),'Escribe tu correo y vuelve a pulsar “Olvidé mi contraseña”.','e');
   const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});

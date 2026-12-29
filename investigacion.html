@@ -437,7 +437,7 @@ dialog::backdrop{background:rgba(14,40,58,.45)}
   #toast{transition:none}
 }
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script src="auth.js" data-require="admin"></script>
 </head>
 <body>
@@ -595,11 +595,68 @@ const P=[];
 const LINEAS=['Cardiología','Cirugía General','Cirugía Pediátrica','Hematología','Psiquiatría','Traumatología y Ortopedia','Ginecología y Obstetricia','Oncología','Endocrinología','Otorrinolaringología','Nefrología','Infectología','Neurociencias','Pediatría'];
 const projName=a=>P[a.p]?P[a.p][0]:'Sin proyecto';
 const projArea=a=>P[a.p]?P[a.p][1]:'Sin área';
+const dOf=(a,s)=>{for(let i=a.h.length-1;i>=0;i--){if(a.h[i].s===s)return a.h[i].d;}return undefined;};
+const last=a=>a.h[a.h.length-1]||{s:a.st,d:HOY,n:''};
+const doiOf=a=>a.doi||(dOf(a,'acep')?'10.5555/srl.2026.'+(100+a.id):'');
+const yearOf=a=>(dOf(a,'env')||dOf(a,'publ')||last(a).d||HOY).slice(0,4);
+const stage=s=>PROG.includes(s)?'Sin enviar':s==='publ'?'Publicado oficialmente':ACC.includes(s)?'Aceptado, aún no publicado':s==='rech'||s==='ret'?'Cerrado':'Enviado, aún no aceptado';
 
 /* ===== Persistencia ===== */
 const KEY='srl_investigacion_v5';
 function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.v===5&&Array.isArray(o.articles))return o.articles;}catch(e){}return null;}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({v:5,articles:A}));}catch(e){}}
+/* Los manuscritos viven en Supabase (panel_articulos). El navegador solo guarda una copia si la nube no responde. */
+let cloudOk=false,SNAP=new Map(),cola=Promise.resolve();
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify({v:5,articles:A}));}catch(e){}}
+function save(){
+  if(!cloudOk){saveLocal();toast('Sin conexión con la nube: el cambio quedó solo en este navegador.');return cola;}
+  cola=cola.then(syncCloud).catch(err=>{console.error(err);saveLocal();toast('No se pudo guardar en la nube.');});
+  return cola;
+}
+async function syncCloud(){
+  const t=SRL.sb.from.bind(SRL.sb,'panel_articulos');
+  for(const a of A){
+    let json=JSON.stringify(a);
+    if(SNAP.get(a.id)===json)continue;
+    if(SNAP.has(a.id)){
+      const {error}=await t().update({data:a,updated_at:new Date().toISOString()}).eq('id',a.id);
+      if(error)throw error;
+    }else{
+      let error;
+      do{
+        ({error}=await t().insert({id:a.id,data:a}));
+        if(error&&error.code==='23505'){if(openId===a.id)openId=a.id+1;a.id++;}
+      }while(error&&error.code==='23505');
+      if(error)throw error;
+      json=JSON.stringify(a);
+    }
+    SNAP.set(a.id,json);
+  }
+  for(const id of [...SNAP.keys()]){
+    if(A.some(a=>a.id===id))continue;
+    const {error}=await t().delete().eq('id',id);
+    if(error)throw error;
+    SNAP.delete(id);
+  }
+}
+const normalize=a=>{if(!Array.isArray(a.au))a.au=[];if(!Array.isArray(a.h))a.h=[];if(!Array.isArray(a.x))a.x=[];if(!a.doi)a.doi='';return a;};
+async function loadCloud(){
+  try{
+    const {data,error}=await SRL.sb.from('panel_articulos').select('id,data').order('id');
+    if(error)throw error;
+    const remote=data.map(r=>normalize({...r.data,id:Number(r.id)}));
+    SNAP=new Map(remote.map(a=>[a.id,JSON.stringify(a)]));
+    /* Sube una sola vez lo que estaba guardado solo en este navegador */
+    const same=a=>remote.some(r=>r.t===a.t&&r.j===a.j);
+    const pending=(load()||[]).map(normalize).filter(a=>!same(a));
+    A=remote.concat(pending);cloudOk=true;
+    if(pending.length)await syncCloud();
+    try{localStorage.removeItem(KEY);}catch(e){}
+  }catch(err){
+    console.error(err);cloudOk=false;
+    toast('No se pudo cargar la nube. Ejecuta panel.sql en Supabase y recarga.');
+  }
+  render();
+}
 let A=load()||[];
 A.forEach(a=>{if(!Array.isArray(a.au))a.au=[];if(!Array.isArray(a.h))a.h=[];if(!Array.isArray(a.x))a.x=[];if(!a.doi)a.doi='';});
 
@@ -1425,10 +1482,11 @@ function vPublicaciones(){
 }
 
 /* ===== Cajón de detalle ===== */
+const byId=id=>A.find(a=>a.id===Number(id));
 let openId=null;
 function docsHtml(a){
   if(!a.x.length)return `<p class="sm mut" style="margin-top:8px">Aún no hay documentos en este manuscrito.</p>`;
-  return `<table class="docs"><tbody>${a.x.map((f,i)=>`<tr><td><div class="fname"><span class="ftype">${esc(f.type||typeOf(f.n))}</span><span>${esc(f.n)}</span></div><div class="it-sub">${kb(f.kb)} · ${fmt(f.date)}${f.up?' · añadido desde el panel':''}</div></td><td class="n" style="white-space:nowrap"><a href="#" data-rmdoc="${i}" style="color:#a92e2e">Quitar</a></td></tr>`).join('')}</tbody></table>`;
+  return `<table class="docs"><tbody>${a.x.map((f,i)=>`<tr><td><div class="fname"><span class="ftype">${esc(f.type||typeOf(f.n))}</span><span>${esc(f.n)}</span></div><div class="it-sub">${kb(f.kb)} · ${fmt(f.date)}${f.up?' · añadido desde el panel':''}</div></td><td class="n" style="white-space:nowrap">${f.path?`<a href="#" data-dldoc="${i}">Descargar</a> · `:'<span class="sm mut">Sin archivo: vuelve a subirlo</span> · '}<a href="#" data-rmdoc="${i}" style="color:#a92e2e">Quitar</a></td></tr>`).join('')}</tbody></table>`;
 }
 function histHtml(a){
   return `<ol class="hist">${a.h.slice().reverse().map(h=>`<li style="--c:${ST[h.s].c}"><div class="hd">${fmt(h.d)} · ${rel(h.d)}</div><b>${ST[h.s].n}</b>${h.n?`<p>${esc(h.n)}</p>`:''}</li>`).join('')}</ol>`;
@@ -1506,21 +1564,46 @@ function closeDrawer(){
   document.body.classList.remove('no-scroll');
   openId=null;
 }
-function removeDoc(i){
+const BUCKET='manuscritos',MAX_MB=25;
+const MIME={pdf:'application/pdf',doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',csv:'text/csv',zip:'application/zip',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg'};
+async function removeFiles(list){
+  const paths=list.map(f=>f.path).filter(Boolean);
+  if(!paths.length)return;
+  const {error}=await SRL.sb.storage.from(BUCKET).remove(paths);
+  if(error){console.error(error);toast('No se pudo borrar el archivo en la nube.');}
+}
+async function removeDoc(i){
   if(!requireAdmin('Solo administradores pueden quitar documentos.'))return;
   const a=byId(openId);if(!a||!a.x[i])return;
-  a.x.splice(i,1);save();render();openDrawer(a.id);toast('Documento eliminado del repositorio');
+  if(!confirm('¿Quitar este documento? Se borrará también de la nube.'))return;
+  const [f]=a.x.splice(i,1);await save();await removeFiles([f]);render();openDrawer(a.id);toast('Documento eliminado del repositorio');
+}
+async function downloadDoc(i){
+  const a=byId(openId),f=a&&a.x[i];if(!f||!f.path)return;
+  const {data,error}=await SRL.sb.storage.from(BUCKET).createSignedUrl(f.path,60,{download:f.n});
+  if(error){toast('No se pudo descargar el archivo.');return;}
+  location.assign(data.signedUrl);
+}
+async function addFiles(a,files){
+  let n=0;const fail=[];
+  for(const f of files){
+    const ext=(f.name.split('.').pop()||'').toLowerCase();
+    if(!MIME[ext]||f.size>MAX_MB*1024*1024){fail.push(f.name);continue;}
+    const path=crypto.randomUUID()+'.'+ext;
+    const {error}=await SRL.sb.storage.from(BUCKET).upload(path,f,{contentType:MIME[ext]});
+    if(error){console.error(error);fail.push(f.name);continue;}
+    a.x.push({n:f.name,type:typeOf(f.name),kb:Math.max(1,Math.round(f.size/1024)),date:HOY,up:true,path});
+    n++;
+  }
+  if(n)await save();
+  render();if(openId===a.id)openDrawer(a.id);
+  if(fail.length)toast('No se subió: '+fail.join(', ')+' (tipo no permitido, más de '+MAX_MB+' MB o error de conexión)');
+  else if(n)toast(n===1?'Documento subido':n+' documentos subidos');
 }
 function uploadFiles(files){
   if(!requireAdmin('Solo administradores pueden añadir documentos.'))return;
   const a=byId(openId);if(!a||!files||!files.length)return;
-  let n=0;
-  [...files].forEach(f=>{
-    a.x.push({n:f.name,type:typeOf(f.name),kb:Math.max(1,Math.round(f.size/1024)),date:HOY,up:true});
-    n++;
-  });
-  save();render();openDrawer(a.id);
-  toast(n===1?'Documento añadido':n+' documentos añadidos');
+  toast('Subiendo…');addFiles(a,[...files]);
 }
 
 /* ===== Avisos y diálogo ===== */
@@ -1578,7 +1661,7 @@ function deleteArticle(){
   if(!requireAdmin('Solo administradores pueden eliminar manuscritos.'))return;
   const a=byId(openId);if(!a)return;
   if(!confirm('¿Eliminar definitivamente este manuscrito y sus documentos del repositorio?'))return;
-  A=A.filter(x=>x.id!==a.id);save();closeDrawer();render();toast('Manuscrito eliminado del repositorio');
+  A=A.filter(x=>x.id!==a.id);save().then(()=>{if(cloudOk)removeFiles(a.x);});closeDrawer();render();toast('Manuscrito eliminado del repositorio');
 }
 async function deletePub(id){
   if(!requireAdmin('Solo administradores pueden quitar publicaciones.'))return;
@@ -1676,6 +1759,8 @@ document.addEventListener('click',e=>{
   if(cal){e.preventDefault();const n=+cal.dataset.cal;if(n===0){S.cal=HOY.slice(0,7);render();}else shiftMonth(n);return;}
   const clr=e.target.closest('[data-clear]');
   if(clr){e.preventDefault();S.q='';S.st='';S.proj='';S.year='';S.phase='';S.order='recent';render();return;}
+  const dl=e.target.closest('[data-dldoc]');
+  if(dl){e.preventDefault();downloadDoc(+dl.dataset.dldoc);return;}
   const rm=e.target.closest('[data-rmdoc]');
   if(rm){e.preventDefault();removeDoc(+rm.dataset.rmdoc);return;}
 });
@@ -1772,10 +1857,11 @@ document.addEventListener('submit',async e=>{
     const p=P[pi]?pi:-1;
     const au=$('#nau').value.split(',').map(s=>s.trim()).filter(Boolean);
     const a={id,t,p,j:$('#nj').value.trim()||'Por definir',st,au:au.length?au:[ME],doi:'',h:[{s:st,d,n:'Artículo registrado en el panel.'}],x:[]};
-    [...$('#nfile').files].forEach(f=>a.x.push({n:f.name,type:typeOf(f.name),kb:Math.max(1,Math.round(f.size/1024)),date:HOY,up:true}));
+    const nuevos=[...$('#nfile').files];
     A.push(a);save();
     $('#dlg').close();render();openDrawer(id);
     toast('Artículo registrado en el repositorio');
+    if(nuevos.length)addFiles(a,nuevos);
     return;
   }
 });
@@ -1796,6 +1882,7 @@ applyMode();
 render();
 loadTeam();
 loadPubs();
+loadCloud();
 
 
 </script>
