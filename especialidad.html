@@ -15,7 +15,7 @@
 <h2>Manuscritos y documentos</h2><ul id="docs"></ul><form id="fd"><input name="titulo" placeholder="Título" required> <input type="file" name="file" required> <button>Subir</button></form>
 <h2>Mis fechas</h2><ul id="dates"></ul><form id="ff"><input type="date" name="fecha" required> <input name="nombre" placeholder="Actividad" required> <button>Añadir fecha</button></form>
 <h2>Miembros por aprobar</h2><ul id="pend"></ul></div>
-<section id="gen" hidden><h2>Cargos de la plancha</h2><ul id="plan"></ul><select id="gwho" aria-label="Persona"></select> <select id="gcargo" aria-label="Cargo"></select> <button id="gadd">Asignar</button></section>
+<p><a href="investigacion.html#equipo">Cambiar cargos (Equipo y permisos)</a></p>
 <p id="msg" role="status"></p>
 <script>
 const sb=supabase.createClient('https://ncikqsyqyivdmtvtpidn.supabase.co','sb_publishable_Esscr4NHrxRf1Hq0vulvzw_7VoVd5AV');
@@ -64,20 +64,10 @@ send('ff',f=>sb.from('esp_fechas').insert({...f,slug:E}));
 send('fd',async f=>{const path=folder()+'/'+Date.now()+'.'+f.file.name.split('.').pop().replace(/\W/g,'');
   const u=await sb.storage.from('especialidades').upload(path,f.file); if(u.error)return u;
   return sb.from('esp_documentos').insert({slug:E,titulo:f.titulo,path});});
-function general(list){
-  $('gen').hidden=false; $('plan').textContent=''; $('gwho').textContent=''; $('gcargo').textContent='';
-  [...CARGOS,'Administrador','Miembro'].forEach(c=>$('gcargo').add(new Option(c)));
-  const set=async(id,rol,cargo)=>{if(check(await sb.rpc('admin_set_cargo',{target:id,nuevo_rol:rol,esp:cargo})))cargos();};
-  list.forEach(u=>{const n=u.nombre||u.email; $('gwho').add(new Option(n,u.id));
-    if(u.cargo||u.rol==='admin')li('plan',n+' · '+(u.cargo||'Administrador'),'Quitar',()=>set(u.id,'estudiante',null));});
-  $('gadd').onclick=()=>{const c=$('gcargo').value;if(!$('gwho').value)return;
-    c==='Administrador'?set($('gwho').value,'admin',null):c==='Miembro'?set($('gwho').value,'estudiante',null):set($('gwho').value,'coordinador',c);};
-}
 async function cargos(){
   const r=await sb.rpc('listar_cargos'); if(r.error)return;
   $('cg').hidden=false; $('subs').textContent=''; $('who').textContent='';
   const set=async(id,rol)=>{if(check(await sb.rpc('admin_set_cargo',{target:id,nuevo_rol:rol,esp:E})))cargos();};
-  if(level===4)general(r.data);
   r.data.forEach(u=>{const n=u.nombre||u.email;
     if(u.rol==='especialidad'&&u.especialidad===E)li('subs',n,'Quitar',()=>set(u.id,'estudiante'));
     else if(u.rol==='estudiante'||u.rol==='especialidad')$('who').add(new Option(n+(u.especialidad?' ('+u.especialidad+')':''),u.id));});

@@ -667,9 +667,9 @@ let TEAM=[{id:SRL.user.id,nombre:ME,rol:SRL.user.rol}];
 const roleOf=nombre=>{const t=TEAM.find(x=>x.nombre===nombre);return t&&t.rol==='admin'?'admin':'member';};
 async function loadTeam(){
   try{
-    const {data,error}=await SRL.sb.from('profiles').select('id,nombre,rol').order('nombre');
+    const {data,error}=await SRL.sb.from('profiles').select('*').order('nombre');
     if(error||!Array.isArray(data)||!data.length)return;
-    TEAM=data.map(p=>({id:p.id,nombre:p.nombre||p.id.slice(0,8),rol:p.rol==='admin'?'admin':'member'}));
+    TEAM=data.map(p=>({id:p.id,nombre:p.nombre||p.id.slice(0,8),rol:p.rol==='admin'?'admin':'member',tipo:p.rol,cargo:p.cargo,esp:p.especialidad,general:p.es_general}));
     if(!TEAM.some(t=>t.id===SRL.user.id))TEAM.unshift({id:SRL.user.id,nombre:ME,rol:SRL.user.rol});
     render();
   }catch(e){}
@@ -1339,6 +1339,10 @@ function vRanking(){
 function initials(n){
   return n.replace(/^(Dra?\.|Sr?a?\.)\s*/,'').split(' ').filter(w=>/^[A-ZÁÉÍÓÚ]/.test(w)).slice(0,2).map(w=>w[0]).join('')||'SR';
 }
+const CARGOS=['Coordinador de Finanzas','Coordinadora Académica','Coordinadora de Subgrupos','Coordinadora de Documentación y Redacción Científica','Coordinadora de Relaciones Públicas'];
+const soyGeneral=()=>!!TEAM.find(x=>x.id===SRL.user.id&&x.general);
+const cargoDe=t=>t.general?'Coordinador General':t.cargo||(t.tipo==='admin'||t.rol==='admin'?'Administrador':t.tipo==='especialidad'?'Subcoordinación · '+t.esp:'Miembro');
+const opcionesCargo=t=>{const actual=cargoDe(t);return [...new Set([actual,'Miembro','Administrador',...CARGOS])].map(c=>`<option ${c===actual?'selected':''}>${esc(c)}</option>`).join('');};
 function vEquipo(){
   const admins=TEAM.filter(t=>t.rol==='admin').length;
   return `
@@ -1361,13 +1365,13 @@ function vEquipo(){
         const me=t.nombre===ME;
         return `<tr>
           <td><div class="person-cell"><span class="avatar">${initials(t.nombre)}</span><div><b>${esc(t.nombre)}</b>${me?' <span class="you-tag">Tú</span>':''}<small>${admin?'Acceso completo al panel':'Miembro · solo lectura'}</small></div></div></td>
-          <td><span class="role-pill ${admin?'admin':''}">${admin?'Administrador':'Miembro'}</span></td>
-          <td class="n"><div class="role-actions">${me?'<span class="sm mut">No puedes cambiar tu propio rol</span>':admin?`<button class="btn l" type="button" data-role="member" data-user="${esc(t.id)}">Quitar admin</button>`:`<button class="btn" type="button" data-role="admin" data-user="${esc(t.id)}">Hacer admin</button>`}</div></td>
+          <td><span class="role-pill ${admin?'admin':''}">${esc(cargoDe(t))}</span></td>
+          <td class="n"><div class="role-actions">${me||t.general?'<span class="sm mut">No se puede cambiar</span>':!soyGeneral()?'<span class="sm mut">Solo el Coordinador General</span>':`<select data-cargo data-user="${esc(t.id)}" aria-label="Cargo de ${esc(t.nombre)}">${opcionesCargo(t)}</select>`}</div></td>
         </tr>`;
       }).join('')}</tbody>
     </table></div>
   </section>
-  <p class="note" style="margin-top:18px">Los roles se guardan en la tabla <b>profiles</b> de Supabase y se aplican la próxima vez que la persona inicie sesión. Para que un administrador pueda cambiar el rol de otra cuenta, la tabla debe tener la política de actualización incluida en <b>setup.sql</b>.</p>`;
+  <p class="note" style="margin-top:18px">Los roles se guardan en la tabla <b>profiles</b> de Supabase y se aplican la próxima vez que la persona inicie sesión. Solo el Coordinador General puede cambiar cargos.</p>`;
 }
 
 /* ===== Vista: sitio y formularios ===== */
@@ -1673,22 +1677,17 @@ async function deletePub(id){
     pubEdit=null;await loadPubs();render();toast('Publicación eliminada del sitio.');
   }catch(err){toast('No se pudo eliminar. Revisa los permisos de la tabla publicaciones.');}
 }
-async function setRole(id,role){
-  if(!requireAdmin('Solo administradores pueden cambiar roles.'))return;
+async function setRole(id,valor){
   const t=TEAM.find(x=>x.id===id);
-  if(!t)return;
-  if(t.nombre===ME){toast('No puedes cambiar tu propio rol.');return;}
-  const next=role==='admin'?'admin':'estudiante';
-  try{
-    const {error}=await SRL.sb.from('profiles').update({rol:next}).eq('id',id);
-    if(error)throw error;
-    t.rol=next==='admin'?'admin':'member';
-    render();
-    toast(t.nombre+' ahora es '+(next==='admin'?'administrador':'miembro'));
-  }catch(err){
-    toast('No se pudo guardar el rol. Revisa la política de actualización de profiles.');
-  }
+  if(!t||!requireAdmin('Solo administradores pueden cambiar roles.'))return;
+  const rol=valor==='Administrador'?'admin':valor==='Miembro'?'estudiante':CARGOS.includes(valor)?'coordinador':null;
+  if(!rol)return;
+  if(!confirm('¿Cambiar el cargo de '+t.nombre+' a '+valor+'?')){render();return;}
+  const {error}=await SRL.sb.rpc('admin_set_cargo',{target:id,nuevo_rol:rol,esp:rol==='coordinador'?valor:null});
+  if(error){toast('No se pudo guardar: '+error.message);render();return;}
+  await loadTeam();toast(t.nombre+' ahora es '+valor);
 }
+document.addEventListener('change',e=>{const c=e.target.closest('[data-cargo]');if(c)setRole(c.dataset.user,c.value);});
 function launchEditor(file){
   if(!requireAdmin('Solo administradores pueden editar el sitio.'))return;
   try{localStorage.setItem('srl_edit','1');}catch(e){}
