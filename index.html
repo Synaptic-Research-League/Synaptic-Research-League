@@ -1607,7 +1607,7 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
     var on = !!u;
     document.body.classList.toggle('has-member', on);
     document.querySelectorAll('[data-auth-only]').forEach(function(el){ el.hidden = !on; });
-    document.querySelectorAll('[data-admin-only]').forEach(function(el){ el.hidden = !(on && u && u.rol === 'admin'); });
+    document.querySelectorAll('[data-admin-only]').forEach(function(el){ el.hidden = !(on && u && (u.rol === 'admin' || (u.esp && /investigacion/.test(el.getAttribute('href') || '')))); });
     if(profile){
       profile.hidden = !on;
       if(on){

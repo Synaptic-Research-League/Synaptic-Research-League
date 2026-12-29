@@ -26,15 +26,17 @@
       :rol==='coordinador'?(p.cargo||'Coordinador')
       :rol==='especialidad'?'Coordinador de subgrupo'+(p.especialidad?' · '+p.especialidad:'')
       :rol==='admin'?(p.cargo||'Administrador'):'Miembro';
-    SRL.user={id:s.user.id,email:s.user.email,nombre:nombre,rol:admin?'admin':'miembro',etiqueta:etiqueta};
-    if(need==='admin'&&!admin){ location.replace('portal.html'); return; }
+    SRL.user={id:s.user.id,email:s.user.email,nombre:nombre,rol:admin?'admin':'miembro',etiqueta:etiqueta,
+      esp:!admin&&rol==='especialidad'?p.especialidad:null};
+    var panel=admin||!!SRL.user.esp;
+    if((need==='admin'&&!admin)||(need==='panel'&&!panel)){ location.replace('portal.html'); return; }
     ready(function(){
       var ini=nombre.split(/\s+/).filter(Boolean).slice(0,2).map(function(w){return w[0].toUpperCase();}).join('');
       qsa('[data-user-name]').forEach(function(e){e.textContent=nombre;});
       qsa('[data-user-av]').forEach(function(e){e.textContent=ini;});
       qsa('[data-user-role]').forEach(function(e){e.textContent=etiqueta;});
       qsa('[data-auth-only]').forEach(function(e){e.hidden=false;});
-      qsa('[data-admin-only]').forEach(function(e){e.hidden=!admin;});
+      qsa('[data-admin-only]').forEach(function(e){e.hidden=!(/investigacion/.test(e.getAttribute('href')||'')?panel:admin);});
       qsa('[data-logout]').forEach(function(b){b.addEventListener('click',function(){SRL.signOut();});});
       var m=document.getElementById('srl-main');
       if(m){ var x=document.createElement('script'); x.textContent=m.textContent; document.body.appendChild(x); }

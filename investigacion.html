@@ -438,7 +438,7 @@ dialog::backdrop{background:rgba(14,40,58,.45)}
 }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
-<script src="auth.js" data-require="admin"></script>
+<script src="auth.js" data-require="panel"></script>
 </head>
 <body>
 <svg class="sprite" aria-hidden="true" focusable="false">
@@ -647,7 +647,7 @@ async function loadCloud(){
     SNAP=new Map(remote.map(a=>[a.id,JSON.stringify(a)]));
     /* Sube una sola vez lo que estaba guardado solo en este navegador */
     const same=a=>remote.some(r=>r.t===a.t&&r.j===a.j);
-    const pending=(load()||[]).map(normalize).filter(a=>!same(a));
+    const pending=(load()||[]).map(normalize).filter(a=>!same(a)&&(!SUB||a.esp===SUB));
     A=remote.concat(pending);cloudOk=true;
     if(pending.length)await syncCloud();
     try{localStorage.removeItem(KEY);}catch(e){}
@@ -674,7 +674,11 @@ async function loadTeam(){
     render();
   }catch(e){}
 }
-const isAdmin=()=>SRL.user.rol==='admin'; /* el rol se controla en Supabase */
+const SUB=SRL.user.esp; /* coordinador de subgrupo: solo su especialidad */
+const ESPS=['Cardiología','Gastroenterología','Cirugía General','Cirugía Pediátrica','Hematología','Psiquiatría','Traumatología y Ortopedia','Ginecología y Obstetricia','Oncología','Endocrinología','Otorrinolaringología','Nefrología','Infectología','Neurociencias','Pediatría'];
+const PRE='Coordinador de subgrupo · ';
+if(SUB){A=A.filter(a=>a.esp===SUB);document.querySelectorAll('#nav a[href="#equipo"],#nav a[href="#sitio"]').forEach(a=>a.remove());}
+const isAdmin=()=>SRL.user.rol==='admin'||!!SUB; /* el rol se controla en Supabase */
 let MODE=(function(){
   if(!isAdmin())return 'user';
   try{return localStorage.getItem(MODE_KEY)==='user'?'user':'admin';}catch(e){return 'admin';}
@@ -1342,7 +1346,7 @@ function initials(n){
 const CARGOS=['Coordinador de Finanzas','Coordinadora Académica','Coordinadora de Subgrupos','Coordinadora de Documentación y Redacción Científica','Coordinadora de Relaciones Públicas'];
 const soyGeneral=()=>!!TEAM.find(x=>x.id===SRL.user.id&&x.general);
 const cargoDe=t=>t.general?'Coordinador General':(t.tipo==='especialidad'?'Coordinador de subgrupo · '+t.esp:t.rol==='admin'?t.cargo||(t.tipo==='coordinador'?'Coordinador':'Administrador'):'Miembro');
-const opcionesCargo=t=>{const actual=cargoDe(t);return [...new Set([actual,'Miembro','Administrador',...CARGOS])].map(c=>`<option ${c===actual?'selected':''}>${esc(c)}</option>`).join('');};
+const opcionesCargo=t=>{const actual=cargoDe(t);const lista=soyGeneral()?['Miembro','Administrador',...CARGOS]:['Miembro'];return [...new Set([actual,...lista,...ESPS.map(e=>PRE+e)])].map(c=>`<option ${c===actual?'selected':''}>${esc(c)}</option>`).join('');};
 function vEquipo(){
   const admins=TEAM.filter(t=>t.rol==='admin').length;
   return `
@@ -1366,12 +1370,12 @@ function vEquipo(){
         return `<tr>
           <td><div class="person-cell"><span class="avatar">${initials(t.nombre)}</span><div><b>${esc(t.nombre)}</b>${me?' <span class="you-tag">Tú</span>':''}<small>${admin?'Acceso completo al panel':t.tipo==='especialidad'?'Edita su subgrupo':'Miembro · solo lectura'}</small></div></div></td>
           <td><span class="role-pill ${admin?'admin':''}">${esc(cargoDe(t))}</span></td>
-          <td class="n"><div class="role-actions">${me||t.general?'<span class="sm mut">No se puede cambiar</span>':!soyGeneral()?'<span class="sm mut">Solo el Coordinador General</span>':`<select data-cargo data-user="${esc(t.id)}" aria-label="Cargo de ${esc(t.nombre)}">${opcionesCargo(t)}</select>`}</div></td>
+          <td class="n"><div class="role-actions">${me||t.general?'<span class="sm mut">No se puede cambiar</span>':!soyGeneral()&&admin?'<span class="sm mut">Solo el Coordinador General</span>':`<select data-cargo data-user="${esc(t.id)}" aria-label="Cargo de ${esc(t.nombre)}">${opcionesCargo(t)}</select>`}</div></td>
         </tr>`;
       }).join('')}</tbody>
     </table></div>
   </section>
-  <p class="note" style="margin-top:18px">Los roles se guardan en la tabla <b>profiles</b> de Supabase y se aplican la próxima vez que la persona inicie sesión. Solo el Coordinador General puede cambiar coordinadores. Todos los coordinadores pueden <a href="especialidad.html">nombrar o quitar coordinadores de subgrupo</a>.</p>`;
+  <p class="note" style="margin-top:18px">Los roles se guardan en la tabla <b>profiles</b> de Supabase y se aplican la próxima vez que la persona inicie sesión. Solo el Coordinador General puede cambiar coordinadores. Todos los coordinadores pueden nombrar o quitar coordinadores de subgrupo en la columna Acciones.</p>`;
 }
 
 /* ===== Vista: sitio y formularios ===== */
@@ -1415,7 +1419,7 @@ async function loadPubs(){
   if(!SRL.sb){pubsLoaded=true;return;}
   try{
     const {data,error}=await SRL.sb.from('publicaciones').select('*').order('y',{ascending:false}).order('created_at',{ascending:false});
-    if(!error&&Array.isArray(data))PUBS=data;
+    if(!error&&Array.isArray(data))PUBS=SUB?data.filter(p=>p.especialidad===SUB):data;
   }catch(e){}
   pubsLoaded=true;
   if(currentView()==='publicaciones')render();
@@ -1539,6 +1543,7 @@ function drawerHtml(a){
         <input name="doi" type="text" value="${esc(doiOf(a))}" placeholder="DOI (opcional)" aria-label="DOI">
         <select name="p" aria-label="Proyecto">${opts(P.length?P.map((p,i)=>[i,p[0]]):[['-1','Sin proyecto']],P.length?a.p:-1)}</select>
       </div>
+      ${SUB?'':`<select name="esp" aria-label="Especialidad">${opts([['','Sin especialidad'],...ESPS.map(e=>[e,e])],a.esp||'')}</select>`}
       <div><button class="btn l" type="submit">Guardar datos</button></div>
     </form>
   </div>
@@ -1593,7 +1598,8 @@ async function addFiles(a,files){
   for(const f of files){
     const ext=(f.name.split('.').pop()||'').toLowerCase();
     if(!MIME[ext]||f.size>MAX_MB*1024*1024){fail.push(f.name);continue;}
-    const path=crypto.randomUUID()+'.'+ext;
+    await cola; /* el manuscrito debe existir antes de subir */
+    const path=a.id+'/'+crypto.randomUUID()+'.'+ext;
     const {error}=await SRL.sb.storage.from(BUCKET).upload(path,f,{contentType:MIME[ext]});
     if(error){console.error(error);fail.push(f.name);continue;}
     a.x.push({n:f.name,type:typeOf(f.name),kb:Math.max(1,Math.round(f.size/1024)),date:HOY,up:true,path});
@@ -1680,10 +1686,11 @@ async function deletePub(id){
 async function setRole(id,valor){
   const t=TEAM.find(x=>x.id===id);
   if(!t||!requireAdmin('Solo administradores pueden cambiar roles.'))return;
-  const rol=valor==='Administrador'?'admin':valor==='Miembro'?'estudiante':CARGOS.includes(valor)?'coordinador':null;
+  const deSub=valor.startsWith(PRE);
+  const rol=deSub?'especialidad':valor==='Administrador'?'admin':valor==='Miembro'?'estudiante':CARGOS.includes(valor)?'coordinador':null;
   if(!rol)return;
   if(!confirm('¿Cambiar el cargo de '+t.nombre+' a '+valor+'?')){render();return;}
-  const {error}=await SRL.sb.rpc('admin_set_cargo',{target:id,nuevo_rol:rol,esp:rol==='coordinador'?valor:null});
+  const {error}=await SRL.sb.rpc('admin_set_cargo',{target:id,nuevo_rol:rol,esp:deSub?valor.slice(PRE.length):rol==='coordinador'?valor:null});
   if(error){toast('No se pudo guardar: '+error.message);render();return;}
   await loadTeam();toast(t.nombre+' ahora es '+valor);
 }
@@ -1701,7 +1708,7 @@ const TITLES={resumen:'Resumen',articulos:'Artículos',publicaciones:'Publicacio
 function currentView(){
   const h=location.hash.replace(/^#/,'');
   if(!VIEWS[h])return 'resumen';
-  if((h==='equipo'||h==='sitio')&&!canAdmin())return 'resumen';
+  if((h==='equipo'||h==='sitio')&&(!canAdmin()||SUB))return 'resumen';
   return h;
 }
 function render(){
@@ -1813,6 +1820,7 @@ document.addEventListener('submit',async e=>{
     a.doi=String(fd.get('doi')||'').trim();
     const pi=parseInt(fd.get('p'),10);
     a.p=P[pi]?pi:-1;
+    if(!SUB)a.esp=String(fd.get('esp')||'');
     save();render();openDrawer(a.id);
     toast('Datos del manuscrito guardados');
     return;
@@ -1834,6 +1842,7 @@ document.addEventListener('submit',async e=>{
       doi:String(fd.get('doi')||'').trim(),
       updated_at:new Date().toISOString()
     };
+    row.especialidad=SUB||(ESPS.includes(row.line)?row.line:null);
     const id=String(fd.get('pubid')||'').trim();
     try{
       const q=id?SRL.sb.from('publicaciones').update(row).eq('id',id):SRL.sb.from('publicaciones').insert(row);
@@ -1855,7 +1864,7 @@ document.addEventListener('submit',async e=>{
     const pi=parseInt($('#np').value,10);
     const p=P[pi]?pi:-1;
     const au=$('#nau').value.split(',').map(s=>s.trim()).filter(Boolean);
-    const a={id,t,p,j:$('#nj').value.trim()||'Por definir',st,au:au.length?au:[ME],doi:'',h:[{s:st,d,n:'Artículo registrado en el panel.'}],x:[]};
+    const a={id,t,p,esp:SUB||'',j:$('#nj').value.trim()||'Por definir',st,au:au.length?au:[ME],doi:'',h:[{s:st,d,n:'Artículo registrado en el panel.'}],x:[]};
     const nuevos=[...$('#nfile').files];
     A.push(a);save();
     $('#dlg').close();render();openDrawer(id);
