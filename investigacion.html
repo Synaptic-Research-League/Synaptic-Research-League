@@ -515,6 +515,7 @@ dialog::backdrop{background:rgba(14,40,58,.45)}
       <div><label class="fld" for="np">Proyecto</label><select id="np"></select></div>
       <div><label class="fld" for="nst">Estado</label><select id="nst"></select></div>
     </div>
+    <div id="nespBox"><label class="fld" for="nesp">Especialidad</label><select id="nesp"></select></div>
     <label class="fld" for="nau">Autores y colaboradores</label>
     <input id="nau" type="text" placeholder="Separa los nombres con comas">
     <div class="dlg-grid">
@@ -1489,6 +1490,32 @@ function vPublicaciones(){
   </section>`;
 }
 
+/* ===== Manuscrito publicado -> Publicaciones (repositorio público) ===== */
+async function publicar(a){
+  const limpio=s=>String(s||'').trim().toLowerCase();
+  const esp=a.esp||SUB||'';
+  const doi=a.doi&&!a.doi.startsWith('10.5555/')?a.doi:''; /* 10.5555 es un DOI de prueba */
+  const datos={st:'publicado',y:Number((dOf(a,'publ')||HOY).slice(0,4)),v:a.j&&a.j!=='Por definir'?a.j:'',updated_at:new Date().toISOString()};
+  if(esp){datos.line=esp;datos.especialidad=esp;}
+  if(doi)datos.doi=doi;
+  try{
+    await loadPubs();
+    /* si ya existe (p. ej. como «Aceptado») se actualiza en vez de duplicarla */
+    const ya=PUBS.find(p=>p.id===a.pubId)||PUBS.find(p=>limpio(p.t)===limpio(a.t));
+    const tabla=SRL.sb.from('publicaciones');
+    const {data,error}=await(ya?tabla.update(datos).eq('id',ya.id):tabla.insert({...datos,t:a.t,a:a.au.join(', ')})).select('id').single();
+    if(error)throw error;
+    a.pubId=data.id;await save();await loadPubs();render();
+    toast(esp?'Publicado: ya aparece en Publicaciones.':'Publicado. Asigna la especialidad para que muestre su línea.');
+  }catch(err){console.error(err);toast('No se pudo enviar a Publicaciones. Guarda el estado otra vez para reintentar.');}
+}
+async function despublicar(a){
+  if(!a.pubId||!confirm('Este trabajo ya no está como «Publicado». ¿Quitarlo también del repositorio público?'))return;
+  const {error}=await SRL.sb.from('publicaciones').delete().eq('id',a.pubId);
+  if(error){toast('No se pudo quitar de Publicaciones.');return;}
+  delete a.pubId;await save();await loadPubs();render();toast('Quitado del repositorio público.');
+}
+
 /* ===== Cajón de detalle ===== */
 const byId=id=>A.find(a=>a.id===Number(id));
 let openId=null;
@@ -1628,6 +1655,7 @@ function openNew(){
   if(!requireAdmin('Solo administradores pueden registrar manuscritos.'))return;
   $('#np').innerHTML=opts(P.length?P.map((p,i)=>[i,p[0]]):[['-1','Sin proyecto']],P.length?0:-1);
   $('#nst').innerHTML=opts(KEYS.map(k=>[k,ST[k].n]),'prep');
+  $('#nespBox').hidden=!!SUB;$('#nesp').innerHTML=opts([['','Sin especialidad'],...ESPS.map(e=>[e,e])],'');
   $('#nt').value='';$('#nau').value='';$('#nj').value='';$('#nfile').value='';$('#nd').value=HOY;
   $('#dlg').showModal();
   setTimeout(()=>$('#nt').focus(),30);
@@ -1802,13 +1830,14 @@ document.addEventListener('submit',async e=>{
     const st=String(fd.get('st')||a.st);
     const d=String(fd.get('d')||HOY);
     const n=String(fd.get('n')||'').trim()||ST[st].note;
-    if(st===a.st&&d===last(a).d){toast('No hay cambios que guardar.');return;}
+    if(st===a.st&&d===last(a).d&&!(st==='publ'&&!a.pubId)){toast('No hay cambios que guardar.');return;}
     a.h.push({s:st,d,n});
     a.h.sort((p,q)=>p.d.localeCompare(q.d));
     a.st=st;
     if(!a.doi&&ACC.includes(st))a.doi='10.5555/srl.2026.'+(100+a.id);
     save();render();openDrawer(a.id);
     toast('Estado actualizado: '+ST[st].n);
+    if(st==='publ')publicar(a);else despublicar(a);
     return;
   }
   if(form.id==='mf'){
@@ -1823,6 +1852,7 @@ document.addEventListener('submit',async e=>{
     if(!SUB)a.esp=String(fd.get('esp')||'');
     save();render();openDrawer(a.id);
     toast('Datos del manuscrito guardados');
+    if(a.st==='publ'&&a.pubId)publicar(a);
     return;
   }
   if(form.id==='pubf'){
@@ -1864,11 +1894,12 @@ document.addEventListener('submit',async e=>{
     const pi=parseInt($('#np').value,10);
     const p=P[pi]?pi:-1;
     const au=$('#nau').value.split(',').map(s=>s.trim()).filter(Boolean);
-    const a={id,t,p,esp:SUB||'',j:$('#nj').value.trim()||'Por definir',st,au:au.length?au:[ME],doi:'',h:[{s:st,d,n:'Artículo registrado en el panel.'}],x:[]};
+    const a={id,t,p,esp:SUB||$('#nesp').value,j:$('#nj').value.trim()||'Por definir',st,au:au.length?au:[ME],doi:'',h:[{s:st,d,n:'Artículo registrado en el panel.'}],x:[]};
     const nuevos=[...$('#nfile').files];
     A.push(a);save();
     $('#dlg').close();render();openDrawer(id);
     toast('Artículo registrado en el repositorio');
+    if(st==='publ')publicar(a);
     if(nuevos.length)addFiles(a,nuevos);
     return;
   }
