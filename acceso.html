@@ -29,10 +29,13 @@ main{flex:1;display:grid;place-items:center;padding:24px 20px 64px}
 <header class="ah"><a href="index.html"><img src="emblema.png" alt="">Synaptic Research League</a></header>
 <main><section class="ac">
   <div id="vLogin">
-    <h1 id="t">Entrar</h1><p class="s" id="s">Usa el correo de tu cuenta. Las cuentas las crea la coordinación de la liga.</p>
+    <div class="tabs" role="tablist"><button type="button" id="tL" role="tab" aria-selected="true">Entrar</button><button type="button" id="tS" role="tab" aria-selected="false">Crear cuenta</button></div>
+    <h1 id="t">Entrar</h1><p class="s" id="s">Usa el correo con el que te registraste.</p>
     <form id="f" novalidate>
+      <div id="nf" hidden><label for="nom">Nombre completo</label><input id="nom" autocomplete="name" maxlength="120"></div>
       <label for="em">Correo electrónico</label><input id="em" type="email" autocomplete="email" required>
       <label for="pw">Contraseña</label><input id="pw" type="password" autocomplete="current-password" minlength="8" required>
+      <small id="req" hidden>Mínimo 8 caracteres, con mayúscula, minúscula, número y símbolo.</small>
       <button class="btn" type="submit" id="go">Entrar</button>
       <button class="lnk" type="button" id="fg">Olvidé mi contraseña</button>
     </form>
@@ -40,7 +43,7 @@ main{flex:1;display:grid;place-items:center;padding:24px 20px 64px}
     <p class="pv">Solo los miembros con cuenta pueden ver el área de miembros y el panel de investigación. Guardamos tu nombre, tu correo y tu rol dentro de la liga.</p>
   </div>
   <div id="vRec" hidden>
-    <h1>Contraseña nueva</h1><p class="s">Elige una de al menos 8 caracteres.</p>
+    <h1>Contraseña nueva</h1><p class="s">Mínimo 8 caracteres, con mayúscula, minúscula, número y símbolo.</p>
     <form id="fr" novalidate><label for="np">Contraseña nueva</label><input id="np" type="password" autocomplete="new-password" minlength="8" required><button class="btn" type="submit">Guardar contraseña</button></form>
     <div id="msg2" role="status" aria-live="polite"></div>
   </div>
@@ -52,7 +55,7 @@ const $=i=>document.getElementById(i);
 const sb=window.supabase?supabase.createClient(URL_,KEY_):null;
 const q=new URLSearchParams(location.search).get('next')||'';
 const dest=/^[a-z0-9_-]+\.html$/i.test(q)?q:'portal.html';
-let recovering=/type=recovery/.test(location.hash);
+let mode='login', recovering=/type=recovery/.test(location.hash);
 const say=(el,t,k)=>{el.replaceChildren();if(!t)return;const d=document.createElement('div');d.className='m '+k;d.textContent=t;el.append(d)};
 function friendly(err){
   console.error('Supabase:',err); const raw=(err&&err.message)||'', m=raw.toLowerCase();
@@ -65,15 +68,24 @@ function friendly(err){
   if(m.includes('api key')||m.includes('apikey'))return 'La clave de Supabase no es válida. Revisa la URL y la clave en el archivo.';
   if(m.includes('failed to fetch')||m.includes('network'))return 'No hay conexión con Supabase. Revisa tu internet.';
   if(m.includes('rate')||m.includes('seconds'))return 'Espera un momento antes de intentarlo de nuevo.';
-  if(m.includes('password'))return 'La contraseña debe tener al menos 8 caracteres.';
+  if(m.includes('password should')||(err&&err.code==='weak_password'))return 'Contraseña débil. Mínimo 8 caracteres, con mayúscula, minúscula, número y símbolo.';
+  if(m.includes('not authorized'))return 'No se pudo enviar el correo de confirmación. Avisa a la coordinación de la liga.';
   return 'No pudimos completar la acción. Detalle técnico: '+(raw||'sin detalle');
 }
+function setMode(m){mode=m;const s=m==='signup';$('tL').setAttribute('aria-selected',!s);$('tS').setAttribute('aria-selected',s);$('nf').hidden=!s;$('req').hidden=!s;
+  $('t').textContent=s?'Crear cuenta':'Entrar';$('s').textContent=s?'Completa tus datos para unirte.':'Usa el correo con el que te registraste.';
+  $('go').textContent=s?'Crear cuenta':'Entrar';$('pw').autocomplete=s?'new-password':'current-password';$('fg').hidden=s;say($('msg'),'')}
+$('tL').onclick=()=>setMode('login');$('tS').onclick=()=>setMode('signup');
 $('f').addEventListener('submit',async e=>{e.preventDefault();if(!sb)return say($('msg'),'No se pudo cargar Supabase. Revisa tu conexión.','e');
   const email=$('em').value.trim(),password=$('pw').value;
   if(!email||password.length<8)return say($('msg'),'Escribe tu correo y una contraseña de al menos 8 caracteres.','e');
   $('go').disabled=true;say($('msg'),'');
   try{
-    const{error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;location.replace(dest);
+    if(mode==='signup'){const nombre=$('nom').value.trim();if(!nombre)return say($('msg'),'Escribe tu nombre completo.','e');
+      const{data,error}=await sb.auth.signUp({email,password,options:{data:{nombre},emailRedirectTo:location.origin+location.pathname}});if(error)throw error;
+      if(data.session)return location.replace(dest);
+      say($('msg'),'Cuenta creada. Revisa tu correo y confirma para poder entrar.','o');
+    }else{const{error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;location.replace(dest)}
   }catch(err){say($('msg'),friendly(err),'e')}finally{$('go').disabled=false}});
 $('fg').onclick=async()=>{if(!sb)return;const email=$('em').value.trim();if(!email)return say($('msg'),'Escribe tu correo y vuelve a pulsar “Olvidé mi contraseña”.','e');
   const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
