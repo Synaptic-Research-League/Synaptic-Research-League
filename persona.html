@@ -242,6 +242,7 @@ body.editing img[data-editable-img]{outline:3px dashed rgba(10,123,148,.6);outli
     'ant-02': { num:'02', name:'Miembro anterior 02', role:'Cargo anterior · Año', badge:'Cohorte anterior', bio:'Integrante que formó parte de la coordinación de Synaptic Research League en una cohorte anterior.' }
   };
   var d = DEFAULTS[rawId] || { num: rawId.slice(-2) || 'SR', name: rawId.replace(/[-_]+/g,' '), role:'Integrante', badge:'Equipo' };
+  window._SRL_DEFAULTS = DEFAULTS;
   document.getElementById('pNum').textContent = d.num;
   document.getElementById('pName').textContent = d.name;
   document.getElementById('pRole').textContent = d.role;
@@ -280,7 +281,9 @@ body.editing img[data-editable-img]{outline:3px dashed rgba(10,123,148,.6);outli
   }
   function isPlaceholder(n){
     var x = norm(n);
-    return !x || /^(fundador\/a|coordinacion|por asignar|por registrar|dr\. \/ mentor)/.test(x);
+    if(!x) return true;
+    if(x.indexOf('fundador/a')===0) return true;
+    return ['por asignar','por registrar','dr. / mentor'].indexOf(x) >= 0;
   }
   function authorMatches(authorsStr, targetName){
     var t = norm(targetName);
@@ -381,6 +384,71 @@ body.editing img[data-editable-img]{outline:3px dashed rgba(10,123,148,.6);outli
   if(pNameEl && window.MutationObserver){
     new MutationObserver(function(){ renderLinkedPubs(); }).observe(pNameEl, {childList:true, subtree:true, characterData:true});
   }
+
+  /* Carga automática del perfil desde la tabla profiles, para el miembro
+     vinculado o el propio usuario. Así todos los datos de contacto se
+     actualizan automáticamente según la configuración del usuario. */
+  function setPerfilEl(id, val){
+    var el=document.getElementById(id);
+    if(el && val && !isPlaceholder(val)) el.textContent=val;
+  }
+  function addTagIfMissing(text){
+    if(!text || isPlaceholder(text)) return;
+    var ul=document.getElementById('pTags');
+    if(!ul) return;
+    var t=(text||'').trim();
+    if(!t) return;
+    for(var i=0;i<ul.children.length;i++){
+      if((ul.children[i].textContent||'').trim()===t) return;
+    }
+    var li=document.createElement('li');
+    li.textContent=t;
+    ul.appendChild(li);
+  }
+  function applyPerfil(p){
+    if(!p) return;
+    setPerfilEl('pName', p.nombre);
+    setPerfilEl('pRole', p.cargo || p.rol);
+    setPerfilEl('pBadge', p.cargo);
+    setPerfilEl('pBio', p.bio);
+    setPerfilEl('pArea', p.especialidad || p.afiliacion);
+    setPerfilEl('pLeagueRole', p.cargo || p.rol);
+    setPerfilEl('pAffil', p.afiliacion);
+    setPerfilEl('pContact', p.email_publico);
+    setPerfilEl('pEmail', p.email_publico);
+    setPerfilEl('pOrcid', p.orcid);
+    setPerfilEl('pLinkedin', p.linkedin);
+    setPerfilEl('pScholar', p.scholar);
+    setPerfilEl('pResearchGate', p.researchgate);
+    setPerfilEl('pSocial', p.social);
+    addTagIfMissing(p.especialidad);
+    addTagIfMissing(p.afiliacion);
+  }
+  function perfilTarget(){
+    if(linkedMember) return linkedMember;
+    var dd=(window._SRL_DEFAULTS||{})[rawId];
+    if(dd && dd.name && !isPlaceholder(dd.name)) return dd.name;
+    if(window.SRL && window.SRL.user && !isPlaceholder(window.SRL.user.nombre)) return window.SRL.user.nombre;
+    var el=document.getElementById('pName');
+    if(el && !isPlaceholder(el.textContent)) return el.textContent;
+    return '';
+  }
+  function loadPerfilDe(target, tries){
+    var sb=window.SRL&&window.SRL.sb;
+    if(!sb){ if((tries||0)<40) setTimeout(function(){ loadPerfilDe(target,tries+1); },200); return; }
+    sb.from('profiles').select('*').then(function(r){
+      if(r.error || !Array.isArray(r.data) || !r.data.length){
+        if((tries||0)<40) return setTimeout(function(){ loadPerfilDe(target,tries+1); },200);
+        return;
+      }
+      var t=(target||'').trim().toLowerCase();
+      var p=r.data.find(function(x){return x && norm(x.nombre) && norm(x.nombre)===t;});
+      if(p) applyPerfil(p);
+    }).catch(function(){
+      if((tries||0)<40) setTimeout(function(){ loadPerfilDe(target,tries+1); },200);
+    });
+  }
+  loadPerfilDe(perfilTarget(), 0);
 
   togglePersonaEdit();
   loadMemberLinkAndPubs(0);

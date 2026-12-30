@@ -80,6 +80,7 @@
             <small data-user-role>Miembro de la liga</small>
           </div>
         </div>
+        <span class="cfg-sub" id="cfgPerfilState" style="display:none;">Perfil: 0 de 9 datos</span>
         <form class="cfg-form" id="cfgProfileForm">
           <div class="cfg-field">
             <label for="cfgNombre">Nombre completo</label>
@@ -94,6 +95,26 @@
             <input id="cfgOrcid" type="text" placeholder="0000-0000-0000-0000">
           </div>
           <div class="cfg-field">
+            <label for="cfgLinkedin">LinkedIn</label>
+            <input id="cfgLinkedin" type="text" placeholder="linkedin.com/in/tuusuario">
+          </div>
+          <div class="cfg-field">
+            <label for="cfgScholar">Google Scholar</label>
+            <input id="cfgScholar" type="text" placeholder="scholar.google.com/citations?user=...">
+          </div>
+          <div class="cfg-field">
+            <label for="cfgResearchGate">ResearchGate</label>
+            <input id="cfgResearchGate" type="text" placeholder="researchgate.com/profile/...">
+          </div>
+          <div class="cfg-field">
+            <label for="cfgSocial">Instagram / X</label>
+            <input id="cfgSocial" type="text" placeholder="@tuusuario">
+          </div>
+          <div class="cfg-field">
+            <label for="cfgEmailPublico">Correo de contacto público</label>
+            <input id="cfgEmailPublico" type="email" placeholder="hola@synapticresearchleague.org">
+          </div>
+          <div class="cfg-field">
             <label for="cfgBio">Semblanza corta</label>
             <textarea id="cfgBio" placeholder="Líneas de interés e investigación"></textarea>
           </div>
@@ -103,6 +124,7 @@
             <small class="cfg-sub" style="margin-left:12px;color:var(--muted);display:none;" id="cfgProfileNote">Los cambios se guardan automáticamente en tu perfil de Supabase.</small>
           </div>
         </form>
+        <a class="btn ghost sm" href="#" id="cfgPreviewBtn" style="margin-top:16px;">Ver mi página de perfil</a>
       </article>
 
       <article class="cfg-card">
@@ -150,18 +172,64 @@
   var fNom = document.getElementById('cfgNombre');
   var fAf = document.getElementById('cfgAfiliacion');
   var fOr = document.getElementById('cfgOrcid');
+  var fLinkedin = document.getElementById('cfgLinkedin');
+  var fScholar = document.getElementById('cfgScholar');
+  var fResearchGate = document.getElementById('cfgResearchGate');
+  var fSocial = document.getElementById('cfgSocial');
+  var fEmailPublico = document.getElementById('cfgEmailPublico');
   var fBio = document.getElementById('cfgBio');
   var fEm = document.getElementById('cfgEmail');
 
   if(fNom) fNom.value = u.nombre || '';
   if(fEm) fEm.value = u.email || '';
 
+  // Carga los datos de contacto desde el perfil (columnas opcionales).
+  function actualizarEstadoPerfil(){
+    var campos=[fNom,fAf,fOr,fLinkedin,fScholar,fResearchGate,fSocial,fEmailPublico,fBio];
+    var n=0;
+    campos.forEach(function(c){ if(c && c.value && c.value.trim()) n++; });
+    var el=document.getElementById('cfgPerfilState');
+    if(el){ el.textContent='Perfil: '+n+' de '+campos.length+' datos'; el.style.display='inline'; }
+  }
+  function loadPerfil(tries){
+    if(tries>40) return;
+    sb.from('profiles').select('*').eq('id', u.id).maybeSingle().then(function(r){
+      var p=(r && !r.error && r.data) ? r.data : null;
+      if(!p){
+        if((tries||0)<40) return setTimeout(function(){ loadPerfil(tries+1); },200);
+        return;
+      }
+      if(fNom && p.nombre) fNom.value = p.nombre;
+      if(fAf && p.afiliacion) fAf.value = p.afiliacion;
+      if(fOr && p.orcid) fOr.value = p.orcid;
+      if(fLinkedin && p.linkedin) fLinkedin.value = p.linkedin;
+      if(fScholar && p.scholar) fScholar.value = p.scholar;
+      if(fResearchGate && p.researchgate) fResearchGate.value = p.researchgate;
+      if(fSocial && p.social) fSocial.value = p.social;
+      if(fEmailPublico && p.email_publico) fEmailPublico.value = p.email_publico;
+      if(fBio && p.bio) fBio.value = p.bio;
+      var msg = document.getElementById('cfgProfileNote');
+      if(msg) msg.style.display='inline';
+      actualizarEstadoPerfil();
+    }).catch(function(){
+      if((tries||0)<40) return setTimeout(function(){ loadPerfil(tries+1); },200);
+    });
+  }
+  loadPerfil(0);
+
   sb.auth.getUser().then(function(r){
     var md = (r.data && r.data.user && r.data.user.user_metadata) || {};
-    if(fAf && md.afiliacion) fAf.value = md.afiliacion;
-    if(fOr && md.orcid) fOr.value = md.orcid;
-    if(fBio && md.bio) fBio.value = md.bio;
+    if(fAf && !fAf.value && md.afiliacion) fAf.value = md.afiliacion;
+    if(fOr && !fOr.value && md.orcid) fOr.value = md.orcid;
+    if(fBio && !fBio.value && md.bio) fBio.value = md.bio;
   }).catch(function(){});
+
+  var PREVIEW='persona.html';
+
+  document.getElementById('cfgPreviewBtn').addEventListener('click',function(ev){
+    ev.preventDefault();
+    window.open(PREVIEW,'_blank');
+  });
 
   document.getElementById('cfgProfileForm').addEventListener('submit', async function(ev){
     ev.preventDefault();
@@ -170,7 +238,18 @@
     if(!nombre){ msg.textContent = 'Escribe tu nombre.'; return; }
     msg.textContent = 'Guardando…';
     try{
-      var r1 = await sb.from('profiles').update({ nombre: nombre }).eq('id', u.id);
+      var r = await sb.rpc('actualizar_mi_perfil', {
+        p_nombre: nombre,
+        p_afiliacion: (fAf && fAf.value || '').trim(),
+        p_orcid: (fOr && fOr.value || '').trim(),
+        p_linkedin: (fLinkedin && fLinkedin.value || '').trim(),
+        p_scholar: (fScholar && fScholar.value || '').trim(),
+        p_researchgate: (fResearchGate && fResearchGate.value || '').trim(),
+        p_social: (fSocial && fSocial.value || '').trim(),
+        p_email_publico: (fEmailPublico && fEmailPublico.value || '').trim(),
+        p_bio: (fBio && fBio.value || '').trim()
+      });
+      if(r.error){ msg.textContent = 'No se pudo guardar: ' + r.error.message; return; }
       var r2 = await sb.auth.updateUser({
         data: {
           nombre: nombre,
@@ -179,15 +258,19 @@
           bio: (fBio.value || '').trim()
         }
       });
-      if(r1.error || r2.error){
-        msg.textContent = 'No se pudo guardar: ' + ((r1.error && r1.error.message) || (r2.error && r2.error.message));
+      if(r2.error){
+        msg.textContent = 'Guardado en el perfil, pero el usuario no se actualizó: ' + r2.error.message;
+        u.nombre = nombre;
+        document.querySelectorAll('[data-user-name]').forEach(function(e){ e.textContent = nombre; });
+        msg.textContent = 'Perfil actualizado.';
         return;
       }
       u.nombre = nombre;
       document.querySelectorAll('[data-user-name]').forEach(function(e){ e.textContent = nombre; });
       msg.textContent = 'Perfil actualizado.';
+      actualizarEstadoPerfil();
     }catch(e){
-      msg.textContent = 'Error al guardar el perfil.';
+      msg.textContent = 'Error al guardar el perfil: ' + e.message;
     }
   });
 
