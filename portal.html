@@ -112,6 +112,12 @@
 .copy-btn svg{width:13px;height:13px}
 .copy-btn:hover{background:var(--clay-soft);border-color:rgba(10,123,148,.35);color:var(--clay-deep)}
 .empty-state{grid-column:1/-1;padding:56px 24px;border:1px dashed var(--border-strong);border-radius:20px;background:var(--linen);text-align:center}
+.mh-name::after{content:"."}
+.mode-switch[hidden]{display:none!important}
+.mode-switch{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--border-strong);border-radius:99px;background:var(--oat-deep)}
+.mode-switch button{border:0;background:none;border-radius:99px;padding:5px 11px;font-size:11.5px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
+.mode-switch button:hover{color:var(--pine)}
+.mode-switch button.on{background:var(--pine);color:#fff}
 .empty-state b{display:block;font-family:var(--serif);font-size:24px;color:var(--pine);margin-bottom:6px}
 .empty-state p{font-size:14px;color:var(--muted);max-width:44ch;margin:0 auto}
 .empty-state .btn{margin-top:20px}
@@ -238,6 +244,10 @@
         <span><b data-user-name>Miembro</b><small data-user-role>Miembro</small></span>
       </span>
       <button type="button" class="btn sm ghost" data-logout>Salir</button>
+      <div class="mode-switch" id="portalModeSwitch" role="group" aria-label="Modo de la cuenta" hidden>
+        <button type="button" data-p-mode="admin">Admin</button>
+        <button type="button" data-p-mode="user" class="on">Usuario</button>
+      </div>
       <a class="btn sm ghost back-btn" href="index.html">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
         Volver al sitio
@@ -258,7 +268,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
             Volver al sitio
           </a>
-          <h1>Hola, <span class="mh-name" data-user-name>Miembro</span>.</h1>
+          <h1>Hola, <span class="mh-name" data-user-name>Miembro</span></h1>
           <p class="mh-lead">Aquí solo está lo que puedes compartir: las publicaciones verificadas de la liga y los proyectos que siguen activos. Los manuscritos en revisión no se muestran por confidencialidad.</p>
           <div class="mh-actions">
             <a class="pill-link" href="#publicaciones">
@@ -267,11 +277,7 @@
             </a>
             <a class="pill-link" href="#proyectos">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
-              0 proyectos activos
-            </a>
-            <a class="pill-link" href="investigacion.html" data-admin-only hidden>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>
-              Panel de Administrador
+              <span id="mhProjLinkTxt">0 proyectos activos</span>
             </a>
           </div>
         </div>
@@ -285,10 +291,10 @@
             </div>
           </div>
           <div class="mh-stats">
-            <div><b data-count="0">0</b><span>publicaciones verificadas</span></div>
-            <div><b data-count="0">0</b><span>proyectos activos</span></div>
-            <div><b data-count="0">0</b><span>coautores en la liga</span></div>
-            <div><b>14</b><span>líneas de investigación</span></div>
+            <div><b id="statPubs" data-count="0">0</b><span>publicaciones verificadas</span></div>
+            <div><b id="statProjs" data-count="0">0</b><span>proyectos activos</span></div>
+            <div><b id="statCoauthors" data-count="0">0</b><span>coautores en la liga</span></div>
+            <div><b id="statLines" data-count="0">0</b><span>líneas de investigación</span></div>
           </div>
 
         </aside>
@@ -592,11 +598,56 @@
   document.getElementById('year').textContent = String(new Date().getFullYear());
 
   /* Publicaciones reales de Supabase (solo las visibles públicamente) */
+  function uniqueCoauthors(list){
+    var seen={};
+    list.forEach(function(p){
+      String(p.a||'').split(/[,;]+|\sy\s/i).forEach(function(name){
+        var clean=name.trim().replace(/\s+/g,' ');
+        if(!clean||/^et\s+al\.?$/i.test(clean)) return;
+        seen[clean.toLowerCase()]=1;
+      });
+    });
+    return Object.keys(seen).length;
+  }
+  function updatePortalStats(activeProjs){
+    var lines=[];
+    PUBS.forEach(function(p){ if(p.line&&lines.indexOf(p.line)<0) lines.push(p.line); });
+    var pubsEl=document.getElementById('statPubs');
+    var projEl=document.getElementById('statProjs');
+    var coEl=document.getElementById('statCoauthors');
+    var lnEl=document.getElementById('statLines');
+    var linkTxt=document.getElementById('mhProjLinkTxt');
+    if(pubsEl) pubsEl.textContent=String(PUBS.length);
+    if(coEl) coEl.textContent=String(uniqueCoauthors(PUBS));
+    if(lnEl) lnEl.textContent=String(lines.length);
+    if(typeof activeProjs==='number'){
+      if(projEl) projEl.textContent=String(activeProjs);
+      if(linkTxt) linkTxt.textContent=activeProjs===1?'1 proyecto activo':activeProjs+' proyectos activos';
+    }
+  }
+  function syncPortalModeSwitch(){
+    var sw=document.getElementById('portalModeSwitch');
+    var u=window.SRL&&window.SRL.user;
+    if(!sw) return;
+    var canSwitch=!!(u&&(u.rol==='admin'||u.esp));
+    sw.hidden=!canSwitch;
+    if(!sw._bound){
+      sw._bound=true;
+      sw.addEventListener('click',function(ev){
+        var b=ev.target.closest('[data-p-mode]');
+        if(!b) return;
+        var m=b.getAttribute('data-p-mode');
+        try{ localStorage.setItem('srl_mode_v1', m==='admin'?'admin':'user'); }catch(e){}
+        if(m==='admin') location.href='investigacion.html';
+      });
+    }
+  }
   function loadPublicaciones(tries){
     if(!window.SRL || !window.SRL.sb){
       if((tries || 0) < 40) setTimeout(function(){ loadPublicaciones((tries || 0) + 1); }, 250);
       return;
     }
+    syncPortalModeSwitch();
     window.SRL.sb.from('publicaciones')
       .select('t,a,v,y,st,line,abs')
       .order('y',{ascending:false})
@@ -607,11 +658,15 @@
           return {t:p.t, a:p.a, v:p.v, y:p.y, st:p.st, line:p.line, abs:p.abs};
         });
         fillFilters();
-        var first = document.querySelector('.mh-stats [data-count]');
-        if(first) first.textContent = String(PUBS.length);
+        updatePortalStats();
         render();
       })
       .catch(function(){});
+    window.SRL.sb.rpc('portal_stats').then(function(r){
+      if(!r.error && r.data && typeof r.data.proyectos==='number'){
+        updatePortalStats(r.data.proyectos);
+      }
+    }).catch(function(){});
   }
 
   render();

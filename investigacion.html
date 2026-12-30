@@ -78,6 +78,10 @@ nav a.on{color:var(--navy);border-bottom-color:var(--cyan);font-weight:600}
 .mode-banner .wrap{display:flex;align-items:center;gap:10px;padding:9px 0;flex-wrap:wrap}
 .mode-banner b{color:#5d430b}
 .mode-banner .btn{margin-left:auto}
+.au-picker{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.au-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--navy);font-size:11.5px;font-weight:600;cursor:pointer;transition:background-color .14s ease,border-color .14s ease,color .14s ease}
+.au-chip:hover{border-color:var(--accent);background:var(--soft)}
+.au-chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
 body.user-mode .admin-only{display:none!important}
 body.user-mode [data-new]{display:none!important}
 body.user-mode .dr-form,body.user-mode .upload,body.user-mode [data-rmdoc]{display:none!important}
@@ -522,7 +526,8 @@ dialog::backdrop{background:rgba(14,40,58,.45)}
     </div>
     <div id="nespBox"><label class="fld" for="nesp">Especialidad</label><select id="nesp"></select></div>
     <label class="fld" for="nau">Autores y colaboradores</label>
-    <input id="nau" type="text" placeholder="Separa los nombres con comas">
+    <input id="nau" type="text" placeholder="Separa los nombres con comas o selecciona miembros abajo">
+    <div class="au-picker" data-au-picker="nau" aria-label="Miembros de la liga"></div>
     <div class="dlg-grid">
       <div><label class="fld" for="nj">Revista</label><input id="nj" type="text" placeholder="Por definir"></div>
       <div><label class="fld" for="nd">Fecha de referencia</label><input id="nd" type="date"></div>
@@ -1470,6 +1475,30 @@ async function saveMaestro(url,nombre){
   toast(url?'Documento Maestro actualizado para todos los miembros.':'Documento Maestro restaurado.');
 }
 
+function authorPickerHtml(targetId, val){
+  const cur=String(val||'').split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);
+  const members=TEAM.map(t=>t.nombre).filter(Boolean);
+  if(!members.length)return '';
+  return `<div class="au-picker" data-au-picker="${esc(targetId)}" aria-label="Miembros de la liga">${members.map(n=>{
+    const on=cur.includes(n.toLowerCase());
+    return `<button type="button" class="au-chip${on?' on':''}" data-au-name="${esc(n)}">${on?'✓ ':'+ '}${esc(n)}</button>`;
+  }).join('')}</div>`;
+}
+function syncAuthorPicker(inputId){
+  const inp=document.getElementById(inputId);
+  const box=document.querySelector(`[data-au-picker="${inputId}"]`);
+  if(!box)return;
+  if(!box.children.length&&TEAM.length){
+    box.outerHTML=authorPickerHtml(inputId, inp?inp.value:'');
+    return;
+  }
+  const cur=String(inp?inp.value:'').split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);
+  box.querySelectorAll('[data-au-name]').forEach(b=>{
+    const n=b.dataset.auName, on=cur.includes(n.toLowerCase());
+    b.classList.toggle('on',on);
+    b.textContent=(on?'✓ ':'+ ')+n;
+  });
+}
 function pubForm(p){
   const d=p||{t:'',a:'',v:'',y:Number(HOY.slice(0,4)),st:'publicado',line:'',abs:'',doi:''};
   return `<form id="pubf" class="dr-form">
@@ -1477,7 +1506,8 @@ function pubForm(p){
     <label class="fld" for="pub-t">Título</label>
     <input id="pub-t" name="t" type="text" required value="${esc(d.t)}" placeholder="Título completo del trabajo">
     <label class="fld" for="pub-a">Autores</label>
-    <input id="pub-a" name="a" type="text" value="${esc(d.a)}" placeholder="Apellido A, Apellido B, et al.">
+    <input id="pub-a" name="a" type="text" value="${esc(d.a)}" placeholder="Selecciona miembros de la liga o escribe autores separados por comas">
+    ${authorPickerHtml('pub-a', d.a)}
     <div class="row2">
       <div><label class="fld" for="pub-v">Revista o congreso</label><input id="pub-v" name="v" type="text" value="${esc(d.v)}" placeholder="Revista · Volumen o congreso"></div>
       <div><label class="fld" for="pub-y">Año</label><input id="pub-y" name="y" type="number" min="2000" max="2100" value="${esc(d.y)}"></div>
@@ -1540,7 +1570,7 @@ async function publicar(a){
   const limpio=s=>String(s||'').trim().toLowerCase();
   const esp=a.esp||SUB||'';
   const doi=a.doi&&!a.doi.startsWith('10.5555/')?a.doi:''; /* 10.5555 es un DOI de prueba */
-  const datos={st:'publicado',y:Number((dOf(a,'publ')||HOY).slice(0,4)),v:a.j&&a.j!=='Por definir'?a.j:'',updated_at:new Date().toISOString()};
+  const datos={st:'publicado',a:a.au.join(', '),y:Number((dOf(a,'publ')||HOY).slice(0,4)),v:a.j&&a.j!=='Por definir'?a.j:'',updated_at:new Date().toISOString()};
   if(esp){datos.line=esp;datos.especialidad=esp;}
   if(doi)datos.doi=doi;
   try{
@@ -1609,6 +1639,9 @@ function drawerHtml(a){
   <div class="dr-sec">
     <h3>Datos del manuscrito</h3>
     <form class="dr-form" id="mf">
+      <label class="fld" for="mau">Autores y colaboradores</label>
+      <input id="mau" name="au" type="text" value="${esc(a.au.join(', '))}" placeholder="Selecciona miembros de la liga o escribe autores separados por comas">
+      ${authorPickerHtml('mau', a.au.join(', '))}
       <label class="fld" for="mj">Revista</label>
       <input id="mj" name="j" type="text" value="${esc(a.j||'')}" placeholder="Revista o medio">
       <div class="row2">
@@ -1702,6 +1735,7 @@ function openNew(){
   $('#nst').innerHTML=opts(KEYS.map(k=>[k,ST[k].n]),'prep');
   $('#nespBox').hidden=!!SUB;$('#nesp').innerHTML=opts([['','Sin especialidad'],...ESPS.map(e=>[e,e])],'');
   $('#nt').value='';$('#nau').value='';$('#nj').value='';$('#nfile').value='';$('#nd').value=HOY;
+  syncAuthorPicker('nau');
   $('#dlg').showModal();
   setTimeout(()=>$('#nt').focus(),30);
 }
@@ -1801,6 +1835,20 @@ function go(hash){
 
 /* ===== Interacción ===== */
 document.addEventListener('click',e=>{
+  const auChip=e.target.closest('[data-au-name]');
+  if(auChip){
+    e.preventDefault();
+    const picker=auChip.closest('[data-au-picker]');
+    const inp=picker&&document.getElementById(picker.dataset.auPicker);
+    if(!inp)return;
+    const name=auChip.dataset.auName;
+    const list=inp.value.split(',').map(s=>s.trim()).filter(Boolean);
+    const idx=list.findIndex(x=>x.toLowerCase()===name.toLowerCase());
+    if(idx>=0)list.splice(idx,1);else list.push(name);
+    inp.value=list.join(', ');
+    syncAuthorPicker(inp.id);
+    return;
+  }
   const mode=e.target.closest('[data-mode]');
   if(mode){e.preventDefault();setMode(mode.dataset.mode);return;}
   const cev=e.target.closest('[data-cev]');
@@ -1907,6 +1955,8 @@ document.addEventListener('submit',async e=>{
     if(!requireAdmin('Solo administradores pueden editar manuscritos.'))return;
     const a=byId(openId);if(!a)return;
     const fd=new FormData(form);
+    const auVal=String(fd.get('au')||'').split(',').map(s=>s.trim()).filter(Boolean);
+    if(auVal.length)a.au=auVal;
     a.j=String(fd.get('j')||'').trim()||'Por definir';
     a.doi=String(fd.get('doi')||'').trim();
     const pi=parseInt(fd.get('p'),10);
