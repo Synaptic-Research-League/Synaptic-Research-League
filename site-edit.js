@@ -51,7 +51,7 @@
     var base=document.createElement('div');
     base.innerHTML=originales.has(el)?originales.get(el):el.innerHTML;
     var nuevo=document.createElement('div'); nuevo.innerHTML=html;
-    if(plano(nuevo)===plano(base)){
+    if(plano(nuevo)===plano(base)&&!nuevo.querySelector('[style],[data-linea]')){
       if(el.innerHTML!==base.innerHTML) el.innerHTML=base.innerHTML;
       return;
     }
@@ -86,6 +86,13 @@
     });
     var fin=completo?nuevo.innerHTML:base.innerHTML;
     if(el.innerHTML!==fin) el.innerHTML=fin;
+    pintarLineas(el);
+  }
+  function pintarLineas(el){
+    [].slice.call(el.querySelectorAll('[data-linea]')).forEach(function(m){
+      var path=m.querySelector('svg path');
+      if(path) path.style.stroke=m.getAttribute('data-linea');
+    });
   }
   function apply(){
     textEls().forEach(function(el,i){
@@ -105,13 +112,16 @@
     box.innerHTML=html;
     [].slice.call(box.querySelectorAll('script,style,iframe,object,embed,link,meta,form,input,button,textarea,select,svg')).forEach(function(n){ n.remove(); });
     [].slice.call(box.querySelectorAll('*')).forEach(function(n){
+      var color=n.style&&n.style.color;
       [].slice.call(n.attributes).forEach(function(a){
+        if(a.name==='data-linea'&&/^#[0-9a-f]{6}$/i.test(a.value)) return;
         if(n.tagName==='A'){
           if(a.name==='target'||a.name==='rel') return;
           if(a.name==='href'&&/^(https?:|mailto:|tel:|#|[\w-]+\.html)/i.test(a.value)) return;
         }
         if(a.name!=='class'||!(n.className||'').split(/\s+/).every(function(c){return /^[a-z0-9_-]+$/i.test(c);})) n.removeAttribute(a.name);
       });
+      if(color) n.setAttribute('style','color: '+color);
       if(!allowed[n.tagName]){
         while(n.firstChild) n.parentNode.insertBefore(n.firstChild,n);
         n.parentNode.removeChild(n);
@@ -137,6 +147,11 @@
 
   function collect(){
     textEls().forEach(function(el,i){
+      if(el.style.color){
+        var todo=document.createElement('span'); todo.style.color=el.style.color;
+        while(el.firstChild) todo.appendChild(el.firstChild);
+        el.appendChild(todo); el.style.color='';
+      }
       var v=sanitize(el.innerHTML);
       putText(el,v);
       data.text['t'+i]=v;
@@ -174,10 +189,90 @@
     }
   }
 
+  /* ===== Ventanita de colores (solo en modo edición) ===== */
+  var seleccion=null;
+  function bloqueDe(nodo){
+    var e=nodo&&(nodo.nodeType===1?nodo:nodo.parentNode);
+    return e&&e.closest('[data-edit-key]');
+  }
+  function recuperar(){
+    if(!seleccion||!bloqueDe(seleccion.commonAncestorContainer)){ status('Primero selecciona un texto.'); return null; }
+    var sel=window.getSelection();
+    sel.removeAllRanges(); sel.addRange(seleccion);
+    return bloqueDe(seleccion.commonAncestorContainer);
+  }
+  function colorTexto(color){
+    if(!recuperar()) return;
+    if(window.getSelection().isCollapsed){ status('Selecciona las letras que quieres colorear.'); return; }
+    document.execCommand('styleWithCSS',false,true);
+    document.execCommand('foreColor',false,color);
+    seleccion=window.getSelection().getRangeAt(0).cloneRange();
+  }
+  function quitarColor(){
+    var el=recuperar(); if(!el) return;
+    [el].concat([].slice.call(el.querySelectorAll('[style]'))).forEach(function(n){ n.style.color=''; });
+  }
+  function colorLinea(color){
+    var m=document.querySelector('.hero h1 .mark'); if(!m) return;
+    m.setAttribute('data-linea',color);
+    pintarLineas(m.parentNode);
+  }
+  function moverLinea(color){
+    var el=recuperar(), titulo=document.querySelector('.hero h1');
+    var texto=seleccion&&seleccion.toString().trim();
+    if(!el||el!==titulo||!texto){ status('Selecciona una palabra del título principal.'); return; }
+    var r=seleccion.cloneRange(), vieja=titulo.querySelector('.mark'), svg=titulo.querySelector('svg.srl-linea, .mark svg');
+    if(!svg) return;
+    var caja=document.createElement('span');
+    caja.className='mark'; caja.setAttribute('data-linea',color);
+    svg.remove();
+    caja.appendChild(r.extractContents());
+    r.insertNode(caja);
+    if(vieja&&vieja!==caja){
+      [].slice.call(caja.querySelectorAll('.mark')).forEach(quitarCaja);
+      if(vieja.parentNode) quitarCaja(vieja);
+    }
+    caja.appendChild(svg);
+    pintarLineas(titulo);
+    seleccion=null;
+    status('Línea movida. Pulsa «Guardar y publicar».');
+  }
+  function quitarCaja(n){
+    while(n.firstChild) n.parentNode.insertBefore(n.firstChild,n);
+    n.remove();
+  }
+  function panelColores(){
+    if(document.getElementById('srlColores')) return;
+    var p=document.createElement('div');
+    p.id='srlColores';
+    p.style.cssText='position:fixed;left:12px;bottom:12px;z-index:9999;width:178px;padding:14px;display:grid;gap:10px;background:#fff;color:#0e283a;border:1px solid #d3dce3;border-radius:12px;box-shadow:0 10px 30px rgba(14,40,58,.25);font:600 12px/1.3 system-ui,sans-serif';
+    var campo='display:flex;align-items:center;justify-content:space-between;gap:8px';
+    var boton='padding:7px;border:1px solid #9fb0bd;border-radius:8px;background:#f1f6f9;color:#0e283a;font:inherit;cursor:pointer';
+    p.innerHTML='<b>Colores</b>'+
+      '<label style="'+campo+'">Letras <input type="color" data-c="texto" value="#0a7b94"></label>'+
+      '<button type="button" data-b="quitar" style="'+boton+'">Color original</button>'+
+      '<label style="'+campo+'">Línea <input type="color" data-c="linea" value="#e9a23b"></label>'+
+      '<button type="button" data-b="mover" style="'+boton+'">Poner línea en la selección</button>';
+    document.body.appendChild(p);
+    var linea=p.querySelector('[data-c="linea"]');
+    var actual=document.querySelector('.hero h1 [data-linea]');
+    if(actual) linea.value=actual.getAttribute('data-linea');
+    document.addEventListener('selectionchange',function(){
+      var sel=window.getSelection();
+      if(sel.rangeCount&&bloqueDe(sel.getRangeAt(0).commonAncestorContainer)) seleccion=sel.getRangeAt(0).cloneRange();
+    });
+    p.addEventListener('mousedown',function(e){ if(e.target.tagName==='BUTTON') e.preventDefault(); });
+    p.querySelector('[data-c="texto"]').addEventListener('change',function(){ colorTexto(this.value); });
+    linea.addEventListener('input',function(){ colorLinea(this.value); });
+    p.querySelector('[data-b="quitar"]').addEventListener('click',quitarColor);
+    p.querySelector('[data-b="mover"]').addEventListener('click',function(){ moverLinea(linea.value); });
+  }
+
   function enable(){
     if(editing) return;
     editing=true;
     document.body.classList.add('editing');
+    panelColores();
     textEls().forEach(function(el,i){
       el.setAttribute('contenteditable','true');
       el.setAttribute('spellcheck','false');
