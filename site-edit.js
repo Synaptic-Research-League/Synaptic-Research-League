@@ -6,7 +6,13 @@
   'use strict';
   var PAGE=(function(){
     var f=(location.pathname.split('/').pop()||'index.html').toLowerCase().replace(/[^a-z0-9._-]/g,'_');
-    return (!f||f==='index.html')?'index':f.replace(/\.html$/,'');
+    var base=(!f||f==='index.html')?'index':f.replace(/\.html$/,'');
+    if(base==='persona'){
+      var pid='';
+      try{ pid=(new URLSearchParams(location.search).get('id')||'').toLowerCase().replace(/[^a-z0-9_-]/g,''); }catch(e){}
+      if(pid) return 'persona_'+pid;
+    }
+    return base;
   })();
   var KEY=PAGE==='index'?'srl_site_edits_v2':'srl_site_edits_v2_'+PAGE;
   var HIST_KEY='srl_site_hist_v1_'+PAGE, HIST_TTL=24*60*60*1000, HIST_MAX=10;
@@ -1012,7 +1018,8 @@
       if(!a) return;
       var url;
       try{ url=new URL(a.href,location.href); }catch(e){ return; }
-      if(url.origin!==location.origin||url.pathname!==location.pathname) return;
+      var norm=function(p){ return (p||'/').replace(/\/index\.html$/i,'/'); };
+      if(url.origin!==location.origin||norm(url.pathname)!==norm(location.pathname)) return;
       ev.preventDefault();
       var prof=document.getElementById('profile');
       if(prof){

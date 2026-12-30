@@ -492,6 +492,8 @@ img.fallback{opacity:0}
 .team-page .person-photo .initials{font-size:46px}
 .team-page .person-bio{font-size:12.5px}
 .founder{padding:0;gap:0;min-height:0;overflow:hidden;align-items:stretch}
+.founder[data-person-href]{cursor:pointer;transition:transform .2s var(--ease),box-shadow .25s ease,border-color .2s ease}
+.founder[data-person-href]:hover{transform:translateY(-3px);box-shadow:var(--shadow-soft);border-color:var(--border-strong)}
 .f-photo{aspect-ratio:3/4;display:grid;place-items:center;background:linear-gradient(150deg,var(--oat-deep),var(--sage-soft));font-family:var(--serif);font-size:46px;color:rgba(14,40,58,.38);background-size:cover;background-position:center}
 .f-info{padding:16px 18px 18px}
 .founder b{font-size:20px}
@@ -1474,19 +1476,19 @@ body.editing .hero .hero-card{pointer-events:auto}
 
       <div class="team-sub"><h2>Fundadores</h2><p>Los cuatro lugares que sostienen la liga desde su primera cohorte.</p></div>
       <div class="founder-grid">
-        <article class="founder">
+        <article class="founder" data-person-href="persona.html?id=fundador-01" tabindex="0" role="link" aria-label="Ver perfil de Fundador/a 01">
             <div class="f-photo" aria-hidden="true"><span>01</span></div>
             <div class="f-info"><b>Fundador/a 01</b><small>Por anunciar</small></div>
           </article>
-        <article class="founder">
+        <article class="founder" data-person-href="persona.html?id=fundador-02" tabindex="0" role="link" aria-label="Ver perfil de Fundador/a 02">
             <div class="f-photo" aria-hidden="true"><span>02</span></div>
             <div class="f-info"><b>Fundador/a 02</b><small>Por anunciar</small></div>
           </article>
-        <article class="founder">
+        <article class="founder" data-person-href="persona.html?id=fundador-03" tabindex="0" role="link" aria-label="Ver perfil de Fundador/a 03">
             <div class="f-photo" aria-hidden="true"><span>03</span></div>
             <div class="f-info"><b>Fundador/a 03</b><small>Por anunciar</small></div>
           </article>
-        <article class="founder">
+        <article class="founder" data-person-href="persona.html?id=fundador-04" tabindex="0" role="link" aria-label="Ver perfil de Fundador/a 04">
             <div class="f-photo" aria-hidden="true"><span>04</span></div>
             <div class="f-info"><b>Fundador/a 04</b><small>Por anunciar</small></div>
           </article>
@@ -2130,6 +2132,19 @@ body.editing .hero .hero-card{pointer-events:auto}
   }
   window.addEventListener('hashchange',route);
   route();
+  document.addEventListener('click',function(e){
+    var card=e.target&&e.target.closest?e.target.closest('[data-person-href]'):null;
+    if(!card||document.body.classList.contains('editing')) return;
+    if(e.target.closest('a,button,.move-controls')) return;
+    location.href=card.getAttribute('data-person-href');
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='Enter'&&e.key!==' ') return;
+    var card=e.target&&e.target.closest?e.target.closest('[data-person-href]'):null;
+    if(!card||document.body.classList.contains('editing')) return;
+    e.preventDefault();
+    location.href=card.getAttribute('data-person-href');
+  });
 })();
 function srlBgPicker(o){
   var frame=document.getElementById(o.frame), bg=document.getElementById(o.bg),

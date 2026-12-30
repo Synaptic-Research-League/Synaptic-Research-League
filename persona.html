@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perfil · Synaptic Research League</title>
+<meta name="description" content="Perfil personal de miembro e integrante fundador de Synaptic Research League.">
+<link rel="icon" type="image/png" href="emblema.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="srl.css">
+<style>
+.p-hero{position:relative;padding:calc(var(--head) + 52px) 0 46px;background:radial-gradient(65% 80% at 92% 0%,color-mix(in srgb,var(--clay) 12%,transparent),transparent 60%),linear-gradient(180deg,var(--oat),var(--linen));border-bottom:1px solid var(--border)}
+.p-crumb{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--clay-deep);text-decoration:none;margin-bottom:24px}
+.p-crumb:hover{color:var(--pine)}
+.p-crumb svg{width:15px;height:15px}
+.p-grid{display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr);gap:clamp(24px,4vw,52px);align-items:start}
+.p-card{border:1px solid var(--border);border-radius:24px;background:var(--linen);overflow:hidden;box-shadow:var(--shadow-soft)}
+.p-photo{position:relative;aspect-ratio:4/5;background:linear-gradient(150deg,var(--oat-deep),var(--clay-soft));display:grid;place-items:center;overflow:hidden}
+.p-photo span{font-family:var(--serif);font-size:clamp(44px,5vw,64px);color:color-mix(in srgb,var(--pine) 38%,transparent)}
+.p-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.p-photo img[src=""],.p-photo img:not([src]){display:none}
+.p-card-foot{padding:18px 20px;border-top:1px solid var(--border);display:grid;gap:6px}
+.p-badge{display:inline-flex;align-items:center;width:fit-content;min-height:24px;padding:0 10px;border-radius:999px;background:var(--clay-soft);border:1px solid color-mix(in srgb,var(--clay) 30%,transparent);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--clay-deep)}
+.p-card-foot small{font-size:12px;color:var(--muted);line-height:1.5}
+.p-main h1{font-family:var(--serif);font-size:clamp(34px,4.5vw,52px);font-weight:600;line-height:1.05;letter-spacing:-.025em;color:var(--pine);margin-top:10px}
+.p-role{margin-top:8px;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--clay)}
+.p-bio{margin-top:18px;font-size:16px;line-height:1.75;color:var(--muted);max-width:60ch}
+.p-tags{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0;padding:0}
+.p-tags li{display:inline-flex;align-items:center;min-height:28px;padding:0 12px;border:1px solid var(--border);border-radius:999px;background:var(--oat);font-size:12px;font-weight:600;color:var(--pine)}
+.p-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:32px}
+.p-meta-item{padding:18px 20px;border:1px solid var(--border);border-radius:18px;background:var(--linen)}
+.p-meta-item small{display:block;font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--clay);margin-bottom:6px}
+.p-meta-item p{margin:0;font-size:14.5px;line-height:1.55;color:var(--pine)}
+.p-sec{padding:48px 0 76px}
+.p-sec-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.p-box{padding:24px;border:1px solid var(--border);border-radius:20px;background:var(--linen)}
+.p-box h2{font-family:var(--serif);font-size:22px;font-weight:600;color:var(--pine);margin:0 0 10px}
+.p-box p{margin:0;font-size:14.5px;line-height:1.7;color:var(--muted)}
+.edit-bar{position:fixed;left:50%;bottom:18px;z-index:120;display:none;align-items:center;gap:12px;padding:12px 16px;border:1px solid var(--border-strong);border-radius:16px;background:var(--linen);box-shadow:0 18px 50px rgba(14,40,58,.22);transform:translateX(-50%);max-width:min(920px,calc(100vw - 32px));flex-wrap:wrap}
+.edit-bar.on{display:flex}
+.edit-bar b{font-size:12.5px;color:var(--pine);margin-right:4px}
+.edit-bar small{font-size:11.5px;color:var(--muted);margin-right:6px}
+.edit-bar .btn{min-height:38px;padding:8px 14px;font-size:12px;margin:2px 0;box-shadow:none}
+.edit-bar .btn.l{background:transparent;color:var(--pine);border-color:var(--border-strong)}
+.edit-bar .btn.l:hover{background:var(--oat-deep);border-color:var(--pine)}
+body.editing [contenteditable="true"]{outline:2px dashed rgba(10,123,148,.55);outline-offset:3px;border-radius:4px;cursor:text}
+body.editing img[data-editable-img]{outline:3px dashed rgba(10,123,148,.6);outline-offset:4px;cursor:pointer}
+@media (max-width:860px){
+  .p-grid,.p-meta,.p-sec-grid{grid-template-columns:1fr}
+  .p-photo{aspect-ratio:16/10}
+}
+@media (max-width:640px){
+  .main-nav{display:none}
+}
+</style>
+</head>
+<body>
+<header class="site solid" id="site">
+  <div class="wrap nav-wrap">
+    <a class="brand" href="index.html" aria-label="Synaptic Research League, inicio">
+      <img src="emblema.png" alt="">
+      <span class="brand-text"><b>Synaptic Research League</b></span>
+    </a>
+    <nav class="main-nav" aria-label="Navegación principal">
+      <a class="nav-link" href="index.html">Inicio</a>
+      <a class="nav-link" href="index.html#equipo">Equipo</a>
+      <a class="nav-link" href="especialidad.html">Líneas de investigación</a>
+      <a class="nav-link" href="repositorio.html">Repositorio</a>
+    </nav>
+    <div class="head-actions">
+      <a class="btn sm" href="?edit=1" id="personaEditBtn" hidden>Modo editor</a>
+      <a class="btn sm ghost" href="portal.html">Área de miembros</a>
+    </div>
+  </div>
+</header>
+
+<main id="contenido">
+  <section class="p-hero grain">
+    <div class="wrap">
+      <a class="p-crumb" href="index.html#equipo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+        Volver al equipo
+      </a>
+      <div class="p-grid">
+        <aside class="p-card">
+          <div class="p-photo">
+            <span id="pNum" aria-hidden="true">01</span>
+            <img id="pImg" alt="Fotografía de perfil">
+          </div>
+          <div class="p-card-foot">
+            <span class="p-badge" id="pBadge">Fundación</span>
+            <small id="pNote">Integrante fundador de Synaptic Research League.</small>
+          </div>
+        </aside>
+
+        <div class="p-main">
+          <span class="p-badge" id="pKicker">Perfil de integrante</span>
+          <h1 id="pName">Fundador/a 01</h1>
+          <p class="p-role" id="pRole">Por anunciar</p>
+          <p class="p-bio" id="pBio">Espacio reservado para la semblanza académica, trayectoria clínica y líneas de investigación de este integrante fundador de la liga.</p>
+          <ul class="p-tags" id="pTags">
+            <li>Investigación clínica</li>
+            <li>Mentoría</li>
+            <li>Fundación</li>
+          </ul>
+
+          <div class="p-meta">
+            <div class="p-meta-item">
+              <small>Área o especialidad</small>
+              <p id="pArea">Por anunciar</p>
+            </div>
+            <div class="p-meta-item">
+              <small>Rol en la liga</small>
+              <p id="pLeagueRole">Integrante fundador/a</p>
+            </div>
+            <div class="p-meta-item">
+              <small>Afiliación académica</small>
+              <p id="pAffil">Por anunciar</p>
+            </div>
+            <div class="p-meta-item">
+              <small>Contacto / ORCID</small>
+              <p id="pContact">hola@synapticresearchleague.org</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="p-sec">
+    <div class="wrap p-sec-grid">
+      <article class="p-box">
+        <h2>Líneas e intereses de investigación</h2>
+        <p id="pInterests">Aquí se detallarán los temas de interés científico, protocolos en curso y colaboraciones dentro de Synaptic Research League.</p>
+      </article>
+      <article class="p-box">
+        <h2>Participación y publicaciones</h2>
+        <p id="pPubs">A medida que se registren manuscritos y mentorías en la liga, esta sección resumirá sus contribuciones verificadas.</p>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="repo-footer">
+  <div class="wrap">
+    <div class="repo-foot-in">
+      <div class="repo-brand">
+        <img class="logo-tile" src="emblema.png" alt="">
+        <div><b>Synaptic Research League</b><span>Equipo e integrantes</span></div>
+      </div>
+      <nav class="repo-links" aria-label="Pie de página">
+        <a href="index.html">Inicio</a>
+        <a href="index.html#equipo">Equipo</a>
+        <a href="repositorio.html">Repositorio</a>
+      </nav>
+    </div>
+    <div class="repo-copy">
+      <span>© <span id="year">2026</span> Synaptic Research League.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script>
+(function(){
+  var q = new URLSearchParams(location.search);
+  var rawId = (q.get('id') || 'fundador-01').toLowerCase().replace(/[^a-z0-9_-]/g,'');
+  var DEFAULTS = {
+    'fundador-01': { num:'01', name:'Fundador/a 01', role:'Por anunciar', badge:'Fundación' },
+    'fundador-02': { num:'02', name:'Fundador/a 02', role:'Por anunciar', badge:'Fundación' },
+    'fundador-03': { num:'03', name:'Fundador/a 03', role:'Por anunciar', badge:'Fundación' },
+    'fundador-04': { num:'04', name:'Fundador/a 04', role:'Por anunciar', badge:'Fundación' }
+  };
+  var d = DEFAULTS[rawId] || { num: rawId.slice(-2) || 'SR', name: rawId.replace(/[-_]+/g,' '), role:'Integrante', badge:'Equipo' };
+  document.getElementById('pNum').textContent = d.num;
+  document.getElementById('pName').textContent = d.name;
+  document.getElementById('pRole').textContent = d.role;
+  document.getElementById('pBadge').textContent = d.badge;
+  document.title = d.name + ' · Synaptic Research League';
+  var eb = document.getElementById('personaEditBtn');
+  if(eb){
+    var u = new URL(location.href);
+    u.searchParams.set('edit','1');
+    eb.href = u.pathname + u.search;
+  }
+  var yr = document.getElementById('year');
+  if(yr) yr.textContent = String(new Date().getFullYear());
+})();
+</script>
+<script src="site-auth.js"></script>
+<script src="site-edit.js?v=11"></script>
+<script>
+(function(){
+  function togglePersonaEdit(){
+    var b = document.getElementById('personaEditBtn'), u = window.SRL_SITE;
+    if(b) b.hidden = !(u && u.rol === 'admin' && !u.esp);
+  }
+  togglePersonaEdit();
+  document.addEventListener('srl:session', togglePersonaEdit);
+})();
+</script>
+</body>
+</html>
