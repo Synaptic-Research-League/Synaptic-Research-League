@@ -698,6 +698,7 @@ function setMode(m){
   if(m==='admin'&&!isAdmin()){toast('Tu cuenta no tiene permisos de administración.');return;}
   MODE=m==='user'?'user':'admin';
   try{localStorage.setItem(MODE_KEY,MODE);}catch(e){}
+  if(MODE==='user'){ window.location.href='portal.html'; return; }
   applyMode();render();
 }
 function canAdmin(){return MODE==='admin'&&isAdmin();}
@@ -726,7 +727,7 @@ const isGoogleForm=u=>/^https?:\/\//i.test(u)&&/docs\.google\.com\/forms|forms\.
 const badge=(s,small)=>`<span class="badge${small?' sm':''}" style="--c:${ST[s].c}"><i aria-hidden="true"></i>${ST[s].n}</span>`;
 function tl(a){
   const ph=ST[a.st].ph,stop=['rech','ret'].includes(a.st);
-  return `<div class="tl" role="img" aria-label="Fase ${ph+1} de 7: ${FASES[ph]}">${FASES.map((f,i)=>`<span class="tl-step ${i<ph?'done':''} ${i===ph?'cur':''} ${i===ph&&stop?'stop':''}"><i aria-hidden="true"></i><b>${f}</b></span>`).join('')}</div>`;
+  return `<div class="tl" role="img" aria-label="Fase ${ph+1} de 7: ${FASES[ph]}">${FASES.map((f,i)=>{ const done=i<ph || (i===ph && a.st==='publ'); const cur=i===ph && !done && !stop; const curStop=i===ph && stop; return `<span class="tl-step ${done?'done':''} ${cur||curStop?'cur':''} ${curStop?'stop':''}"><i aria-hidden="true"></i><b>${f}</b></span>`; }).join('')}</div>`;
 }
 function ring(parts,total){
   const R=68,C=2*Math.PI*R;let off=0;

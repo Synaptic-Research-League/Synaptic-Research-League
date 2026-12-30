@@ -665,6 +665,11 @@ body.editing .tag-add{display:inline-flex;align-items:center;justify-content:cen
 .tag-del{display:none}
 body.editing .tag-del{display:inline-flex;align-items:center;justify-content:center;margin-left:6px;border:0;background:transparent;color:inherit;font-size:11px;line-height:1;cursor:pointer;opacity:.7}
 body.editing .tag-del:hover{opacity:1}
+.move-controls{display:none}
+body.editing .move-controls{display:flex;gap:6px;position:absolute;top:10px;right:10px;z-index:5}
+body.editing .team-grid>article,body.editing .founder-grid>.founder{position:relative}
+.move-btn{width:30px;height:30px;border:1px solid var(--border-strong);border-radius:8px;background:rgba(251,252,253,.96);color:var(--pine);font-size:14px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(14,40,58,.08)}
+.move-btn:hover{background:var(--oat-deep)}
 body.editing [contenteditable="true"]{outline:2px dashed rgba(10,123,148,.55);outline-offset:3px;border-radius:4px;cursor:text;min-width:1ch}
 body.editing [contenteditable="true"]:focus{outline:2px solid var(--clay);background:rgba(217,236,241,.35)}
 body.editing img[data-editable-img]{outline:3px dashed rgba(10,123,148,.6);outline-offset:4px;cursor:pointer}
@@ -786,7 +791,7 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
 .hero .hero-frame{flex:none;aspect-ratio:5/4;min-height:0;height:auto;max-height:72vh}
 .hero h1{font-size:clamp(40px,min(6vw,10vh),84px)}
 .hero .hero-card{left:-8px;bottom:44px;box-shadow:0 14px 34px -18px rgba(10,28,42,.35)}
-.hero-lead{font-size:clamp(16px,1.3vw,21px);max-width:min(34rem,100%)}
+.hero-lead{font-size:clamp(16px,1.3vw,21px);max-width:min(30rem,100%)}
 @media(min-width:1500px){.wrap{max-width:1560px}}
 @media(min-width:1021px){
 .hero .hero-media{margin-right:0;transform:none}
