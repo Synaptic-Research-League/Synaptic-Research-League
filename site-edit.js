@@ -267,6 +267,11 @@
     textEls().forEach(function(el,i){
       var k = pathKey(el,'t');
       var v = data.text[k];
+      if(typeof v!=='string' && el.closest && el.closest('#heroCard')){
+        var legacyMap={'hc-label':'t:section#top>div:1>div:2>div:2>p:1','hc-big':'t:section#top>div:1>div:2>div:2>p:2','hc-sub':'t:section#top>div:1>div:2>div:2>p:3'};
+        var cls=[].slice.call(el.classList).find(function(c){ return legacyMap[c]; });
+        if(cls && typeof data.text[legacyMap[cls]]==='string') v=data.text[legacyMap[cls]];
+      }
       if(typeof v!=='string') v = data.text['t'+i]; // compat con claves antiguas
       if(typeof v==='string') putText(el,sanitize(v));
     });

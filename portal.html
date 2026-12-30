@@ -51,9 +51,12 @@
 .ekg-top .pulse-dot{width:6px;height:6px;border-radius:50%;background:var(--clay);box-shadow:0 0 0 4px rgba(10,123,148,.24)}
 .ecg{display:block;width:100%;height:96px;overflow:visible;margin-top:8px}
 .ecg path{fill:none;stroke:rgba(251,252,253,.72);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:1;animation:trace 2.8s cubic-bezier(.4,0,.2,1) .3s forwards}
-.ecg .scan{stroke:var(--clay);stroke-width:2.4;stroke-dasharray:65 1000;stroke-dashoffset:1065;animation:sweep 7s linear 3.2s infinite}
-@keyframes trace{to{stroke-dashoffset:0}}
-@keyframes sweep{from{stroke-dashoffset:1065}to{stroke-dashoffset:-65}}
+.ecg .prog{fill:none;stroke:var(--clay);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1000;stroke-dashoffset:1000;transition:stroke-dashoffset 1.4s var(--ease)}
+.ecg .dot-end{fill:var(--clay);stroke:#fff;stroke-width:2;opacity:0;transition:opacity .4s ease .8s}
+.ecg .dot-halo{fill:var(--clay);opacity:0;transform-box:fill-box;transform-origin:center;transition:opacity .4s ease .8s}
+.ecg.is-ready .dot-end{opacity:1}
+.ecg.is-ready .dot-halo{opacity:.28;animation:ecgPulse 2s ease-out infinite}
+@keyframes ecgPulse{0%{transform:scale(1);opacity:.35}100%{transform:scale(2.4);opacity:0}}
 .ekg-labels{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:6px}
 .ekg-labels span{display:inline-flex;align-items:center;font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(251,252,253,.5)}
 .ekg-labels span:last-child{justify-content:flex-end}
@@ -80,7 +83,7 @@
 .status-pill[aria-pressed="true"]{background:var(--pine);border-color:var(--pine);color:var(--oat)}
 .pub-filters{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:2px}
 .pub-filters label{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(14,40,58,.5)}
-.pub-filters select{appearance:none;-webkit-appearance:none;min-height:44px;padding:0 38px 0 14px;border:1px solid var(--border-strong);border-radius:10px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%230a1c2a' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center,var(--linen);font-size:13.5px;line-height:1.2;color:var(--pine);cursor:pointer}
+.pub-filters select{appearance:none;-webkit-appearance:none;-moz-appearance:none;height:44px;min-height:44px;line-height:42px;padding:0 38px 0 14px;border:1px solid var(--border-strong);border-radius:10px;background-color:var(--linen);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%230a1c2a' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;font-size:13.5px;color:var(--pine);cursor:pointer;box-sizing:border-box}
 .pub-filters select:focus{outline:none;border-color:var(--clay);box-shadow:0 0 0 3px rgba(10,123,148,.14)}
 .clear-btn{min-height:44px;padding:0 16px;border:1px solid transparent;border-radius:999px;background:none;font-size:13px;font-weight:600;color:var(--clay-deep);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .clear-btn:hover{color:var(--clay)}
@@ -302,11 +305,13 @@
       <div class="ekg-panel" aria-hidden="true">
         <div class="ekg-top">
           <span>Actividad editorial</span>
-          <span><i class="pulse-dot"></i>Actualizado hoy · 07 nov 2026</span>
+          <span><i class="pulse-dot"></i><span id="ekgDate">Actualizado hoy</span></span>
         </div>
-        <svg class="ecg" viewBox="0 0 1000 110" preserveAspectRatio="none">
-          <path pathLength="1" d="M0 62 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18"/>
-          <path class="scan" pathLength="1000" d="M0 62 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18"/>
+        <svg class="ecg" id="ecgSvg" viewBox="0 0 1000 110" preserveAspectRatio="none">
+          <path pathLength="1000" d="M0 62 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18"/>
+          <path class="prog" id="ecgProg" pathLength="1000" d="M0 62 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18"/>
+          <circle class="dot-halo" id="ecgHalo" cx="0" cy="62" r="10"/>
+          <circle class="dot-end" id="ecgDot" cx="0" cy="62" r="5"/>
         </svg>
         <div class="ekg-labels">
           <span>Enviado</span>
@@ -593,8 +598,36 @@
   }
   [].slice.call(document.querySelectorAll('.mh-stats [data-count]')).forEach(countUp);
 
-  /* Año */
-  document.getElementById('year').textContent = String(new Date().getFullYear());
+  /* Año y fecha de actualización diaria en EKG */
+  var nowD=new Date();
+  document.getElementById('year').textContent = String(nowD.getFullYear());
+  var ekgDate=document.getElementById('ekgDate');
+  if(ekgDate){
+    var meses=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+    ekgDate.textContent='Actualizado hoy · '+('0'+nowD.getDate()).slice(-2)+' '+meses[nowD.getMonth()]+' '+nowD.getFullYear();
+  }
+
+  function updateEcg(st){
+    var svg=document.getElementById('ecgSvg'), prog=document.getElementById('ecgProg'),
+        dot=document.getElementById('ecgDot'), halo=document.getElementById('ecgHalo');
+    if(!svg||!prog||!dot||!halo) return;
+    // Enviado/pares/rev -> antes de Aceptado (340); Aceptado/prensa -> antes de Congreso (700); Congreso/Publicado -> completo (1000)
+    var frac=0;
+    if(st==='publ'||st==='publicado'||st==='congreso') frac=1;
+    else if(st==='acep'||st==='prensa'||st==='aceptado') frac=0.72;
+    else if(st==='env'||st==='pares'||st==='rmen'||st==='rmay'||st==='reenv'||st==='prep'||st==='borr'||st==='rev') frac=0.36;
+    if(!frac){
+      prog.style.strokeDashoffset='1000';
+      svg.classList.remove('is-ready');
+      return;
+    }
+    var len=prog.getTotalLength();
+    var pt=prog.getPointAtLength(len*frac);
+    prog.style.strokeDashoffset=String(Math.round(1000*(1-frac)));
+    dot.setAttribute('cx',pt.x.toFixed(1)); dot.setAttribute('cy',pt.y.toFixed(1));
+    halo.setAttribute('cx',pt.x.toFixed(1)); halo.setAttribute('cy',pt.y.toFixed(1));
+    svg.classList.add('is-ready');
+  }
 
   /* Publicaciones reales de Supabase (solo las visibles públicamente) */
   function uniqueCoauthors(list){
@@ -624,10 +657,14 @@
       if(linkTxt) linkTxt.textContent=activeProjs===1?'1 proyecto activo':activeProjs+' proyectos activos';
     }
   }
-  function syncPortalModeSwitch(){
+  function syncPortalModeSwitch(tries){
     var sw=document.getElementById('portalModeSwitch');
     var u=window.SRL&&window.SRL.user;
     if(!sw) return;
+    if(!u){
+      if((tries||0)<40) setTimeout(function(){ syncPortalModeSwitch((tries||0)+1); },150);
+      return;
+    }
     var canSwitch=!!(u&&(u.rol==='admin'||u.esp));
     sw.hidden=!canSwitch;
     if(!sw._bound){
@@ -645,7 +682,7 @@
       if((tries || 0) < 40) setTimeout(function(){ loadPublicaciones((tries || 0) + 1); }, 250);
       return;
     }
-    syncPortalModeSwitch();
+    syncPortalModeSwitch(0);
     window.SRL.sb.from('publicaciones')
       .select('t,a,v,y,st,line,abs')
       .order('y',{ascending:false})
@@ -657,12 +694,16 @@
         });
         fillFilters();
         updatePortalStats();
+        if(PUBS.length && !document.getElementById('ecgSvg').classList.contains('is-ready')){
+          updateEcg(PUBS[0].st);
+        }
         render();
       })
       .catch(function(){});
     window.SRL.sb.rpc('portal_stats').then(function(r){
-      if(!r.error && r.data && typeof r.data.proyectos==='number'){
-        updatePortalStats(r.data.proyectos);
+      if(!r.error && r.data){
+        if(typeof r.data.proyectos==='number') updatePortalStats(r.data.proyectos);
+        if(r.data.ultimo_st) updateEcg(r.data.ultimo_st);
       }
     }).catch(function(){});
   }
