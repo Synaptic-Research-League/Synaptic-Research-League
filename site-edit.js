@@ -72,7 +72,6 @@
     'main .step h3','main .step p','main .route h3','main .route>p','main .route li','main .route-note',
     'main .result-kicker','main .result-who','main .metric-label','main .result-foot',
     'main .pub-head h3','main .pub-title b','main .pub-title small','main .pub-journal',
-    'main .hero-card .hc-label','main .hero-card .hc-big','main .hero-card .hc-sub',
     'main #homeResults .empty-panel b','main #homeResults .empty-panel p',
     'main #homeResults .pub-title b','main #homeResults .pub-title small','main #homeResults .pub-journal',
     'main .contact-note','main .form-foot .form-note',
@@ -431,6 +430,7 @@
     if(JSON.stringify(previo)!==JSON.stringify(data)) pushHistory('Antes de guardar',previo);
     pushHistory('Guardado',data);
     writeLocal();
+    document.dispatchEvent(new CustomEvent('srl:editor-save'));
     if(!(window.SRL&&window.SRL.sb)){ status('Guardado en este navegador (historial 24h actualizado).'); return; }
     var rows=buildRows(data);
     if(!rows.length){ status('No hay cambios que guardar.'); return; }
@@ -930,6 +930,7 @@
     setupMovableCards();
     var bar=document.getElementById('srlEditBar');
     if(bar) bar.classList.add('on');
+    document.dispatchEvent(new CustomEvent('srl:editor-state',{detail:{editing:true}}));
     status('Haz clic en un texto para editarlo o en una imagen para reemplazarla. En etiquetas usa + para agregar y × para quitar.');
   }
 

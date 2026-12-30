@@ -841,12 +841,12 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
 .hero .hero-frame .hero-bg{background-position:center right}
 .hero .hero-frame.has-bg .hero-bg{background-position:center center}
 .hero .hero-bg.is-fading{opacity:0!important}
-.hero .hero-card-wrap{position:absolute;left:auto;top:auto;bottom:clamp(58px,10vh,112px);right:max(clamp(20px,4vw,40px),calc((100% - 1280px)/2 + clamp(20px,4vw,40px)));width:min(380px,36vw);display:grid;gap:10px;pointer-events:none;z-index:3}
+.hero .hero-card-wrap{position:absolute;left:auto;top:auto;bottom:clamp(42px,8vh,96px);right:max(clamp(20px,4vw,40px),calc((100% - 1280px)/2 + clamp(20px,4vw,40px)));width:min(380px,36vw);display:grid;gap:10px;pointer-events:none;z-index:4}
 .hero .hero-card-wrap .hero-card{position:static;width:100%;left:auto;right:auto;top:auto;bottom:auto;transform:none;pointer-events:auto}
 .hero .hero-card.is-transparent{background:rgba(255,255,255,.16)!important;border-color:rgba(255,255,255,.38)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:none!important}
 .hero .hero-card .hc-swap{transition:opacity .32s ease,transform .32s ease}
 .hero .hero-card.is-swapping .hc-swap{opacity:0;transform:translateY(5px)}
-.hc-nav{display:flex;align-items:center;justify-content:center;gap:8px;pointer-events:auto}
+.hc-nav{position:relative;z-index:4;display:flex;align-items:center;justify-content:center;gap:8px;pointer-events:auto}
 .hc-nav[hidden]{display:none!important}
 .hc-dots{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:color-mix(in srgb,var(--linen) 75%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .hc-dot{width:8px;height:8px;padding:0;border:0;border-radius:999px;background:rgba(14,40,58,.28);cursor:pointer;transition:width .2s ease,background-color .2s ease}
@@ -865,7 +865,8 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
 #heroSlideMgr .hsm-row-btn button:hover{background:var(--pine);color:#fff;border-color:var(--pine)}
 #heroSlideMgr .hsm-save{padding:7px 14px;border:0;border-radius:999px;background:var(--clay);color:#fff;font:600 12px var(--sans);cursor:pointer}
 #heroSlideMgr .hsm-close{border:0;background:none;font:inherit;font-size:18px;cursor:pointer;color:var(--pine);padding:0 4px}
-.hero .bg-tools{pointer-events:auto;z-index:10;bottom:20px}
+body:not(.editing) .bg-tools{display:none!important}
+.hero .bg-tools{pointer-events:auto;z-index:10;top:calc(var(--head) + 14px);right:20px;bottom:auto}
 .hero .hero-media::before{content:"";position:absolute;right:-12vh;top:50%;width:min(78vh,52vw);aspect-ratio:1;transform:translateY(-50%);border-radius:50%;border:1px solid color-mix(in srgb, var(--clay) 22%, transparent);box-shadow:none}
 .hero .hero-card{left:auto;top:auto;bottom:clamp(72px,12vh,128px);transform:none;right:max(clamp(20px,4vw,40px),calc((100% - 1280px)/2 + clamp(20px,4vw,40px)));width:min(380px,36vw);pointer-events:auto;z-index:3}
 .hero .hero-arc{display:none}
@@ -2249,7 +2250,7 @@ function srlBgPicker(o){
   }
   function renderDots(){
     if(!nav||!dots) return;
-    nav.hidden=slides.length<2;
+    nav.hidden=!slides.length;
     dots.textContent='';
     slides.forEach(function(_,i){
       var b=document.createElement('button');
@@ -2382,9 +2383,10 @@ function srlBgPicker(o){
 
     var foot=document.createElement('div'); foot.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;flex-wrap:wrap';
     var msg=document.createElement('small'); msg.style.color='#4a5d6b';
-    var pub=document.createElement('button'); pub.type='button'; pub.className='hsm-save'; pub.textContent='Guardar y publicar';
-    pub.addEventListener('click',function(){ saveLocal(); saveRemote(msg); });
-    foot.append(pub,msg);
+    msg.textContent='Se publica al pulsar «Guardar y publicar».';
+    var done=document.createElement('button'); done.type='button'; done.className='hsm-save'; done.textContent='Listo';
+    done.addEventListener('click',function(){ mgr.hidden=true; });
+    foot.append(done,msg);
     if(slides.length){
       var rst=document.createElement('button'); rst.type='button'; rst.className='bg-btn'; rst.textContent='Restaurar original';
       rst.addEventListener('click',function(){
@@ -2429,14 +2431,24 @@ function srlBgPicker(o){
     if(!mgr.hidden) renderMgr();
   });
   frame.addEventListener('click',function(ev){
-    if(slides.length<2) return;
-    if(ev.target.closest('.bg-tools,a,button,input,label')) return;
+    if(slides.length<2||document.body.classList.contains('editing')) return;
+    if(ev.target.closest('.bg-tools,a,button,input,label,.hero-card')) return;
     var r=frame.getBoundingClientRect();
     var relX=(ev.clientX-r.left)/Math.max(1,r.width);
-    if(relX<0.45) return;
-    if(relX<0.68) showSlide(idx-1,true);
-    else showSlide(idx+1,true);
+    if(relX<0.40) return;
+    showSlide(idx+1,true);
   });
+  function syncCardEditable(){
+    var on=document.body.classList.contains('editing');
+    ['.hc-label','.hc-big','.hc-sub'].forEach(function(sel){
+      var el=card.querySelector(sel);
+      if(!el) return;
+      if(on){ el.setAttribute('contenteditable','true'); el.setAttribute('spellcheck','false'); }
+      else el.removeAttribute('contenteditable');
+    });
+  }
+  document.addEventListener('srl:editor-state',function(){ syncCardEditable(); srlToggleTools(); });
+  document.addEventListener('srl:editor-save',function(){ saveLocal(); saveRemote(); });
   card.addEventListener('mouseenter',function(){ paused=true; });
   card.addEventListener('mouseleave',function(){ paused=false; });
   card.addEventListener('input',function(){
@@ -2489,7 +2501,10 @@ function srlIsAdmin(){
   try{ if(localStorage.getItem('srl_preview_admin')==='1') return true; }catch(e){}
   return !!(window.SRL_SITE&&window.SRL_SITE.rol==='admin');
 }
-function srlToggleTools(){ document.querySelectorAll('.bg-tools').forEach(function(t){ t.hidden=!srlIsAdmin(); }); }
+function srlToggleTools(){
+  var on=document.body.classList.contains('editing')&&srlIsAdmin();
+  document.querySelectorAll('.bg-tools').forEach(function(t){ t.hidden=!on; });
+}
 srlToggleTools();
 document.addEventListener('srl:session',srlToggleTools);
 /* Carrusel lateral de plantillas */
