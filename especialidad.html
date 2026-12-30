@@ -77,7 +77,10 @@ main li{margin:6px 0}
 .tarjeta .cuerpo{padding:16px}.tarjeta h3{margin:0}.tarjeta .rol{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:color-mix(in srgb,var(--c) 45%,#000)}
 .tarjeta ul{display:flex;flex-wrap:wrap;gap:5px;list-style:none;padding:0}.tarjeta li{border:1px solid var(--c);border-radius:99px;padding:2px 9px;font-size:12px;background:#fff}
 #barra{position:fixed;left:16px;bottom:16px;z-index:50;background:#0a1c2a;padding:8px;border-radius:12px}
-#barra[hidden],#acciones[hidden]{display:none!important}
+#barra[hidden],#acciones[hidden],#histEsp[hidden]{display:none!important}
+#histEsp{position:fixed;left:16px;bottom:68px;z-index:51;width:min(360px,calc(100vw - 32px));padding:14px;background:#fff;color:#0a1c2a;border:1px solid var(--border-strong);border-radius:14px;box-shadow:0 18px 50px rgba(10,28,42,.25);font:500 13px/1.4 var(--sans)}
+#histEsp .h-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px;border:1px solid var(--border);border-radius:10px;background:#f8fbfc}
+#histEsp .h-list{display:grid;gap:6px;max-height:220px;overflow:auto;margin-top:8px}
 [contenteditable="true"]{outline:2px dashed var(--c);outline-offset:2px}
 </style></head><body>
 <header class="site solid"><div class="wrap nav-wrap">
@@ -95,7 +98,8 @@ main li{margin:6px 0}
 <form id="fc" hidden><input type="date" name="fecha" required> <input name="nombre" placeholder="Congreso" required> <input name="lugar" placeholder="Lugar"> <button>Añadir congreso</button></form>
 </section>
 <section class="box" id="coord"><span class="pestana">Coordinación</span><div id="cards"></div></section>
-<div id="barra" hidden><button id="modo">Modo editor</button><span id="acciones" hidden> <button id="nueva">Añadir tarjeta</button> <button id="guardar">Guardar y publicar</button></span></div>
+<div id="histEsp" hidden></div>
+<div id="barra" hidden><button id="modo">Modo editor</button><span id="acciones" hidden> <button id="nueva">Añadir tarjeta</button> <button id="guardar">Guardar y publicar</button> <button id="historial">Historial (24h)</button> <button id="restablecer">Restablecer página</button></span></div>
 <section class="box" id="cg" hidden><h2>Subcoordinadores de esta especialidad</h2><ul id="subs"></ul><select id="who"></select> <button id="add">Nombrar</button></section>
 <div class="box" id="priv" hidden>
 <h2>Publicaciones</h2><ul id="pubs"></ul><form id="fp"><input name="t" placeholder="Título" required> <input name="a" placeholder="Autores"> <input name="v" placeholder="Revista o congreso"> <button>Publicar</button></form>
@@ -263,6 +267,11 @@ async function cargos(){
     else if(u.rol==='estudiante'||u.rol==='especialidad')$('who').add(new Option(n+(u.especialidad?' ('+u.especialidad+')':''),u.id));});
   $('add').onclick=()=>$('who').value&&set($('who').value,'especialidad');
 }
+function pintarLineaDefault(){
+  const L=LINEAS[E]; $('linea').hidden=!L;
+  $('temas').textContent='';$('metodo').textContent='';$('fases').textContent='';
+  if(L){$('resumen').textContent=L.summary;L.topics.forEach(t=>li('temas',t));L.method.forEach(t=>li('metodo',t));L.phases.forEach(f=>li('fases',f.join(': ')));}
+}
 function cabecera(){
   $('h').textContent=E;
   document.querySelector('.top').style.setProperty('--p',PATRONES[E]);
@@ -272,8 +281,7 @@ function cabecera(){
   if(E==='Endocrinología')[['--r','no-repeat'],['--pos',E==='Endocrinología'?'right -60px top 50%':'right 32px center'],['--s',E==='Endocrinología'?'auto 150%':'auto 90%']].forEach(v=>document.querySelector('.top').style.setProperty(...v));
   document.querySelector('.top').style.setProperty('--c',{"Cardiología":"#ff6b76","Gastroenterología":"#f2a33c","Cirugía General":"#4fd1a5","Cirugía Pediátrica":"#7c8cff","Hematología":"#e5487a","Psiquiatría":"#a78bfa","Traumatología y Ortopedia":"#d9b38c","Ginecología y Obstetricia":"#f48fc8","Oncología":"#c77dff","Endocrinología":"#e8d44d","Otorrinolaringología":"#3fc1b0","Nefrología":"#5b9dff","Infectología":"#9ccc4f","Neurociencias":"#3cc3dc","Pediatría":"#ff9466"}[E]);
   document.title=E+' · Synaptic Research League';
-  const L=LINEAS[E]; $('linea').hidden=!L;
-  if(L){$('resumen').textContent=L.summary;L.topics.forEach(t=>li('temas',t));L.method.forEach(t=>li('metodo',t));L.phases.forEach(f=>li('fases',f.join(': ')));}
+  pintarLineaDefault();
 }
 (async()=>{
   const {data:{session}}=await sb.auth.getSession();
@@ -331,12 +339,82 @@ async function tarjetas(){
   pagina={cards:g.cards||[nuevaTarjeta()],textos:g.textos||{}};
   pintar();
 }
-function modo(v){if(v&&!(edit&&level>=1))return;editando=v;$('acciones').hidden=!v;$('modo').textContent=v?'Salir del editor':'Modo editor';pintar();}
+const HIST_TTL=24*60*60*1000, HIST_MAX=10, histKey=()=>'srl_esp_hist_v1_'+E;
+const clonePag=o=>{try{return JSON.parse(JSON.stringify(o));}catch(e){return {cards:[],textos:{}};}};
+function readHistEsp(){
+  try{
+    const raw=JSON.parse(localStorage.getItem(histKey())||'[]');
+    if(!Array.isArray(raw))return [];
+    const now=Date.now(), kept=raw.filter(h=>h&&typeof h.ts==='number'&&(now-h.ts)<=HIST_TTL&&h.pagina);
+    if(kept.length!==raw.length)writeHistEsp(kept);
+    return kept;
+  }catch(e){return [];}
+}
+function writeHistEsp(list){
+  const arr=list.slice(0,HIST_MAX);
+  while(arr.length){try{localStorage.setItem(histKey(),JSON.stringify(arr));return true;}catch(e){arr.pop();}}
+  try{localStorage.removeItem(histKey());}catch(e){}
+  return false;
+}
+function pushHistEsp(label,pag){
+  const list=readHistEsp(), snap={ts:Date.now(),label,pagina:clonePag(pag)};
+  list.unshift(snap);
+  if(!writeHistEsp(list)){
+    snap.pagina.cards=(snap.pagina.cards||[]).map(c=>({...c,foto:''}));snap.sinFotos=true;
+    const retry=readHistEsp();retry.unshift(snap);writeHistEsp(retry);
+  }
+  renderHistEsp();
+}
+function fmtAgoEsp(ts){
+  const d=new Date(ts),hm=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+  const mins=Math.max(0,Math.floor((Date.now()-ts)/60000));
+  return hm+' · '+(mins<1?'ahora':mins<60?'hace '+mins+' min':'hace '+Math.floor(mins/60)+' h');
+}
+function renderHistEsp(){
+  const box=$('histEsp');box.textContent='';
+  const head=el('div'), tit=el('b','','Historial 24h · '+E), x=el('button','','×');
+  head.style.cssText='display:flex;justify-content:space-between;align-items:center';
+  x.onclick=()=>box.hidden=true;head.append(tit,x);box.append(head);
+  const list=readHistEsp();
+  if(!list.length){const p=el('p','muted','Aún no hay versiones guardadas en las últimas 24 horas para '+E+'.');p.style.margin='8px 0 0';box.append(p);return;}
+  const wrap=el('div','h-list');
+  list.forEach(h=>{
+    const row=el('div','h-row'), info=el('div'), b=el('b','',fmtAgoEsp(h.ts)), sm=el('small','muted',h.label+(h.sinFotos?' (sin fotos)':''));
+    b.style.display='block';info.append(b,sm);
+    const btn=el('button','','Restaurar');
+    btn.onclick=async()=>{
+      if(!confirm('¿Restaurar la versión de '+fmtAgoEsp(h.ts)+' en '+E+'?'))return;
+      pushHistEsp('Antes de restaurar',pagina);
+      const next=clonePag(h.pagina);
+      if(h.sinFotos){next.cards=(next.cards||[]).map((c,i)=>({...c,foto:(pagina.cards[i]&&pagina.cards[i].foto)||''}));}
+      if(check(await sb.from('especialidad_paginas').upsert({slug:E,pagina:next}))){
+        pagina={cards:next.cards||[nuevaTarjeta()],textos:next.textos||{}};
+        pintarLineaDefault();box.hidden=true;modo(false);say('Versión restaurada y publicada solo para '+E+'.');
+      }
+    };
+    row.append(info,btn);wrap.append(row);
+  });
+  box.append(wrap);
+}
+function modo(v){if(v&&!(edit&&level>=1))return;if(v&&!readHistEsp().length)pushHistEsp('Estado al abrir',pagina);editando=v;$('acciones').hidden=!v;if(!v)$('histEsp').hidden=true;$('modo').textContent=v?'Salir del editor':'Modo editor';pintar();}
 $('modo').onclick=async()=>{if(!editando)return modo(true);editando=false;await tarjetas();modo(false);};
 $('nueva').onclick=()=>{pagina.cards.push(nuevaTarjeta());pintar();};
+$('historial').onclick=()=>{const box=$('histEsp');box.hidden=!box.hidden;if(!box.hidden)renderHistEsp();};
+$('restablecer').onclick=async()=>{
+  if(!(edit&&level>=1))return;
+  if(!confirm('¿Restablecer solo '+E+' a sus textos y tarjetas por defecto? No afectará a otras especialidades. Se guardará una copia en Historial (24h).'))return;
+  pushHistEsp('Antes de restablecer',pagina);
+  if(check(await sb.from('especialidad_paginas').upsert({slug:E,pagina:{}}))){
+    pagina={cards:[nuevaTarjeta()],textos:{}};
+    pintarLineaDefault();$('histEsp').hidden=true;modo(false);say(E+' restablecida al contenido por defecto.');
+  }
+};
 $('guardar').onclick=async()=>{
+  const previo=clonePag(pagina);
   textos().forEach(([k,e])=>pagina.textos[k]=e.textContent.trim());
-  if(check(await sb.from('especialidad_paginas').upsert({slug:E,pagina}))){modo(false);say('Publicado para todos los visitantes.');}
+  if(JSON.stringify(previo)!==JSON.stringify(pagina))pushHistEsp('Antes de guardar',previo);
+  pushHistEsp('Guardado',pagina);
+  if(check(await sb.from('especialidad_paginas').upsert({slug:E,pagina}))){modo(false);say('Publicado para todos los visitantes (copia en Historial 24h).');}
 };
 $('save').onclick=async()=>{if(check(await sb.from('especialidad_paginas').upsert({slug:E,contenido:$('ta').value})))load();};
 $('fc').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));if(check(await sb.from('congresos').insert({...f,slug:E}))){e.target.reset();load();}};
