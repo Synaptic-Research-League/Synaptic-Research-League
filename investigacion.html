@@ -662,6 +662,7 @@ async function loadCloud(){
     toast('No se pudo cargar la nube. Ejecuta panel.sql en Supabase y recarga.');
   }
   render();
+  await syncAllPubs();
 }
 let A=load()||[];
 A.forEach(a=>{if(!Array.isArray(a.au))a.au=[];if(!Array.isArray(a.h))a.h=[];if(!Array.isArray(a.x))a.x=[];if(!a.doi)a.doi='';});
@@ -1428,6 +1429,37 @@ function vSitio(){
 /* ===== Vista: publicaciones del sitio (datos reales en Supabase) ===== */
 let PUBS=[], pubsLoaded=false, pubEdit=null;
 const PUB_ST={publicado:['Publicado','#0d5c3f'],aceptado:['Aceptado','#2e7d5b'],congreso:['Congreso','#2f6fb0']};
+async function syncPubToArticle(pub){
+  if(!pub)return;
+  const limpio=s=>String(s||'').trim().toLowerCase();
+  const esp=pub.especialidad||pub.line||'';
+  const pi=ESPS.indexOf(esp);
+  const au=String(pub.a||'').split(',').map(s=>s.trim()).filter(Boolean);
+  const st=pub.st==='aceptado'?'acep':'publ';
+  let a=A.find(x=>x.pubId===pub.id)||A.find(x=>limpio(x.t)===limpio(pub.t));
+  const d=((pub.updated_at||pub.created_at||'').slice(0,10))||(pub.y?pub.y+'-01-01':HOY);
+  if(a){
+    a.pubId=pub.id;
+    a.t=pub.t;
+    if(au.length)a.au=au;
+    if(pub.v)a.j=pub.v;
+    if(esp){a.esp=esp;if(pi>=0)a.p=pi;}
+    if(pub.doi)a.doi=pub.doi;
+    if(a.st!==st){
+      a.st=st;
+      if(!a.h.some(h=>h.s===st))a.h.push({s:st,d,n:'Sincronizado desde Publicaciones.'});
+    }
+  }else{
+    const id=A.length?Math.max(...A.map(x=>x.id))+1:0;
+    A.push({id,t:pub.t,p:pi,esp,j:pub.v||'Por definir',st,au:au.length?au:[ME],doi:pub.doi||'',pubId:pub.id,h:[{s:st,d,n:'Registrado desde Publicaciones.'}],x:[]});
+  }
+}
+async function syncAllPubs(){
+  if(!cloudOk||!pubsLoaded||!PUBS.length)return;
+  const before=JSON.stringify(A);
+  PUBS.forEach(p=>{if(!SUB||p.especialidad===SUB)syncPubToArticle(p);});
+  if(JSON.stringify(A)!==before){await save();render();}
+}
 async function loadPubs(){
   if(!SRL.sb){pubsLoaded=true;return;}
   try{
@@ -1435,6 +1467,7 @@ async function loadPubs(){
     if(!error&&Array.isArray(data))PUBS=SUB?data.filter(p=>p.especialidad===SUB):data;
   }catch(e){}
   pubsLoaded=true;
+  await syncAllPubs();
   if(currentView()==='publicaciones')render();
 }
 
@@ -1783,6 +1816,8 @@ async function deletePub(id){
   try{
     const {error}=await SRL.sb.from('publicaciones').delete().eq('id',id);
     if(error)throw error;
+    const linked=A.find(x=>x.pubId===id);
+    if(linked){delete linked.pubId;await save();}
     pubEdit=null;await loadPubs();render();toast('Publicación eliminada del sitio.');
   }catch(err){toast('No se pudo eliminar. Revisa los permisos de la tabla publicaciones.');}
 }
@@ -1981,11 +2016,12 @@ document.addEventListener('submit',async e=>{
     row.especialidad=SUB||(ESPS.includes(row.line)?row.line:null);
     const id=String(fd.get('pubid')||'').trim();
     try{
-      const q=id?SRL.sb.from('publicaciones').update(row).eq('id',id):SRL.sb.from('publicaciones').insert(row);
-      const {error}=await q;
+      const q=id?SRL.sb.from('publicaciones').update(row).eq('id',id).select('*').single():SRL.sb.from('publicaciones').insert(row).select('*').single();
+      const {data:saved,error}=await q;
       if(error)throw error;
+      if(saved){await syncPubToArticle(saved);await save();}
       pubEdit=null;await loadPubs();render();
-      toast(id?'Publicación actualizada en el sitio.':'Publicación visible en el repositorio público.');
+      toast(id?'Publicación actualizada en el sitio, manuscritos y proyectos.':'Publicación añadida al repositorio, manuscritos y proyectos.');
     }catch(err){toast('No se pudo guardar. Revisa la tabla publicaciones y sus políticas.');}
     return;
   }

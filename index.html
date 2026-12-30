@@ -661,7 +661,7 @@ img.fallback{opacity:0}
 .manuscript-scroll::after{content:"";position:absolute;left:0;right:0;bottom:0;height:56px;background:linear-gradient(to bottom,rgba(251,252,253,0),var(--linen));pointer-events:none}
 .manuscript-track.is-animated{animation:manuscriptScroll 18s linear infinite;will-change:transform}
 .manuscript-scroll:hover .manuscript-track.is-animated,body.editing .manuscript-track.is-animated{animation-play-state:paused}
-@keyframes manuscriptScroll{0%{transform:translateY(-50%)}100%{transform:translateY(0)}}
+@keyframes manuscriptScroll{0%{transform:translateY(0)}100%{transform:translateY(-50%)}}
 body.editing .manuscript-scroll{max-height:none;overflow:visible}
 body.editing .manuscript-scroll::after{display:none}
 @media (prefers-reduced-motion:reduce){.manuscript-track.is-animated{animation:none}.manuscript-scroll{max-height:none;overflow:visible}.manuscript-scroll::after{display:none}}
@@ -2087,7 +2087,7 @@ body.editing .hero .hero-card{pointer-events:auto}
             var s = stTag[p.st] || stTag.publicado;
             var pk = String(p.created_at || '') + '|' + String(p.t || '') + '|' + String(p.y || '');
             return '<li data-pub-key="' + escPub(pk) + '"><a class="pub-row" href="repositorio.html">' +
-              '<span class="pub-title"><b>' + (i+1) + '. ' + escPub(p.t) + '</b><small>' + escPub(p.a || '') + '</small></span>' +
+              '<span class="pub-title"><b>' + escPub(p.t) + '</b><small>' + escPub(p.a || '') + '</small></span>' +
               '<span class="pub-journal">' + escPub(p.line || '') + (p.y ? ' \u00b7 ' + escPub(p.y) : '') + '</span>' +
               '<span class="' + s[1] + '">' + s[0] + '</span>' +
               '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>' +
@@ -2286,7 +2286,7 @@ function srlBgPicker(o){
   function startTimer(){
     stopTimer();
     if(slides.length<2||window.matchMedia('(prefers-reduced-motion:reduce)').matches) return;
-    timer=setInterval(function(){ if(!paused&&(!mgr||mgr.hidden)&&!document.hidden) showSlide(idx+1,false); },INTERVAL);
+    timer=setInterval(function(){ if(!paused&&!document.body.classList.contains('editing')&&(!mgr||mgr.hidden)&&!document.hidden) showSlide(idx+1,false); },INTERVAL);
   }
   function compressFile(file){
     return new Promise(function(resolve){
@@ -2424,6 +2424,14 @@ function srlBgPicker(o){
   });
   card.addEventListener('mouseenter',function(){ paused=true; });
   card.addEventListener('mouseleave',function(){ paused=false; });
+  card.addEventListener('input',function(){
+    if(!slides.length||!slides[idx]) return;
+    var lbl=card.querySelector('.hc-label'), big=card.querySelector('.hc-big'), sub=card.querySelector('.hc-sub');
+    if(lbl) slides[idx].label=lbl.textContent;
+    if(big) slides[idx].big=big.textContent;
+    if(sub) slides[idx].sub=sub.textContent;
+    saveLocal();
+  });
 
   // Carga local (incluye migración automática desde srl_hero_bg)
   setStyle(load(KEY_ST)||'duo');
@@ -2444,7 +2452,7 @@ function srlBgPicker(o){
   // Carga remota desde Supabase (para todos los visitantes)
   var remoteLoaded=false;
   function loadRemoteHero(){
-    if(remoteLoaded||!(window.SRL&&window.SRL.sb)||(mgr&&!mgr.hidden)) return;
+    if(remoteLoaded||!(window.SRL&&window.SRL.sb)||(mgr&&!mgr.hidden)||document.body.classList.contains('editing')) return;
     remoteLoaded=true;
     window.SRL.sb.from('site_content').select('value').eq('key',REMOTE_KEY).maybeSingle().then(function(r){
       if(r.error||!r.data||!r.data.value) return;
@@ -2453,7 +2461,7 @@ function srlBgPicker(o){
         if(parsed&&parsed.style) setStyle(parsed.style);
         if(parsed&&typeof parsed.cardTransparent==='boolean'){ cardTransparent=parsed.cardTransparent; applyCardTransp(); }
         var remoteSlides=normalizeSlides(parsed&&parsed.slides);
-        slides=remoteSlides; idx=0; saveLocal(); showSlide(0,true);
+        if(remoteSlides.length){ slides=remoteSlides; idx=0; saveLocal(); showSlide(0,true); }
       }catch(e){}
     }).catch(function(){ remoteLoaded=false; });
   }

@@ -754,7 +754,7 @@
         var s=stTag[p.st]||stTag.publicado;
         var pk=String(p.created_at||'')+'|'+String(p.t||'')+'|'+String(p.y||'');
         return '<li data-pub-key="'+esc(pk)+'"><a class="pub-row" href="repositorio.html">'+
-          '<span class="pub-title"><b>'+(i+1)+'. '+esc(p.t)+'</b><small>'+esc(p.a||'')+'</small></span>'+
+          '<span class="pub-title"><b>'+esc(p.t)+'</b><small>'+esc(p.a||'')+'</small></span>'+
           '<span class="pub-journal">'+esc(p.line||'')+(p.y?' \u00b7 '+esc(p.y):'')+'</span>'+
           '<span class="'+s[1]+'">'+s[0]+'</span>'+
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>'+
