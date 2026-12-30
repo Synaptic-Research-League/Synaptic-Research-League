@@ -50,8 +50,10 @@
 .ekg-top span:last-child{display:inline-flex;align-items:center;gap:7px;letter-spacing:.08em;text-transform:none;font-weight:600;font-size:11px}
 .ekg-top .pulse-dot{width:6px;height:6px;border-radius:50%;background:var(--clay);box-shadow:0 0 0 4px rgba(10,123,148,.24)}
 .ecg{display:block;width:100%;height:96px;overflow:visible;margin-top:8px}
-.ecg path{fill:none;stroke:rgba(251,252,253,.72);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:1;animation:trace 2.8s cubic-bezier(.4,0,.2,1) .3s forwards}
+.ecg path{fill:none;stroke:rgba(251,252,253,.28);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .ecg .prog{fill:none;stroke:var(--clay);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1000;stroke-dashoffset:1000;transition:stroke-dashoffset 1.4s var(--ease)}
+.ecg .scan{fill:none;stroke:#ffffff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-dasharray:140 860;stroke-dashoffset:0;opacity:.9;animation:ecgScan 3.4s linear infinite}
+@keyframes ecgScan{to{stroke-dashoffset:-1000}}
 .ecg .dot-end{fill:var(--clay);stroke:#fff;stroke-width:2;opacity:0;transition:opacity .4s ease .8s}
 .ecg .dot-halo{fill:var(--clay);opacity:0;transform-box:fill-box;transform-origin:center;transition:opacity .4s ease .8s}
 .ecg.is-ready .dot-end{opacity:1}
@@ -310,6 +312,7 @@
         <svg class="ecg" id="ecgSvg" viewBox="0 0 1000 110" preserveAspectRatio="none">
           <path pathLength="1000" d="M0 62 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18"/>
           <path class="prog" id="ecgProg" pathLength="1000" d="M0 62 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18"/>
+          <path class="scan" pathLength="1000" d="M0 62 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18"/>
           <circle class="dot-halo" id="ecgHalo" cx="0" cy="62" r="10"/>
           <circle class="dot-end" id="ecgDot" cx="0" cy="62" r="5"/>
         </svg>
@@ -585,18 +588,24 @@
 
   /* Contadores */
   function countUp(el){
+    if(el._raf){ cancelAnimationFrame(el._raf); el._raf=0; }
     var target = parseInt(el.getAttribute('data-count'), 10) || 0;
     if(reduce){ el.textContent = String(target); return; }
-    var start = null, dur = 900;
+    var start = null, dur = 700;
     function step(ts){
       if(!start) start = ts;
       var p = Math.min(1, (ts - start) / dur);
       el.textContent = String(Math.round(target * (1 - Math.pow(1 - p, 3))));
-      if(p < 1) requestAnimationFrame(step);
+      if(p < 1) el._raf = requestAnimationFrame(step);
+      else el._raf = 0;
     }
-    requestAnimationFrame(step);
+    el._raf = requestAnimationFrame(step);
   }
-  [].slice.call(document.querySelectorAll('.mh-stats [data-count]')).forEach(countUp);
+  function setStatCount(el, val){
+    if(!el) return;
+    el.setAttribute('data-count', String(val));
+    countUp(el);
+  }
 
   /* Año y fecha de actualización diaria en EKG */
   var nowD=new Date();
@@ -649,11 +658,11 @@
     var coEl=document.getElementById('statCoauthors');
     var lnEl=document.getElementById('statLines');
     var linkTxt=document.getElementById('mhProjLinkTxt');
-    if(pubsEl) pubsEl.textContent=String(PUBS.length);
-    if(coEl) coEl.textContent=String(uniqueCoauthors(PUBS));
-    if(lnEl) lnEl.textContent=String(lines.length);
+    setStatCount(pubsEl, PUBS.length);
+    setStatCount(coEl, uniqueCoauthors(PUBS));
+    setStatCount(lnEl, lines.length);
     if(typeof activeProjs==='number'){
-      if(projEl) projEl.textContent=String(activeProjs);
+      setStatCount(projEl, activeProjs);
       if(linkTxt) linkTxt.textContent=activeProjs===1?'1 proyecto activo':activeProjs+' proyectos activos';
     }
   }

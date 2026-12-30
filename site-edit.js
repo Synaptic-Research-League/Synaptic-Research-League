@@ -81,7 +81,7 @@
     '.repo-hero h1','.repo-lead','.repo-trust','.repo-head h2','.repo-head p','.repo-cta h2','.repo-cta p',
     '.repo-stat span','.repo-brand b','.repo-brand span','.repo-copy span',
     'main .p-badge','main .p-card-foot small','main .p-role','main .p-bio','main .p-tags li',
-    'main .p-meta-item small','main .p-meta-item p','main .p-box p',
+    'main .p-meta-item small','main .p-meta-item p','main .p-box p','main .p-contact-head p',
     'main .team-head p','main .m-overview li span','main .m-lead','main .rules li > span:last-child',
     'main .c-lvl','main .c-link span','main .topic small','main .topic h3',
     'main .doc small','main .doc h3','main .doc p','main .doc .doc-state','main .team-cta p'
