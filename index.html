@@ -484,12 +484,13 @@ img.fallback{opacity:0}
 .team-sub h2{font-family:var(--serif);font-size:clamp(24px,2.6vw,32px);font-weight:600;letter-spacing:-.02em;color:var(--pine)}
 .team-sub p{margin:8px 0 0;font-size:14px;color:var(--muted)}
 .team-grid,.founder-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:20px;max-width:1180px;margin:28px auto 0}
-.team-grid>*,.founder-grid>*{flex:0 1 262px;min-width:0}
+.team-grid>*{flex:0 1 262px;min-width:0}
+.founder-grid>*{flex:0 1 200px;min-width:0}
 .team-page .person-photo{aspect-ratio:3/4}
 .team-page .person-photo .initials{font-size:46px}
 .team-page .person-bio{font-size:12.5px}
 .founder{padding:0;gap:0;min-height:0;overflow:hidden;align-items:stretch}
-.f-photo{aspect-ratio:3/4;display:grid;place-items:center;background:linear-gradient(150deg,var(--oat-deep),var(--sage-soft));font-family:var(--serif);font-size:46px;color:rgba(14,40,58,.38)}
+.f-photo{aspect-ratio:3/4;display:grid;place-items:center;background:linear-gradient(150deg,var(--oat-deep),var(--sage-soft));font-family:var(--serif);font-size:46px;color:rgba(14,40,58,.38);background-size:cover;background-position:center}
 .f-info{padding:16px 18px 18px}
 .founder b{font-size:20px}
 @media (max-width:640px){.team-grid>*,.founder-grid>*{flex-basis:100%;max-width:340px}}
@@ -644,11 +645,20 @@ body.has-member [data-join]{display:none!important}
 body.has-member .m-menu-join{display:none!important}
 
 /* Editor del sitio (solo administradores) */
-.edit-bar{position:fixed;left:50%;bottom:18px;z-index:120;display:none;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border-strong);border-radius:14px;background:var(--linen);box-shadow:0 18px 50px rgba(14,40,58,.22);transform:translateX(-50%);max-width:calc(100vw - 24px);flex-wrap:wrap}
+.edit-bar{position:fixed;left:50%;bottom:18px;z-index:120;display:none;align-items:center;gap:12px;padding:12px 16px;border:1px solid var(--border-strong);border-radius:16px;background:var(--linen);box-shadow:0 18px 50px rgba(14,40,58,.22);transform:translateX(-50%);max-width:min(920px,calc(100vw - 32px));flex-wrap:wrap}
 .edit-bar.on{display:flex}
-.edit-bar b{font-size:12.5px;color:var(--pine)}
-.edit-bar small{font-size:11.5px;color:var(--muted)}
-.edit-bar .btn{padding:8px 13px;font-size:12px}
+.edit-bar b{font-size:12.5px;color:var(--pine);margin-right:4px}
+.edit-bar small{font-size:11.5px;color:var(--muted);margin-right:6px}
+.edit-bar .btn{padding:10px 16px;font-size:12px;margin:2px 0}
+body.editing [data-editable-img]{cursor:pointer;outline:2px dashed rgba(10,123,148,.45);outline-offset:3px}
+body.editing .person-photo,body.editing .f-photo{position:relative}
+body.editing .person-photo::after,body.editing .f-photo::after{content:"Cambiar imagen";position:absolute;left:50%;bottom:10px;transform:translateX(-50%);padding:6px 10px;border-radius:999px;background:rgba(14,40,58,.72);color:#fff;font-size:10px;font-weight:700;letter-spacing:.04em;opacity:0;transition:opacity .18s ease;pointer-events:none;white-space:nowrap}
+body.editing .person-photo:hover::after,body.editing .f-photo:hover::after{opacity:1}
+.tag-add{display:none}
+body.editing .tag-add{display:inline-flex;align-items:center;justify-content:center;min-width:24px;min-height:21px;padding:0 7px;border:1px dashed var(--clay);border-radius:999px;background:transparent;color:var(--clay-deep);font-size:12px;font-weight:700;cursor:pointer}
+.tag-del{display:none}
+body.editing .tag-del{display:inline-flex;align-items:center;justify-content:center;margin-left:6px;border:0;background:transparent;color:inherit;font-size:11px;line-height:1;cursor:pointer;opacity:.7}
+body.editing .tag-del:hover{opacity:1}
 body.editing [contenteditable="true"]{outline:2px dashed rgba(10,123,148,.55);outline-offset:3px;border-radius:4px;cursor:text;min-width:1ch}
 body.editing [contenteditable="true"]:focus{outline:2px solid var(--clay);background:rgba(217,236,241,.35)}
 body.editing img[data-editable-img]{outline:3px dashed rgba(10,123,148,.6);outline-offset:4px;cursor:pointer}
@@ -1450,7 +1460,7 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
         <p class="cascade-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Coordinaci&#243;n de Grupos &#183; asigna las parejas</p>
         <div class="c-node n1"><span class="c-lvl">Nivel 3</span><b>Coordinador de subgrupo</b><small>Recibe el avance de cada pareja de su subgrupo.</small></div>
         <div class="c-link l1"><span>&#8593; Reporta avances</span></div>
-        <div class="c-node n2 hot"><span class="c-lvl">Nivel 2</span><b>Mentor senior</b><small>Orienta tema, b&#250;squeda bibliogr&#225;fica y redacci&#243;n.</small></div>
+        <div class="c-node n2 hot"><span class="c-lvl">Nivel 2</span><b>Mentor senior</b><small>Orienta tema, asesoramiento y redacci&#243;n.</small></div>
         <div class="c-link l2"><span>&#8593; Reporta avances</span><span>&#8595; Gu&#237;a</span></div>
         <div class="c-node n3"><span class="c-lvl">Nivel 1</span><b>Miembro nuevo</b><small>Primer proyecto acompa&#241;ado de principio a fin.</small></div>
       </div>

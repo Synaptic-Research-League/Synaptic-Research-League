@@ -8,6 +8,7 @@
   var TEXT_SEL=[
     'main h1','main h2','main h3','main .eyebrow','main .hero-lead','main .sec-intro',
     'main .lead','main .person-badge','main .person-role','main .person-bio','main .person-tags li',
+    'main .f-info b','main .f-info small','main .cascade-tag','main .c-node b','main .c-node small',
     'main .step h3','main .step p','main .route h3','main .route>p','main .route li','main .route-note',
     'main .result-kicker','main .result-who','main .metric-label','main .result-foot',
     'main .pub-head h3','main .pub-title b','main .pub-title small','main .pub-journal',
@@ -15,7 +16,7 @@
     'footer .foot-statement p','footer .foot-brand p','footer .foot-col h3','footer .foot-col li',
     'footer .foot-legal span','header .nav-link','header .nav-btn'
   ].join(',');
-  var IMG_SEL='main img';
+  var IMG_SEL='main img, main .person-photo, main .f-photo';
 
   var data={text:{},images:{}};
   var editing=false, currentImg=null;
@@ -36,6 +37,16 @@
   function safeImage(v){
     return typeof v==='string'&&(/^data:image\//i.test(v)||/^https:\/\//i.test(v))?v:'';
   }
+  function setImage(el, url){
+    if(!el) return;
+    if(el.tagName==='IMG'){ el.src=url; return; }
+    el.style.backgroundImage='url("'+url+'")';
+    el.style.backgroundSize='cover';
+    el.style.backgroundPosition='center';
+    el.classList.add('has-photo');
+    var hid = el.querySelector('.initials, span');
+    if(hid) hid.style.opacity='0';
+  }
   function apply(){
     textEls().forEach(function(el,i){
       var v=data.text['t'+i];
@@ -43,7 +54,7 @@
     });
     imgEls().forEach(function(el,i){
       var v=safeImage(data.images['i'+i]);
-      if(v) el.src=v;
+      if(v) setImage(el, v);
     });
   }
 
@@ -81,11 +92,13 @@
   }
 
   function collect(){
+    [].slice.call(document.querySelectorAll('.tag-del,.tag-add')).forEach(function(n){ n.remove(); });
     textEls().forEach(function(el,i){
       var v=sanitize(el.innerHTML);
       if(v!==el.innerHTML) el.innerHTML=v;
       data.text['t'+i]=v;
     });
+    if(document.body.classList.contains('editing')) setupTagEditors();
   }
 
   function save(){
@@ -119,6 +132,48 @@
     }
   }
 
+  function setupTagEditors(){
+    [].slice.call(document.querySelectorAll('main .person-tags')).forEach(function(ul){
+      if(ul.querySelector('.tag-add')) return;
+      var add=document.createElement('button');
+      add.type='button';
+      add.className='tag-add';
+      add.textContent='+';
+      add.title='Agregar etiqueta';
+      add.addEventListener('click', function(){
+        var li=document.createElement('li');
+        li.textContent='Nuevo';
+        li.setAttribute('contenteditable','true');
+        li.setAttribute('spellcheck','false');
+        ul.insertBefore(li, add);
+        li.focus();
+      });
+      ul.appendChild(add);
+      ul.addEventListener('click', function(ev){
+        if(!editing) return;
+        var li=ev.target.closest('li');
+        if(!li || li.classList.contains('tag-add')) return;
+        // double click handled by contenteditable; use alt-click or small remove button
+      });
+      // add remove buttons to existing and future? easier: add an x via context
+      Array.prototype.forEach.call(ul.querySelectorAll('li:not(.tag-add)'), function(li){ makeTagRemovable(li); });
+      // observe additions
+      var obs=new MutationObserver(function(muts){
+        muts.forEach(function(m){
+          Array.prototype.forEach.call(m.addedNodes,function(n){ if(n.nodeType===1 && n.tagName==='LI' && !n.classList.contains('tag-add')) makeTagRemovable(n); });
+        });
+      });
+      obs.observe(ul,{childList:true});
+    });
+  }
+  function makeTagRemovable(li){
+    if(li.querySelector('.tag-del')) return;
+    var b=document.createElement('button');
+    b.type='button'; b.className='tag-del'; b.textContent='×'; b.title='Eliminar';
+    b.addEventListener('click', function(ev){ ev.preventDefault(); ev.stopPropagation(); li.remove(); });
+    li.appendChild(b);
+  }
+
   function enable(){
     if(editing) return;
     editing=true;
@@ -138,9 +193,10 @@
         if(input){ input.value=''; input.click(); }
       });
     });
+    setupTagEditors();
     var bar=document.getElementById('srlEditBar');
     if(bar) bar.classList.add('on');
-    status('Haz clic en un texto para editarlo o en una imagen para reemplazarla.');
+    status('Haz clic en un texto para editarlo o en una imagen para reemplazarla. En etiquetas usa + para agregar y × para quitar.');
   }
 
   function init(){
@@ -184,7 +240,7 @@
             var key=currentImg.getAttribute('data-edit-key-img')||'i'+imgEls().indexOf(currentImg);
             currentImg.setAttribute('data-edit-key-img',key);
             data.images[key]=url;
-            currentImg.src=url;
+            setImage(currentImg,url);
             status('Imagen lista. Pulsa «Guardar y publicar».');
           };
           img.src=reader.result;
