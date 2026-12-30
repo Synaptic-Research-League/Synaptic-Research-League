@@ -377,8 +377,9 @@ img.fallback{opacity:0}
 .map .orbit{fill:none;stroke:rgba(251,252,253,.12);stroke-width:.4;stroke-dasharray:1.5 3}
 .map svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .map .orbit{fill:none;stroke:rgba(251,252,253,.12);stroke-width:.4;stroke-dasharray:1.5 3}
-.map .link-line{fill:none;stroke:rgba(251,252,253,.32);stroke-width:.42;stroke-dasharray:3 5;animation:flow 14s linear infinite;vector-effect:non-scaling-stroke}
-.map .link-line.hot{stroke:rgba(10,123,148,.9);stroke-width:.7}
+.map .pulso{fill:none;stroke:#7ad0e1;stroke-width:2;vector-effect:non-scaling-stroke;transform-origin:50px 50px;opacity:0;animation:pulso 7.5s ease-out infinite}
+@keyframes pulso{0%{transform:scale(.2);opacity:.9}100%{transform:scale(1);opacity:0}}
+@media(prefers-reduced-motion:reduce){.map .pulso{animation:none;opacity:0}}
 @keyframes flow{to{stroke-dashoffset:-160}}
 .map .hub{fill:var(--pine-soft);stroke:rgba(251,252,253,.28);stroke-width:.5}
 .hub-node{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:rgba(251,252,253,.06);border:1px solid rgba(251,252,253,.22);font-family:var(--serif);font-size:15px;letter-spacing:.06em;color:rgba(251,252,253,.9);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);pointer-events:none}
@@ -806,7 +807,7 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
 .hero .hero-frame{flex:none;aspect-ratio:5/4;min-height:0;height:auto;max-height:72vh}
 .hero h1{font-size:clamp(40px,min(6vw,10vh),84px)}
 .hero .hero-card{left:-8px;bottom:44px;box-shadow:0 14px 34px -18px rgba(10,28,42,.35)}
-.hero-lead{font-size:clamp(16px,1.3vw,21px);max-width:min(30rem,100%)}
+.hero-lead{font-size:clamp(16px,1.3vw,21px);max-width:min(25rem,100%)}
 @media(min-width:1500px){.wrap{max-width:1560px}}
 @media(min-width:1021px){
 .hero .hero-media{margin-right:0;transform:none}
@@ -865,19 +866,19 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
         <button class="nav-btn" type="button" aria-expanded="false" aria-controls="dd-inv">Investigaci&#243;n <span class="nav-chev" aria-hidden="true"></span></button>
         <div class="dd" id="dd-inv">
           <span class="dd-label">Secciones</span>
-          <a href="#lineas"><span>L&#237;neas de investigaci&#243;n<em>15 especialidades cl&#237;nicas</em></span><small>01</small></a>
-          <a href="#publicaciones"><span>Publicaciones recientes<em>Solo publicadas, aceptadas o en congreso</em></span><small>04</small></a>
+          <a href="#lineas"><span>L&#237;neas de investigaci&#243;n<em>15 especialidades cl&#237;nicas</em></span></a>
+          <a href="#publicaciones"><span>Publicaciones recientes<em>Solo publicadas, aceptadas o en congreso</em></span></a>
           <span class="dd-label">Producci&#243;n</span>
           <a href="repositorio.html"><span>Repositorio<em>Publicaciones y abstracts verificables</em></span><small>Abrir</small></a>
-          <a href="#equipo"><span>Equipo investigador<em>Mentores y coordinaci&#243;n editorial</em></span><small>02</small></a>
+          <a href="especialidad.html"><span>P&#225;ginas por especialidad<em>Temas, congresos y coordinaci&#243;n</em></span><small>Abrir</small></a>
         </div>
       </div>
       <div class="nav-item">
         <button class="nav-btn" type="button" aria-expanded="false" aria-controls="dd-form">Formaci&#243;n <span class="nav-chev" aria-hidden="true"></span></button>
         <div class="dd" id="dd-form">
           <span class="dd-label">Aprender haciendo</span>
-          <a href="#rutas"><span>Rutas y cohortes<em>3 rutas, de 8 semanas a 4 meses</em></span><small>03</small></a>
-          <a href="#mentoria"><span>Mentor&#237;a 1:1<em>Un mentor asignado por proyecto</em></span><small>02</small></a>
+          <a href="#rutas"><span>Rutas y cohortes<em>3 rutas, de 8 semanas a 4 meses</em></span></a>
+          <a href="#mentoria"><span>Mentor&#237;a 1:1<em>Un mentor asignado por proyecto</em></span></a>
           <a href="#contacto"><span>Postular<em>Cohorte 2027 &#183; respuesta en 3 d&#237;as</em></span><small>&#8594;</small></a>
         </div>
       </div>
@@ -885,9 +886,8 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
         <button class="nav-btn" type="button" aria-expanded="false" aria-controls="dd-liga">La liga <span class="nav-chev" aria-hidden="true"></span></button>
         <div class="dd" id="dd-liga">
           <span class="dd-label">Qui&#233;nes somos</span>
-          <a href="#nosotros"><span>Nuestra forma de trabajar<em>De la pregunta al &#250;ltimo revisor</em></span><small>02</small></a>
-          <a href="#equipo"><span>Equipo<em>Direcci&#243;n, mentor&#237;a y coordinaci&#243;n</em></span><small>02</small></a>
-          <a href="#contacto"><span>Contacto<em>Postulaciones y prensa</em></span><small>&#8594;</small></a>
+          <a href="#nosotros"><span>Nuestra forma de trabajar<em>De la pregunta al &#250;ltimo revisor</em></span></a>
+          <a href="#equipo"><span>Equipo<em>Direcci&#243;n, mentor&#237;a y coordinaci&#243;n</em></span></a>
         </div>
       </div>
       <a class="nav-link" href="#contacto">Contacto</a>
@@ -1091,12 +1091,9 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
             <circle class="orbit" cx="50" cy="50" r="43"/>
             <circle class="orbit" cx="50" cy="50" r="27"/>
             <circle class="orbit" cx="50" cy="50" r="34"/>
-            <path class="link-line" pathLength="1" d="M50 50 C 50 34, 50 24, 50 6"/>
-            <path class="link-line" pathLength="1" d="M50 50 C 64 40, 76 34, 86 28"/>
-            <path class="link-line" pathLength="1" d="M50 50 C 66 58, 76 64, 84 72"/>
-            <path class="link-line" pathLength="1" d="M50 50 C 50 66, 50 80, 50 94"/>
-            <path class="link-line" pathLength="1" d="M50 50 C 34 58, 26 64, 16 72"/>
-            <path class="link-line" pathLength="1" d="M50 50 C 36 40, 26 34, 14 28"/>
+            <circle class="pulso" cx="50" cy="50" r="47" style="animation-delay:-0.0s"/>
+            <circle class="pulso" cx="50" cy="50" r="47" style="animation-delay:-2.5s"/>
+            <circle class="pulso" cx="50" cy="50" r="47" style="animation-delay:-5s"/>
             <circle class="hub" cx="50" cy="50" r="9.5"/>
           </svg>
           <span class="hub-node">SRL</span>
