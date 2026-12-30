@@ -35,7 +35,7 @@
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:calc(var(--head) + 24px)}
-body{margin:0;font:400 16px/1.65 var(--sans);color:var(--pine);background:var(--oat);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:clip}
+body{margin:0;font:400 16px/1.65 var(--sans);color:var(--pine);background:var(--oat);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 body.locked{overflow:hidden}
 img{max-width:100%;display:block}
 a{color:inherit}
@@ -324,7 +324,7 @@ img.fallback{opacity:0}
 .hero-card{position:absolute;left:24px;bottom:52px;z-index:2;width:min(348px,calc(100% - 48px));padding:20px 22px;border:1px solid rgba(211,220,227,.8);border-radius:18px;background:rgba(251,252,253,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 20px 50px -20px rgba(14,40,58,.45)}
 .hero-card .hc-label{font-size:10.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:rgba(14,40,58,.5)}
 .hero-card .hc-big{margin-top:3px;font-family:var(--serif);font-size:36px;font-weight:500;line-height:1.1;color:var(--pine)}
-.hero-card .hc-big span{margin-left:.28em;font-family:var(--sans);font-size:13px;font-weight:600;letter-spacing:.01em;color:rgba(14,40,58,.58)}
+.hero-card .hc-big span{margin-left:6px;font-family:var(--sans);font-size:13px;font-weight:600;color:rgba(14,40,58,.58)}
 .hero-card .hc-sub{margin-top:5px;font-size:13px;line-height:1.5;color:rgba(14,40,58,.7)}
 .hero-arc{position:absolute;top:-18px;right:32px;width:150px;color:rgba(251,252,253,.8);pointer-events:none;z-index:2}
 .journey-wrap{border-top:1px solid rgba(211,220,227,.8);border-bottom:1px solid rgba(211,220,227,.8);background:rgba(251,252,253,.55)}
@@ -363,23 +363,18 @@ img.fallback{opacity:0}
 .lines .deco-ring{position:absolute;left:-180px;top:60px;width:520px;height:520px;border:1px solid rgba(251,252,253,.1);border-radius:50%;pointer-events:none}
 .lines .deco-ring::after{content:"";position:absolute;inset:54px;border:1px solid rgba(251,252,253,.07);border-radius:50%}
 .lines .sec-head h2{color:var(--oat);max-width:20ch}
-.line-tabs-wrap{display:flex;align-items:center;gap:10px;margin-top:34px}
-.line-tabs{display:flex;gap:8px;overflow-x:auto;padding:6px 0 4px;scrollbar-width:none;flex:1;min-width:0;scroll-behavior:smooth}
+.line-tabs{display:flex;gap:8px;overflow-x:auto;padding:26px 0 4px;margin-top:34px;scrollbar-width:none}
 .line-tabs::-webkit-scrollbar{display:none}
-.line-tabs-arrow{flex:none;width:40px;height:40px;border:1px solid rgba(251,252,253,.28);border-radius:999px;background:rgba(251,252,253,.04);color:var(--oat);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s,border-color .2s,color .2s,transform .2s}
-.line-tabs-arrow:hover{background:rgba(251,252,253,.12);border-color:rgba(251,252,253,.6);transform:translateY(-1px)}
-.line-tabs-arrow svg{width:18px;height:18px}
 .line-tab{flex:none;min-height:40px;padding:0 16px;border:1px solid rgba(251,252,253,.22);border-radius:999px;background:transparent;color:rgba(251,252,253,.76);font-size:13.5px;font-weight:600;cursor:pointer;transition:background-color .18s ease,border-color .18s ease,color .18s ease}
 .line-tab:hover{border-color:rgba(251,252,253,.52);color:var(--oat)}
 .line-tab[aria-selected="true"]{background:var(--clay);border-color:var(--clay);color:#ffffff}
 .line-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(24px,5vw,64px);align-items:center;margin-top:26px}
-.map{position:relative;width:100%;max-width:500px;margin:0 auto;aspect-ratio:1/1.04}
+.map{position:relative;width:100%;max-width:460px;margin:0 auto;aspect-ratio:1/1.04}
 .map .orbit{fill:none;stroke:rgba(251,252,253,.12);stroke-width:.4;stroke-dasharray:1.5 3}
 .map svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .map .orbit{fill:none;stroke:rgba(251,252,253,.12);stroke-width:.4;stroke-dasharray:1.5 3}
-.map .pulso{fill:none;stroke:#7ad0e1;stroke-width:2;vector-effect:non-scaling-stroke;transform-origin:50px 50px;opacity:0;animation:pulso 7.5s ease-out infinite}
-@keyframes pulso{0%{transform:scale(.2);opacity:.9}100%{transform:scale(1);opacity:0}}
-@media(prefers-reduced-motion:reduce){.map .pulso{animation:none;opacity:0}}
+.map .link-line{fill:none;stroke:rgba(251,252,253,.32);stroke-width:.42;stroke-dasharray:3 5;animation:flow 14s linear infinite;vector-effect:non-scaling-stroke}
+.map .link-line.hot{stroke:rgba(10,123,148,.9);stroke-width:.7}
 @keyframes flow{to{stroke-dashoffset:-160}}
 .map .hub{fill:var(--pine-soft);stroke:rgba(251,252,253,.28);stroke-width:.5}
 .hub-node{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:rgba(251,252,253,.06);border:1px solid rgba(251,252,253,.22);font-family:var(--serif);font-size:15px;letter-spacing:.06em;color:rgba(251,252,253,.9);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);pointer-events:none}
@@ -388,7 +383,7 @@ img.fallback{opacity:0}
 .node:hover{border-color:rgba(251,252,253,.6);color:#fff;transform:translate(-50%,-50%) translateY(-1px)}
 .node[aria-pressed="true"]{background:var(--clay);border-color:var(--clay);color:#ffffff}
 .node[aria-pressed="true"]::before{background:#fff}
-.map .node{min-height:30px;padding:0 8px;font-size:10.5px;gap:5px;white-space:nowrap}
+.map .node{min-height:30px;padding:0 9px;font-size:11px;gap:5px}
 .map .node::before{width:6px;height:6px}
 @keyframes node-pulse{0%{box-shadow:0 0 0 0 rgba(217,236,241,.35)}70%{box-shadow:0 0 0 7px rgba(217,236,241,0)}100%{box-shadow:0 0 0 0 rgba(217,236,241,0)}}
 .line-card{background:var(--linen);color:var(--pine);border-radius:26px;padding:clamp(24px,3.4vw,38px);box-shadow:0 30px 80px -40px rgba(0,0,0,.6);min-height:430px}
@@ -485,13 +480,12 @@ img.fallback{opacity:0}
 .team-sub h2{font-family:var(--serif);font-size:clamp(24px,2.6vw,32px);font-weight:600;letter-spacing:-.02em;color:var(--pine)}
 .team-sub p{margin:8px 0 0;font-size:14px;color:var(--muted)}
 .team-grid,.founder-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:20px;max-width:1180px;margin:28px auto 0}
-.team-grid>*{flex:0 1 262px;min-width:0}
-.founder-grid>*{flex:0 1 200px;min-width:0}
+.team-grid>*,.founder-grid>*{flex:0 1 262px;min-width:0}
 .team-page .person-photo{aspect-ratio:3/4}
 .team-page .person-photo .initials{font-size:46px}
 .team-page .person-bio{font-size:12.5px}
 .founder{padding:0;gap:0;min-height:0;overflow:hidden;align-items:stretch}
-.f-photo{aspect-ratio:3/4;display:grid;place-items:center;background:linear-gradient(150deg,var(--oat-deep),var(--sage-soft));font-family:var(--serif);font-size:46px;color:rgba(14,40,58,.38);background-size:cover;background-position:center}
+.f-photo{aspect-ratio:3/4;display:grid;place-items:center;background:linear-gradient(150deg,var(--oat-deep),var(--sage-soft));font-family:var(--serif);font-size:46px;color:rgba(14,40,58,.38)}
 .f-info{padding:16px 18px 18px}
 .founder b{font-size:20px}
 @media (max-width:640px){.team-grid>*,.founder-grid>*{flex-basis:100%;max-width:340px}}
@@ -579,18 +573,6 @@ img.fallback{opacity:0}
 .topic h3,.doc h3{margin-top:6px;font-family:var(--serif);font-size:20px;font-weight:600;line-height:1.25;letter-spacing:-.01em;color:var(--pine)}
 .doc p{margin:8px 0 0;font-size:13.5px;line-height:1.55;color:var(--muted)}
 .doc{background:var(--oat);padding-top:30px}
-.doc-carousel{position:relative;margin-top:44px}
-.doc-carousel .doc-grid{margin-top:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;padding-bottom:6px}
-.doc-carousel .doc-grid::-webkit-scrollbar{display:none}
-.doc-carousel .doc{flex:0 0 calc((100% - 54px)/4);min-width:230px;scroll-snap-align:start}
-.doc-dl{margin-top:auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:8px 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--linen);color:var(--pine);font-size:12.5px;font-weight:700;text-decoration:none;transition:background .16s ease,border-color .16s ease}
-.doc-dl:hover{background:var(--clay-soft);border-color:var(--clay)}
-.doc-dl svg{width:15px;height:15px}
-.doc-state{margin-top:auto;display:inline-flex;align-items:center;align-self:flex-start;min-height:26px;padding:0 10px;border:1px dashed var(--border-strong);border-radius:999px;color:var(--muted);font-size:11.5px;font-weight:600}
-.doc-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:40px;height:40px;border:1px solid var(--border-strong);border-radius:99px;background:rgba(251,252,253,.96);color:var(--pine);cursor:pointer;display:grid;place-items:center;box-shadow:0 8px 20px rgba(14,40,58,.12);transition:transform .18s ease,background .18s ease}
-.doc-nav:hover{background:var(--clay-soft);transform:translateY(-50%) scale(1.05)}
-.doc-nav.prev{left:-14px}.doc-nav.next{right:-14px}
-.doc-nav svg{width:18px;height:18px}
 .doc::after{content:"";position:absolute;top:0;right:0;width:34px;height:34px;border-radius:0 22px 0 14px;background:linear-gradient(225deg,var(--linen) 50%,var(--border-strong) 50%)}
 .m-cta{padding:clamp(40px,5vw,64px) 0 clamp(64px,8vw,96px);background:var(--linen)}
 .m-cta-in{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:22px 36px;padding:clamp(26px,3.4vw,40px);border-radius:26px;background:var(--pine);color:var(--oat)}
@@ -601,13 +583,10 @@ img.fallback{opacity:0}
 .m-sec svg{width:16px;height:16px}
 @media (max-width:1020px){
   .m-grid{grid-template-columns:1fr}
-  .topic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .doc-carousel .doc{flex:0 0 calc((100% - 18px)/2)}
+  .topic-grid,.doc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:560px){
-  .topic-grid{grid-template-columns:1fr}
-  .doc-carousel .doc{flex:0 0 86%}
-  .doc-nav.prev{left:-6px}.doc-nav.next{right:-6px}
+  .topic-grid,.doc-grid{grid-template-columns:1fr}
   .n2{margin-left:4%}.n3{margin-left:8%}.l2{margin-left:calc(4% + 30px)}
   .m-cta-btns .btn{width:100%}
 }
@@ -621,7 +600,7 @@ img.fallback{opacity:0}
 .route-flag{position:absolute;left:24px;top:-14px;display:inline-flex;align-items:center;min-height:27px;padding:0 12px;border-radius:999px;background:var(--clay);color:#ffffff;font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
 .route-kicker{font-size:10.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:rgba(14,40,58,.48)}
 .route-dur{margin-top:12px;font-family:var(--serif);font-size:44px;font-weight:500;line-height:1;letter-spacing:-.02em;color:var(--pine)}
-.route-dur span{margin-left:.28em;font-family:var(--sans);font-size:13px;font-weight:600;color:rgba(14,40,58,.55);letter-spacing:.01em}
+.route-dur span{margin-left:6px;font-family:var(--sans);font-size:13px;font-weight:600;color:rgba(14,40,58,.55);letter-spacing:0}
 .route h3{margin-top:12px;font-family:var(--serif);font-size:26px;font-weight:600;line-height:1.15}
 .route>p{margin-top:9px;font-size:13.5px;line-height:1.65;color:var(--muted)}
 .route ul{list-style:none;margin:20px 0 0;padding:18px 0 0;border-top:1px solid var(--border);display:grid;gap:9px}
@@ -656,42 +635,22 @@ img.fallback{opacity:0}
 .empty-panel{grid-column:1/-1;padding:34px 28px;border:1px dashed var(--border-strong);border-radius:20px;background:rgba(251,252,253,.62);text-align:center}
 .empty-panel b{display:block;font-family:var(--serif);font-size:22px;font-weight:600;line-height:1.25;color:var(--pine)}
 .empty-panel p{margin:10px auto 0;max-width:54ch;font-size:13.5px;line-height:1.7;color:var(--muted)}
-.empty-panel .btn{margin-top:28px}
-.manuscript-scroll{max-height:360px;overflow:hidden;position:relative}
-.manuscript-scroll::after{content:"";position:absolute;left:0;right:0;bottom:0;height:56px;background:linear-gradient(to bottom,rgba(251,252,253,0),var(--linen));pointer-events:none}
-.manuscript-track.is-animated{animation:manuscriptScroll 22s linear infinite}
-.manuscript-scroll:hover .manuscript-track.is-animated{animation-play-state:paused}
-@keyframes manuscriptScroll{0%{transform:translateY(-50%)}100%{transform:translateY(0)}}
-@media (prefers-reduced-motion:reduce){.manuscript-track.is-animated{animation:none}.manuscript-scroll{max-height:none;overflow:visible}.manuscript-scroll::after{display:none}}
+.empty-panel .btn{margin-top:18px}
 body.has-member [data-join]{display:none!important}
 body.has-member .m-menu-join{display:none!important}
 
 /* Editor del sitio (solo administradores) */
-.edit-bar{position:fixed;left:50%;bottom:18px;z-index:120;display:none;align-items:center;gap:12px;padding:12px 16px;border:1px solid var(--border-strong);border-radius:16px;background:var(--linen);box-shadow:0 18px 50px rgba(14,40,58,.22);transform:translateX(-50%);max-width:min(920px,calc(100vw - 32px));flex-wrap:wrap}
+.edit-bar{position:fixed;left:50%;bottom:18px;z-index:120;display:none;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border-strong);border-radius:14px;background:var(--linen);box-shadow:0 18px 50px rgba(14,40,58,.22);transform:translateX(-50%);max-width:calc(100vw - 24px);flex-wrap:wrap}
 .edit-bar.on{display:flex}
-.edit-bar b{font-size:12.5px;color:var(--pine);margin-right:4px}
-.edit-bar small{font-size:11.5px;color:var(--muted);margin-right:6px}
-.edit-bar .btn{padding:10px 16px;font-size:12px;margin:2px 0}
-body.editing [data-editable-img]{cursor:pointer;outline:2px dashed rgba(10,123,148,.45);outline-offset:3px}
-body.editing .person-photo,body.editing .f-photo{position:relative}
-body.editing .person-photo::after,body.editing .f-photo::after{content:"Cambiar imagen";position:absolute;left:50%;bottom:10px;transform:translateX(-50%);padding:6px 10px;border-radius:999px;background:rgba(14,40,58,.72);color:#fff;font-size:10px;font-weight:700;letter-spacing:.04em;opacity:0;transition:opacity .18s ease;pointer-events:none;white-space:nowrap}
-body.editing .person-photo:hover::after,body.editing .f-photo:hover::after{opacity:1}
-.tag-add{display:none}
-body.editing .tag-add{display:inline-flex;align-items:center;justify-content:center;min-width:24px;min-height:21px;padding:0 7px;border:1px dashed var(--clay);border-radius:999px;background:transparent;color:var(--clay-deep);font-size:12px;font-weight:700;cursor:pointer}
-.tag-del{display:none}
-body.editing .tag-del{display:inline-flex;align-items:center;justify-content:center;margin-left:6px;border:0;background:transparent;color:inherit;font-size:11px;line-height:1;cursor:pointer;opacity:.7}
-body.editing .tag-del:hover{opacity:1}
-.move-controls{display:none}
-body.editing .move-controls{display:flex;gap:6px;position:absolute;top:10px;right:10px;z-index:5}
-body.editing .team-grid>article,body.editing .founder-grid>.founder{position:relative}
-.move-btn{width:30px;height:30px;border:1px solid var(--border-strong);border-radius:8px;background:rgba(251,252,253,.96);color:var(--pine);font-size:14px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(14,40,58,.08)}
-.move-btn:hover{background:var(--oat-deep)}
+.edit-bar b{font-size:12.5px;color:var(--pine)}
+.edit-bar small{font-size:11.5px;color:var(--muted)}
+.edit-bar .btn{padding:8px 13px;font-size:12px}
 body.editing [contenteditable="true"]{outline:2px dashed rgba(10,123,148,.55);outline-offset:3px;border-radius:4px;cursor:text;min-width:1ch}
 body.editing [contenteditable="true"]:focus{outline:2px solid var(--clay);background:rgba(217,236,241,.35)}
 body.editing img[data-editable-img]{outline:3px dashed rgba(10,123,148,.6);outline-offset:4px;cursor:pointer}
 
 .pub-block{margin-top:56px;padding-top:42px;border-top:1px solid var(--border)}
-.pub-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:22px}
+.pub-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
 .pub-head h3{font-family:var(--serif);font-size:clamp(26px,2.8vw,34px);font-weight:600;letter-spacing:-.02em}
 .pub-list{list-style:none;margin:22px 0 0;padding:0;border-top:1px solid var(--border)}
 .pub-list li{border-bottom:1px solid var(--border)}
@@ -807,7 +766,7 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
 .hero .hero-frame{flex:none;aspect-ratio:5/4;min-height:0;height:auto;max-height:72vh}
 .hero h1{font-size:clamp(40px,min(6vw,10vh),84px)}
 .hero .hero-card{left:-8px;bottom:44px;box-shadow:0 14px 34px -18px rgba(10,28,42,.35)}
-.hero-lead{font-size:clamp(16px,1.3vw,21px);max-width:min(25rem,100%)}
+.hero-lead{font-size:clamp(16px,1.3vw,21px);max-width:min(34rem,100%)}
 @media(min-width:1500px){.wrap{max-width:1560px}}
 @media(min-width:1021px){
 .hero .hero-media{margin-right:0;transform:none}
@@ -847,11 +806,6 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
 @media(max-width:1020px){.hero .hero-frame::after{background:linear-gradient(180deg,rgba(243,247,248,.95) 0%,rgba(243,247,248,.9) 55%,rgba(243,247,248,.7) 100%)}}
 .nav-item:not(.open) .dd,.profile:not(.open) .dd{transition:none}
 .dd{z-index:70}
-.journey li>a{display:flex;flex-direction:inherit;align-items:flex-start;gap:14px;width:100%;padding:8px;margin:-8px;border-radius:16px;text-decoration:none;position:relative;transition:background-color .2s,transform .2s}
-.journey li>a:hover{background:var(--clay-soft);transform:translateY(-3px)}
-.journey li>a:hover .jn{background:var(--clay);color:#fff}
-.journey b::after{content:" \2192";color:var(--clay)}
-body.editing .hero .hero-card{pointer-events:auto}
 @media(max-width:900px){.hero{min-height:0;display:block}.hero-grid{min-height:calc(100svh - var(--head))}.journey::before{display:none}.journey li{flex-direction:row}.hero h1{max-width:12ch}}
 @media(prefers-reduced-motion:reduce){.site::after{animation:none;transform:scaleX(0)}}
 </style>
@@ -871,19 +825,19 @@ body.editing .hero .hero-card{pointer-events:auto}
         <button class="nav-btn" type="button" aria-expanded="false" aria-controls="dd-inv">Investigaci&#243;n <span class="nav-chev" aria-hidden="true"></span></button>
         <div class="dd" id="dd-inv">
           <span class="dd-label">Secciones</span>
-          <a href="#lineas"><span>L&#237;neas de investigaci&#243;n<em>15 especialidades cl&#237;nicas</em></span></a>
-          <a href="#publicaciones"><span>Publicaciones recientes<em>Solo publicadas, aceptadas o en congreso</em></span></a>
+          <a href="#lineas"><span>L&#237;neas de investigaci&#243;n<em>14 especialidades cl&#237;nicas</em></span><small>01</small></a>
+          <a href="#publicaciones"><span>Publicaciones recientes<em>Solo publicadas, aceptadas o en congreso</em></span><small>04</small></a>
           <span class="dd-label">Producci&#243;n</span>
           <a href="repositorio.html"><span>Repositorio<em>Publicaciones y abstracts verificables</em></span><small>Abrir</small></a>
-          <a href="especialidad.html"><span>P&#225;ginas por especialidad<em>Temas, congresos y coordinaci&#243;n</em></span><small>Abrir</small></a>
+          <a href="#equipo"><span>Equipo investigador<em>Mentores y coordinaci&#243;n editorial</em></span><small>02</small></a>
         </div>
       </div>
       <div class="nav-item">
         <button class="nav-btn" type="button" aria-expanded="false" aria-controls="dd-form">Formaci&#243;n <span class="nav-chev" aria-hidden="true"></span></button>
         <div class="dd" id="dd-form">
           <span class="dd-label">Aprender haciendo</span>
-          <a href="#rutas"><span>Rutas y cohortes<em>3 rutas, de 8 semanas a 4 meses</em></span></a>
-          <a href="#mentoria"><span>Mentor&#237;a 1:1<em>Un mentor asignado por proyecto</em></span></a>
+          <a href="#rutas"><span>Rutas y cohortes<em>3 rutas, de 8 semanas a 4 meses</em></span><small>03</small></a>
+          <a href="#mentoria"><span>Mentor&#237;a 1:1<em>Un mentor asignado por proyecto</em></span><small>02</small></a>
           <a href="#contacto"><span>Postular<em>Cohorte 2027 &#183; respuesta en 3 d&#237;as</em></span><small>&#8594;</small></a>
         </div>
       </div>
@@ -891,8 +845,9 @@ body.editing .hero .hero-card{pointer-events:auto}
         <button class="nav-btn" type="button" aria-expanded="false" aria-controls="dd-liga">La liga <span class="nav-chev" aria-hidden="true"></span></button>
         <div class="dd" id="dd-liga">
           <span class="dd-label">Qui&#233;nes somos</span>
-          <a href="#nosotros"><span>Nuestra forma de trabajar<em>De la pregunta al &#250;ltimo revisor</em></span></a>
-          <a href="#equipo"><span>Equipo<em>Direcci&#243;n, mentor&#237;a y coordinaci&#243;n</em></span></a>
+          <a href="#nosotros"><span>Nuestra forma de trabajar<em>De la pregunta al &#250;ltimo revisor</em></span><small>02</small></a>
+          <a href="#equipo"><span>Equipo<em>Direcci&#243;n, mentor&#237;a y coordinaci&#243;n</em></span><small>02</small></a>
+          <a href="#contacto"><span>Contacto<em>Postulaciones y prensa</em></span><small>&#8594;</small></a>
         </div>
       </div>
       <a class="nav-link" href="#contacto">Contacto</a>
@@ -934,7 +889,7 @@ body.editing .hero .hero-card{pointer-events:auto}
     <ul class="mmenu-list">
       <li><a href="#lineas">
         <span class="m-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="7" r="2.4"/><circle cx="12" cy="18" r="2.4"/><path d="M8.4 6.9h7.2M7.4 8.2l3.5 7.5M16.8 9.2l-3.4 6.5"/></svg></span>
-        <span class="m-tx"><b>L&#237;neas de investigaci&#243;n</b><small>15 especialidades cl&#237;nicas</small></span>
+        <span class="m-tx"><b>L&#237;neas de investigaci&#243;n</b><small>14 especialidades cl&#237;nicas</small></span>
         <span class="m-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13"/><path d="m12 5 7 7-7 7"/></svg></span>
       </a></li>
 
@@ -1013,7 +968,7 @@ body.editing .hero .hero-card{pointer-events:auto}
         </div>
         <p class="hero-trust" data-enter style="--d:.4s">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
-          Mentor&#237;a 1:1 <span aria-hidden="true"></span> Proyectos reales
+          Mentor&#237;a 1:1 <span aria-hidden="true"></span> Sin experiencia previa <span aria-hidden="true"></span> Proyectos reales
         </p>
       </div>
 
@@ -1044,10 +999,10 @@ body.editing .hero .hero-card{pointer-events:auto}
     <div class="journey-wrap">
       <div class="wrap">
         <ol class="journey" aria-label="C&#243;mo se trabaja en la liga">
-          <li><a href="#lineas"><span class="jn">01</span><span><b>Pregunta</b><small>Elige un vac&#237;o cl&#237;nico real y s&#250;belo a alguna convocatoria cuando est&#233; abierta.</small></span></a></li>
-          <li><a href="#rutas"><span class="jn">02</span><span><b>Protocolo</b><small>M&#233;todo, &#233;tica y plan de an&#225;lisis antes de escribir.</small></span></a></li>
-          <li><a href="#mentoria"><span class="jn">03</span><span><b>An&#225;lisis</b><small>Datos, figuras y revisi&#243;n interna con el equipo.</small></span></a></li>
-          <li><a href="#publicaciones"><span class="jn">04</span><span><b>Publicaci&#243;n</b><small>Elecci&#243;n de revista, env&#237;o y respuesta a revisores.</small></span></a></li>
+          <li><span class="jn">01</span><span><b>Pregunta</b><small>Elige un vac&#237;o cl&#237;nico real y s&#250;belo a alguna convocatoria cuando est&#233; abierta.</small></span></li>
+          <li><span class="jn">02</span><span><b>Protocolo</b><small>M&#233;todo, &#233;tica y plan de an&#225;lisis antes de escribir.</small></span></li>
+          <li><span class="jn">03</span><span><b>An&#225;lisis</b><small>Datos, figuras y revisi&#243;n interna con el equipo.</small></span></li>
+          <li><span class="jn">04</span><span><b>Publicaci&#243;n</b><small>Elecci&#243;n de revista, env&#237;o y respuesta a revisores.</small></span></li>
         </ol>
       </div>
     </div>
@@ -1062,17 +1017,14 @@ body.editing .hero .hero-card{pointer-events:auto}
           <span class="ghost-num" aria-hidden="true">01</span>
           <div>
             <span class="eyebrow">L&#237;neas de investigaci&#243;n</span>
-            <h2>&#191;Qu&#233; te interesa investigar?<br><span style="padding-left:.18em">Elige una l&#237;nea y mira c&#243;mo se trabaja.</span></h2>
+            <h2>&#191;Qu&#233; te interesa investigar? Elige una l&#237;nea y mira c&#243;mo se trabaja.</h2>
           </div>
         </div>
         <p class="sec-intro">Cada l&#237;nea tiene un mentor, un proyecto en curso y un camino editorial claro. Toca un nodo del mapa o una etiqueta para ver los temas, el m&#233;todo y las fases.</p>
       </div>
 
-      <div class="line-tabs-wrap">
-        <button class="line-tabs-arrow" type="button" data-dir="-1" aria-label="Desplazar líneas a la izquierda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
-        <div class="line-tabs" role="tablist" aria-label="L&#237;neas de investigaci&#243;n">
+      <div class="line-tabs" role="tablist" aria-label="L&#237;neas de investigaci&#243;n">
         <button class="line-tab" type="button" role="tab" aria-selected="true" data-line="cardio">Cardiolog&#237;a</button>
-        <button class="line-tab" type="button" role="tab" aria-selected="false" data-line="gastro">Gastroenterolog&#237;a</button>
         <button class="line-tab" type="button" role="tab" aria-selected="false" data-line="cirugia">Cirug&#237;a General</button>
         <button class="line-tab" type="button" role="tab" aria-selected="false" data-line="cirped">Cirug&#237;a Pedi&#225;trica</button>
         <button class="line-tab" type="button" role="tab" aria-selected="false" data-line="hema">Hematolog&#237;a</button>
@@ -1087,8 +1039,6 @@ body.editing .hero .hero-card{pointer-events:auto}
         <button class="line-tab" type="button" role="tab" aria-selected="false" data-line="neuro">Neurociencias</button>
         <button class="line-tab" type="button" role="tab" aria-selected="false" data-line="pediatria">Pediatr&#237;a</button>
       </div>
-        <button class="line-tabs-arrow" type="button" data-dir="1" aria-label="Desplazar líneas a la derecha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
-      </div>
 
       <div class="line-grid">
         <div class="map" data-reveal>
@@ -1096,9 +1046,12 @@ body.editing .hero .hero-card{pointer-events:auto}
             <circle class="orbit" cx="50" cy="50" r="43"/>
             <circle class="orbit" cx="50" cy="50" r="27"/>
             <circle class="orbit" cx="50" cy="50" r="34"/>
-            <circle class="pulso" cx="50" cy="50" r="47" style="animation-delay:-0.0s"/>
-            <circle class="pulso" cx="50" cy="50" r="47" style="animation-delay:-2.5s"/>
-            <circle class="pulso" cx="50" cy="50" r="47" style="animation-delay:-5s"/>
+            <path class="link-line" pathLength="1" d="M50 50 C 50 34, 50 24, 50 6"/>
+            <path class="link-line" pathLength="1" d="M50 50 C 64 40, 76 34, 86 28"/>
+            <path class="link-line" pathLength="1" d="M50 50 C 66 58, 76 64, 84 72"/>
+            <path class="link-line" pathLength="1" d="M50 50 C 50 66, 50 80, 50 94"/>
+            <path class="link-line" pathLength="1" d="M50 50 C 34 58, 26 64, 16 72"/>
+            <path class="link-line" pathLength="1" d="M50 50 C 36 40, 26 34, 14 28"/>
             <circle class="hub" cx="50" cy="50" r="9.5"/>
           </svg>
           <span class="hub-node">SRL</span>
@@ -1212,7 +1165,7 @@ body.editing .hero .hero-card{pointer-events:auto}
         <p class="sec-intro">Medimos lo que se puede verificar: borradores que llegan a env&#237;o, revisiones que se responden y trabajos que encuentran revista.</p>
       </div>
 
-      <div class="result-grid" id="homeResults">
+      <div class="result-grid">
         <article class="empty-panel" data-reveal>
           <b>A&#250;n no hay resultados publicados.</b>
           <p>Cuando la cohorte cierre, aqu&#237; se mostrar&#225;n los manuscritos enviados, las revisiones respondidas y las publicaciones verificables. Mientras tanto puedes consultar el archivo p&#250;blico.</p>
@@ -1489,7 +1442,7 @@ body.editing .hero .hero-card{pointer-events:auto}
         <p class="cascade-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Coordinaci&#243;n de Grupos &#183; asigna las parejas</p>
         <div class="c-node n1"><span class="c-lvl">Nivel 3</span><b>Coordinador de subgrupo</b><small>Recibe el avance de cada pareja de su subgrupo.</small></div>
         <div class="c-link l1"><span>&#8593; Reporta avances</span></div>
-        <div class="c-node n2 hot"><span class="c-lvl">Nivel 2</span><b>Mentor senior</b><small>Orienta tema, asesoramiento y redacci&#243;n.</small></div>
+        <div class="c-node n2 hot"><span class="c-lvl">Nivel 2</span><b>Mentor senior</b><small>Orienta tema, b&#250;squeda bibliogr&#225;fica y redacci&#243;n.</small></div>
         <div class="c-link l2"><span>&#8593; Reporta avances</span><span>&#8595; Gu&#237;a</span></div>
         <div class="c-node n3"><span class="c-lvl">Nivel 1</span><b>Miembro nuevo</b><small>Primer proyecto acompa&#241;ado de principio a fin.</small></div>
       </div>
@@ -1519,16 +1472,11 @@ body.editing .hero .hero-card{pointer-events:auto}
         <h2>Plantillas est&#225;ndar</h2>
         <p class="m-lead">Un paquete com&#250;n de documentos disponible en el repositorio de la plataforma para que cada proyecto parta del mismo formato.</p>
       </div>
-      <div class="doc-carousel" data-carousel="doc">
-        <div class="doc-grid">
-          <article class="doc" data-reveal style="--delay:0ms"><span class="doc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span><small>Plantilla</small><h3>Protocolo de investigaci&#243;n</h3><p>En preparaci&#243;n.</p><span class="doc-state">Pr&#243;ximamente</span></article>
-          <article class="doc" data-reveal style="--delay:70ms"><span class="doc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span><small>Plantilla</small><h3>Consentimiento informado</h3><p>En preparaci&#243;n.</p><span class="doc-state">Pr&#243;ximamente</span></article>
-          <article class="doc" data-reveal style="--delay:140ms"><span class="doc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></svg></span><small>Plantilla</small><h3>Manuscrito y abstract</h3><p>Formato de manuscrito y resumen para proyectos de la liga.</p><a class="doc-dl" href="docs/planilla-manuscrito-abstract.docx" download>Descargar plantilla <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></a></article>
-          <article class="doc" data-reveal style="--delay:210ms"><span class="doc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span><small>Plantilla</small><h3>Reporte de caso cl&#237;nico</h3><p>Formato para reportes de casos cl&#237;nicos de la liga.</p><a class="doc-dl" href="docs/planilla-reporte-caso-clinico.docx" download>Descargar plantilla <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></a></article>
-          <article class="doc" data-reveal style="--delay:280ms"><span class="doc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></svg></span><small>Plantilla</small><h3>P&#243;ster para congreso</h3><p>En preparaci&#243;n.</p><span class="doc-state">Pr&#243;ximamente</span></article>
-        </div>
-        <button class="doc-nav prev" type="button" aria-label="Ver plantillas anteriores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
-        <button class="doc-nav next" type="button" aria-label="Ver m&#225;s plantillas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+      <div class="doc-grid">
+          <article class="doc" data-reveal style="--delay:0ms"><span class="doc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span><small>Plantilla</small><h3>Protocolo de investigaci&#243;n</h3></article>
+          <article class="doc" data-reveal style="--delay:70ms"><span class="doc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span><small>Plantilla</small><h3>Consentimiento informado</h3><p>Incluye el de reporte de caso.</p></article>
+          <article class="doc" data-reveal style="--delay:140ms"><span class="doc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></svg></span><small>Plantilla</small><h3>Manuscrito</h3></article>
+          <article class="doc" data-reveal style="--delay:210ms"><span class="doc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></svg></span><small>Plantilla</small><h3>P&#243;ster para congreso</h3></article>
       </div>
     </div>
   </section>
@@ -1770,21 +1718,12 @@ body.editing .hero .hero-card{pointer-events:auto}
       phases:[['Exploraci\u00f3n','Pregunta cl\u00ednica y revisi\u00f3n de alcance'],['Desarrollo','Protocolo, datos y primer borrador'],['Publicaci\u00f3n','Env\u00edo, pares y difusi\u00f3n']],
       mentor:'Por asignar'
     },
-    gastro: {
-      name:"Gastroenterolog\u00eda",
-      tag:"L\u00ednea abierta",
-      summary:"Enfermedades digestivas, hep\u00e1ticas y pancre\u00e1ticas, con \u00e9nfasis en los problemas frecuentes de la pr\u00e1ctica local.",
-      topics:["Enfermedad hep\u00e1tica grasa metab\u00f3lica", "Helicobacter pylori", "Hemorragia digestiva", "Enfermedad inflamatoria intestinal"],
-      method:["Revisi\u00f3n sistem\u00e1tica y metaan\u00e1lisis", "Cohorte retrospectiva", "Serie de casos"],
-      phases:[["Exploraci\u00f3n", "Pregunta cl\u00ednica y revisi\u00f3n de alcance"], ["Desarrollo", "Protocolo, datos y primer borrador"], ["Publicaci\u00f3n", "Env\u00edo, pares y difusi\u00f3n"]],
-      mentor:'Por asignar'
-    },
     infecto: {
       name:'Infectolog\u00eda',
       tag:'L\u00ednea abierta',
       summary:'Endocarditis, bacteriemia persistente e infecciones asociadas a dispositivos cardiovasculares.',
       topics:['Endocarditis con hemocultivos negativos','Bacteriemia enteroc\u00f3cica persistente','Infecciones de dispositivos','Uso racional de antimicrobianos'],
-      method:['Serie de casos','Cohorte retrospectiva','Revisi\u00f3n sistem\u00e1tica'],
+      method:['Series de casos y cohortes','Cultivos y biolog\u00eda molecular','Revisi\u00f3n de gu\u00edas y stewardship'],
       phases:[['Exploraci\u00f3n','Del caso cl\u00ednico a la pregunta'],['Desarrollo','Recolecci\u00f3n y an\u00e1lisis microbiol\u00f3gico'],['Publicaci\u00f3n','Manuscrito y revisi\u00f3n por pares']],
       mentor:'Por asignar'
     },
@@ -1793,7 +1732,7 @@ body.editing .hero .hero-card{pointer-events:auto}
       tag:'L\u00ednea abierta',
       summary:'Cardio-oncolog\u00eda, toxicidad cardiovascular y supervivencia en pacientes oncol\u00f3gicos.',
       topics:['Cardio-oncolog\u00eda','Toxicidad cardiovascular','Tamizaje y seguimiento','Supervivencia y calidad de vida'],
-      method:['Cohorte retrospectiva','Revisi\u00f3n sistem\u00e1tica','Serie de casos'],
+      method:['Cohortes retrospectivas','Revisi\u00f3n sistem\u00e1tica de ensayos','An\u00e1lisis de supervivencia'],
       phases:[['Exploraci\u00f3n','Pregunta y revisi\u00f3n de literatura'],['Desarrollo','Datos, sesgo y an\u00e1lisis'],['Publicaci\u00f3n','Revista, env\u00edo y difusi\u00f3n']],
       mentor:'Por asignar'
     },
@@ -1802,7 +1741,7 @@ body.editing .hero .hero-card{pointer-events:auto}
       tag:'L\u00ednea abierta',
       summary:'Desenlaces perioperatorios, infecci\u00f3n de sitio quir\u00fargico y recuperaci\u00f3n en cirug\u00eda abdominal.',
       topics:['Infecci\u00f3n de sitio quir\u00fargico','Recuperaci\u00f3n acelerada','Complicaciones perioperatorias','Cirug\u00eda de m\u00ednima invasi\u00f3n'],
-      method:['Cohorte retrospectiva','Serie de casos','Revisi\u00f3n sistem\u00e1tica'],
+      method:['Cohortes quir\u00fargicas','Auditor\u00eda de historias cl\u00ednicas','Revisi\u00f3n sistem\u00e1tica'],
       phases:[['Exploraci\u00f3n','Problema quir\u00fargico y pregunta'],['Desarrollo','Datos perioperatorios y an\u00e1lisis'],['Publicaci\u00f3n','Manuscrito y difusi\u00f3n']],
       mentor:'Por asignar'
     },
@@ -1811,7 +1750,7 @@ body.editing .hero .hero-card{pointer-events:auto}
       tag:'L\u00ednea abierta',
       summary:'Malformaciones cong\u00e9nitas, cirug\u00eda neonatal y seguimiento del paciente pedi\u00e1trico operado.',
       topics:['Malformaciones cong\u00e9nitas','Cirug\u00eda neonatal','Seguimiento posoperatorio','Anestesia pedi\u00e1trica'],
-      method:['Serie de casos','Cohorte retrospectiva','Revisi\u00f3n sistem\u00e1tica'],
+      method:['Series de casos pedi\u00e1tricos','Registros quir\u00fargicos','Revisi\u00f3n de gu\u00edas'],
       phases:[['Exploraci\u00f3n','Necesidad quir\u00fargica pedi\u00e1trica'],['Desarrollo','Registro y an\u00e1lisis de desenlaces'],['Publicaci\u00f3n','Manuscrito y difusi\u00f3n']],
       mentor:'Por asignar'
     },
@@ -1820,7 +1759,7 @@ body.editing .hero .hero-card{pointer-events:auto}
       tag:'L\u00ednea abierta',
       summary:'Anemias, trombosis y trastornos hematol\u00f3gicos en poblaciones del Caribe.',
       topics:['Anemia ferrop\u00e9nica','Trombosis venosa','Hemoglobinopat\u00edas','Transfusi\u00f3n y seguridad'],
-      method:['Serie de casos','Cohorte retrospectiva','Revisi\u00f3n sistem\u00e1tica'],
+      method:['Series cl\u00ednicas','Estudios de laboratorio','An\u00e1lisis de supervivencia'],
       phases:[['Exploraci\u00f3n','Problema hematol\u00f3gico y pregunta'],['Desarrollo','Laboratorio y an\u00e1lisis cl\u00ednico'],['Publicaci\u00f3n','Manuscrito y revisi\u00f3n']],
       mentor:'Por asignar'
     },
@@ -1829,7 +1768,7 @@ body.editing .hero .hero-card{pointer-events:auto}
       tag:'L\u00ednea abierta',
       summary:'Salud mental en estudiantes, depresi\u00f3n y adherencia al tratamiento.',
       topics:['Depresi\u00f3n y ansiedad','Salud mental estudiantil','Adherencia terap\u00e9utica','Tamizaje comunitario'],
-      method:['Cohorte retrospectiva','Serie de casos','Revisi\u00f3n sistem\u00e1tica'],
+      method:['Encuestas validadas','Cohortes cl\u00ednicas','Revisi\u00f3n de alcance'],
       phases:[['Exploraci\u00f3n','Problema de salud mental'],['Desarrollo','Instrumentos y an\u00e1lisis'],['Publicaci\u00f3n','Manuscrito y difusi\u00f3n']],
       mentor:'Por asignar'
     },
@@ -1838,7 +1777,7 @@ body.editing .hero .hero-card{pointer-events:auto}
       tag:'L\u00ednea abierta',
       summary:'Fracturas, rehabilitaci\u00f3n y desenlaces funcionales en trauma musculoesquel\u00e9tico.',
       topics:['Fracturas de cadera','Rehabilitaci\u00f3n funcional','Trauma deportivo','Complicaciones de implantes'],
-      method:['Cohorte retrospectiva','Serie de casos','Revisi\u00f3n sistem\u00e1tica'],
+      method:['Registros de trauma','Escalas funcionales','An\u00e1lisis retrospectivo'],
       phases:[['Exploraci\u00f3n','Problema funcional y pregunta'],['Desarrollo','Datos y escalas de desenlace'],['Publicaci\u00f3n','Manuscrito y difusi\u00f3n']],
       mentor:'Por asignar'
     },
@@ -1847,7 +1786,7 @@ body.editing .hero .hero-card{pointer-events:auto}
       tag:'L\u00ednea abierta',
       summary:'Preeclampsia, salud materna y desenlaces obst\u00e9tricos en la regi\u00f3n.',
       topics:['Preeclampsia','Mortalidad materna','Control prenatal','Salud sexual y reproductiva'],
-      method:['Cohorte retrospectiva','Serie de casos','Revisi\u00f3n sistem\u00e1tica'],
+      method:['Cohortes maternas','Auditor\u00eda de registros','Estudios transversales'],
       phases:[['Exploraci\u00f3n','Problema materno y pregunta'],['Desarrollo','Registro prenatal y an\u00e1lisis'],['Publicaci\u00f3n','Manuscrito y difusi\u00f3n']],
       mentor:'Por asignar'
     },
@@ -1856,7 +1795,7 @@ body.editing .hero .hero-card{pointer-events:auto}
       tag:'L\u00ednea abierta',
       summary:'Diabetes, obesidad y trastornos tiroideos en atenci\u00f3n primaria.',
       topics:['Diabetes tipo 2','Obesidad y s\u00edndrome metab\u00f3lico','Hipotiroidismo','Educaci\u00f3n terap\u00e9utica'],
-      method:['Cohorte retrospectiva','Serie de casos','Revisi\u00f3n sistem\u00e1tica'],
+      method:['Cohortes de atenci\u00f3n primaria','Encuestas poblacionales','Revisi\u00f3n sistem\u00e1tica'],
       phases:[['Exploraci\u00f3n','Problema metab\u00f3lico y pregunta'],['Desarrollo','Datos cl\u00ednicos y an\u00e1lisis'],['Publicaci\u00f3n','Manuscrito y revisi\u00f3n']],
       mentor:'Por asignar'
     },
@@ -1865,7 +1804,7 @@ body.editing .hero .hero-card{pointer-events:auto}
       tag:'L\u00ednea abierta',
       summary:'Hipoacusia, rinosinusitis cr\u00f3nica y patolog\u00eda de v\u00eda a\u00e9rea superior.',
       topics:['Hipoacusia','Rinosinusitis cr\u00f3nica','Adenoides y am\u00edgdalas','V\u00e9rtigo perif\u00e9rico'],
-      method:['Revisi\u00f3n sistem\u00e1tica','Serie de casos','Cohorte retrospectiva'],
+      method:['Series de casos','Audiometr\u00eda y pruebas funcionales','Revisi\u00f3n de gu\u00edas'],
       phases:[['Exploraci\u00f3n','S\u00edntoma y pregunta cl\u00ednica'],['Desarrollo','Pruebas funcionales y an\u00e1lisis'],['Publicaci\u00f3n','Manuscrito y difusi\u00f3n']],
       mentor:'Por asignar'
     },
@@ -1874,7 +1813,7 @@ body.editing .hero .hero-card{pointer-events:auto}
       tag:'L\u00ednea abierta',
       summary:'Enfermedad renal cr\u00f3nica, di\u00e1lisis y complicaciones metab\u00f3licas.',
       topics:['Enfermedad renal cr\u00f3nica','Di\u00e1lisis y acceso vascular','Lesi\u00f3n renal aguda','Trasplante renal'],
-      method:['Cohorte retrospectiva','Serie de casos','Revisi\u00f3n sistem\u00e1tica'],
+      method:['Cohortes renales','An\u00e1lisis de laboratorio','Revisi\u00f3n de registros'],
       phases:[['Exploraci\u00f3n','Problema renal y pregunta'],['Desarrollo','Laboratorio y seguimiento'],['Publicaci\u00f3n','Manuscrito y difusi\u00f3n']],
       mentor:'Por asignar'
     },
@@ -1883,7 +1822,7 @@ body.editing .hero .hero-card{pointer-events:auto}
       tag:'L\u00ednea abierta',
       summary:'Deterioro cognitivo, sue\u00f1o y rehabilitaci\u00f3n neurol\u00f3gica en poblaci\u00f3n adulta.',
       topics:['Deterioro cognitivo','Sue\u00f1o y cognici\u00f3n','Rehabilitaci\u00f3n neurol\u00f3gica','Neuroimagen cl\u00ednica'],
-      method:['Cohorte retrospectiva','Serie de casos','Revisi\u00f3n sistem\u00e1tica'],
+      method:['Cohortes cl\u00ednicas','Escalas cognitivas validadas','Revisi\u00f3n sistem\u00e1tica'],
       phases:[['Exploraci\u00f3n','Fenotipo y pregunta de investigaci\u00f3n'],['Desarrollo','Medici\u00f3n y an\u00e1lisis longitudinal'],['Publicaci\u00f3n','Manuscrito y revisi\u00f3n']],
       mentor:'Por asignar'
     },
@@ -1892,7 +1831,7 @@ body.editing .hero .hero-card{pointer-events:auto}
       tag:'L\u00ednea abierta',
       summary:'Asma, obesidad infantil y salud mental adolescente en centros escolares y cl\u00ednicas.',
       topics:['Asma y obesidad infantil','Salud mental adolescente','Vacunaci\u00f3n','Desarrollo temprano'],
-      method:['Cohorte retrospectiva','Serie de casos','Revisi\u00f3n sistem\u00e1tica'],
+      method:['Cohortes pedi\u00e1tricas','Encuestas escolares','Revisi\u00f3n de alcance'],
       phases:[['Exploraci\u00f3n','Necesidad pedi\u00e1trica y contexto'],['Desarrollo','Instrumentos y trabajo de campo'],['Publicaci\u00f3n','An\u00e1lisis, manuscrito y difusi\u00f3n']],
       mentor:'Por asignar'
     }
@@ -1901,7 +1840,6 @@ body.editing .hero .hero-card{pointer-events:auto}
   var detail = document.getElementById('lineDetail');
   var mapEl = document.querySelector('.map');
   var SHORT = {
-    gastro:'Gastro',
     cardio:'Cardio', cirugia:'Cirug\u00eda', cirped:'Cir. pedi\u00e1trica', hema:'Hematolog\u00eda',
     psiquiatria:'Psiquiatr\u00eda', trauma:'Trauma', gineco:'Gineco', onco:'Oncolog\u00eda',
     endo:'Endocrino', orl:'ORL', nefro:'Nefrolog\u00eda', infecto:'Infecto',
@@ -1911,10 +1849,9 @@ body.editing .hero .hero-card{pointer-events:auto}
     var keys = Object.keys(LINES);
     var html = '';
     keys.forEach(function(k, i){
-      var outer = keys.length - 7;
-      var ring = i < outer ? 40 : 24.5;
-      var offset = i < outer ? -4 : 360 / 14 + 4;
-      var angle = (-90 + offset + (i < outer ? i * (360 / outer) : (i - outer) * (360 / 7))) * Math.PI / 180;
+      var ring = i < 7 ? 39 : 25.5;
+      var offset = i < 7 ? 0 : 360 / 14;
+      var angle = (-90 + offset + (i % 7) * (360 / 7)) * Math.PI / 180;
       var x = 50 + Math.cos(angle) * ring;
       var y = 50 + Math.sin(angle) * ring;
       html += '<button class="node" type="button" data-line="' + k + '" aria-pressed="' + (i === 0) + '" style="--x:' + x.toFixed(2) + '%;--y:' + y.toFixed(2) + '%">' + (SHORT[k] || LINES[k].name) + '</button>';
@@ -1923,12 +1860,6 @@ body.editing .hero .hero-card{pointer-events:auto}
   }
   var tabs = [].slice.call(document.querySelectorAll('.line-tab'));
   var nodes = [].slice.call(document.querySelectorAll('.node'));
-  document.querySelectorAll('.line-tabs-arrow').forEach(function(btn){
-    btn.addEventListener('click', function(){
-      var sc = document.querySelector('.line-tabs');
-      if(sc) sc.scrollBy({left: (Number(btn.getAttribute('data-dir'))||1) * 280, behavior:'smooth'});
-    });
-  });
 
   function renderLine(key){
     var L = LINES[key];
@@ -1951,7 +1882,6 @@ body.editing .hero .hero-card{pointer-events:auto}
       '</div>' +
       '<div class="lc-foot">' +
         '<p class="mentor"><span>Mentor de la l\u00ednea</span>' + L.mentor + '</p>' +
-        '<a class="btn sm ghost" href="especialidad.html?e=' + encodeURIComponent(L.name.replace(/ y (cognici\u00f3n|salud del adolescente)$/,'')) + '">Ver p\u00e1gina de la especialidad</a> ' +
         '<a class="btn sm" href="#contacto">Postular a esta l\u00ednea <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>' +
       '</div>';
     detail.classList.remove('swap');
@@ -2010,14 +1940,9 @@ body.editing .hero .hero-card{pointer-events:auto}
   }
 
   /* Publicaciones reales de Supabase (solo las visibles p\u00fablicamente) */
-  function loadHomePubs(tries){
+  function loadHomePubs(){
     var box = document.getElementById('homePubs');
-    var resBox = document.getElementById('homeResults');
-    if(!box && !resBox) return;
-    if(!window.SRL || !window.SRL.sb){
-      if((tries || 0) < 40) setTimeout(function(){ loadHomePubs((tries || 0) + 1); }, 250);
-      return;
-    }
+    if(!box || !window.SRL || !window.SRL.sb) return;
     var stTag = {publicado:['Publicado','tag sage'], aceptado:['Aceptado','tag'], congreso:['Congreso','tag clay']};
     var escPub = function(s){
       return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
@@ -2025,40 +1950,25 @@ body.editing .hero .hero-card{pointer-events:auto}
       });
     };
     window.SRL.sb.from('publicaciones')
-      .select('t,a,v,y,st,line,created_at')
+      .select('t,a,v,y,st,line')
+      .order('y',{ascending:false})
       .order('created_at',{ascending:false})
-      .limit(20)
+      .limit(4)
       .then(function(r){
         if(r.error || !Array.isArray(r.data) || !r.data.length) return;
-        var data = r.data;
-        if(box){
-          box.innerHTML = '<ul class="pub-list">' + data.slice(0,4).map(function(p){
-            var s = stTag[p.st] || stTag.publicado;
-            return '<li><a class="pub-row" href="repositorio.html">' +
-              '<span class="pub-title"><b>' + escPub(p.t) + '</b><small>' + escPub(p.a || '') + '</small></span>' +
-              '<span class="pub-journal">' + escPub(p.v || '') + ' \u00b7 ' + escPub(p.y) + '</span>' +
-              '<span class="' + s[1] + '">' + s[0] + '</span>' +
-              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>' +
-            '</a></li>';
-          }).join('') + '</ul>';
-        }
-        if(resBox){
-          var items = data.map(function(p, i){
-            var s = stTag[p.st] || stTag.publicado;
-            return '<li><a class="pub-row" href="repositorio.html">' +
-              '<span class="pub-title"><b>' + (i+1) + '. ' + escPub(p.t) + '</b><small>' + escPub(p.a || '') + '</small></span>' +
-              '<span class="pub-journal">' + escPub(p.line || '') + (p.y ? ' \u00b7 ' + escPub(p.y) : '') + '</span>' +
-              '<span class="' + s[1] + '">' + s[0] + '</span>' +
-              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>' +
-            '</a></li>';
-          }).join('');
-          var loop = items + (data.length > 2 ? items : '');
-          resBox.innerHTML = '<div class="empty-panel"><b>Manuscritos enviados</b><p style="margin-bottom:18px">Trabajos registrados en la liga, del m\u00e1s reciente al m\u00e1s antiguo.</p><div class="manuscript-scroll"><ul class="pub-list manuscript-track' + (data.length > 2 ? ' is-animated' : '') + '">' + loop + '</ul></div></div>';
-        }
+        box.innerHTML = '<ul class="pub-list">' + r.data.map(function(p){
+          var s = stTag[p.st] || stTag.publicado;
+          return '<li><a class="pub-row" href="repositorio.html">' +
+            '<span class="pub-title"><b>' + escPub(p.t) + '</b><small>' + escPub(p.a || '') + '</small></span>' +
+            '<span class="pub-journal">' + escPub(p.v || '') + ' \u00b7 ' + escPub(p.y) + '</span>' +
+            '<span class="' + s[1] + '">' + s[0] + '</span>' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>' +
+          '</a></li>';
+        }).join('') + '</ul>';
       })
       .catch(function(){});
   }
-  loadHomePubs(0);
+  loadHomePubs();
 
   /* A\u00f1o del pie */
   var year = document.getElementById('year');
@@ -2148,17 +2058,9 @@ function srlIsAdmin(){
 function srlToggleTools(){ document.querySelectorAll('.bg-tools').forEach(function(t){ t.hidden=!srlIsAdmin(); }); }
 srlToggleTools();
 document.addEventListener('srl:session',srlToggleTools);
-/* Carrusel lateral de plantillas */
-[].slice.call(document.querySelectorAll('[data-carousel="doc"]')).forEach(function(car){
-  var track=car.querySelector('.doc-grid'), prev=car.querySelector('.doc-nav.prev'), next=car.querySelector('.doc-nav.next');
-  if(!track) return;
-  var step=function(){ var card=track.querySelector('.doc'); return card ? card.getBoundingClientRect().width + 18 : 280; };
-  if(prev) prev.addEventListener('click',function(){ track.scrollBy({left:-step(),behavior:'smooth'}); });
-  if(next) next.addEventListener('click',function(){ track.scrollBy({left:step(),behavior:'smooth'}); });
-});
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script src="site-auth.js"></script>
-<script src="site-edit.js?v=2"></script>
+<script src="site-edit.js?v=3"></script>
 </body>
 </html>
