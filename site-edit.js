@@ -36,18 +36,9 @@
   function safeImage(v){
     return typeof v==='string'&&(/^data:image\//i.test(v)||/^https:\/\//i.test(v))?v:'';
   }
-  /* Copia del contenido original de cada bloque, tomada antes de aplicar o editar nada. */
-  var originales=new WeakMap();
-  function recordar(){
-    textEls().forEach(function(el){ if(!originales.has(el)) originales.set(el,el.innerHTML); });
-  }
-  function plano(n){
-    var c=n.cloneNode(true);
-    [].slice.call(c.querySelectorAll('svg')).forEach(function(x){ x.remove(); });
-    return c.textContent.replace(/\s+/g,' ').trim();
-  }
-  /* Cambia el texto sin perder los adornos (como el subrayado del título) ni los enlaces. */
+  /* Cambia el texto sin perder los adornos SVG (como el subrayado del título). */
   function putText(el,html){
+<<<<<<< HEAD
     var base=document.createElement('div');
     base.innerHTML=originales.has(el)?originales.get(el):el.innerHTML;
     var nuevo=document.createElement('div'); nuevo.innerHTML=html;
@@ -93,6 +84,22 @@
       var path=m.querySelector('svg path');
       if(path) path.style.stroke=m.getAttribute('data-linea');
     });
+=======
+    /* Si el texto no cambió, se deja el original con sus enlaces y adornos. */
+    var tmp=document.createElement('div'); tmp.innerHTML=html;
+    var actual=el.cloneNode(true);
+    [].slice.call(actual.querySelectorAll('svg')).forEach(function(n){ n.remove(); });
+    var plano=function(n){ return n.textContent.replace(/\s+/g,' ').trim(); };
+    if(plano(tmp)===plano(actual)) return;
+    var deco=[].slice.call(el.querySelectorAll('svg')).map(function(svg){
+      return {svg:svg, cls:svg.parentNode===el?'':String(svg.parentNode.className).split(' ')[0]};
+    });
+    el.innerHTML=html;
+    deco.forEach(function(d){
+      var box=d.cls?el.querySelector('.'+d.cls):el;
+      if(box) box.appendChild(d.svg);
+    });
+>>>>>>> parent of d5b4b7f (Commit)
   }
   function apply(){
     textEls().forEach(function(el,i){
@@ -153,7 +160,7 @@
         el.appendChild(todo); el.style.color='';
       }
       var v=sanitize(el.innerHTML);
-      putText(el,v);
+      if(v!==el.innerHTML) putText(el,v);
       data.text['t'+i]=v;
     });
   }
@@ -294,7 +301,6 @@
   }
 
   function init(){
-    recordar();
     readLocal();
     apply();
     loadRemote();
