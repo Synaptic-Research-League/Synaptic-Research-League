@@ -851,7 +851,7 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
 .hc-dots{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:color-mix(in srgb,var(--linen) 75%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .hc-dot{width:8px;height:8px;padding:0;border:0;border-radius:999px;background:rgba(14,40,58,.28);cursor:pointer;transition:width .2s ease,background-color .2s ease}
 .hc-dot[aria-selected="true"]{width:20px;background:var(--clay)}
-#heroSlideMgr{position:fixed;right:16px;bottom:64px;z-index:130;pointer-events:auto;width:min(390px,calc(100vw - 32px));max-height:min(72vh,540px);overflow:auto;padding:14px;border:1px solid var(--border-strong);border-radius:16px;background:var(--linen);color:var(--pine);box-shadow:0 22px 54px rgba(14,40,58,.28);font:500 12.5px/1.4 var(--sans)}
+#heroSlideMgr{position:fixed;right:16px;bottom:88px;z-index:160;pointer-events:auto;width:min(390px,calc(100vw - 32px));max-height:min(72vh,540px);overflow:auto;padding:14px;border:1px solid var(--border-strong);border-radius:16px;background:var(--linen);color:var(--pine);box-shadow:0 22px 54px rgba(14,40,58,.28);font:500 12.5px/1.4 var(--sans)}
 #heroSlideMgr[hidden]{display:none!important}
 #heroSlideMgr .hsm-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
 #heroSlideMgr .hsm-actions{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
@@ -866,7 +866,7 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
 #heroSlideMgr .hsm-save{padding:7px 14px;border:0;border-radius:999px;background:var(--clay);color:#fff;font:600 12px var(--sans);cursor:pointer}
 #heroSlideMgr .hsm-close{border:0;background:none;font:inherit;font-size:18px;cursor:pointer;color:var(--pine);padding:0 4px}
 body:not(.editing) .bg-tools{display:none!important}
-.hero .bg-tools{pointer-events:auto;z-index:10;top:calc(var(--head) + 14px);right:20px;bottom:auto}
+.hero .bg-tools{display:none!important}
 .hero .hero-media::before{content:"";position:absolute;right:-12vh;top:50%;width:min(78vh,52vw);aspect-ratio:1;transform:translateY(-50%);border-radius:50%;border:1px solid color-mix(in srgb, var(--clay) 22%, transparent);box-shadow:none}
 .hero .hero-card{left:auto;top:auto;bottom:clamp(72px,12vh,128px);transform:none;right:max(clamp(20px,4vw,40px),calc((100% - 1280px)/2 + clamp(20px,4vw,40px)));width:min(380px,36vw);pointer-events:auto;z-index:3}
 .hero .hero-arc{display:none}
@@ -2449,6 +2449,14 @@ function srlBgPicker(o){
   }
   document.addEventListener('srl:editor-state',function(){ syncCardEditable(); srlToggleTools(); });
   document.addEventListener('srl:editor-save',function(){ saveLocal(); saveRemote(); });
+  document.addEventListener('srl:editor-reset',function(){
+    slides=[]; idx=0; cardTransparent=false;
+    applyCardTransp(); setStyle('duo'); showSlide(0,false);
+    ['srl_hero_slides_v1','srl_hero_bg','srl_hero_bg_style','srl_team_bg','srl_team_bg_style'].forEach(function(k){
+      try{ localStorage.removeItem(k); }catch(e){}
+    });
+    if(mgr) mgr.hidden=true;
+  });
   card.addEventListener('mouseenter',function(){ paused=true; });
   card.addEventListener('mouseleave',function(){ paused=false; });
   card.addEventListener('input',function(){

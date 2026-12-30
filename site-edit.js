@@ -505,6 +505,7 @@
     if(!confirm('¿Restablecer solo esta página ('+pageName+') a su contenido original? No afectará a otras páginas. Se guardará una copia en Historial (24h).')) return;
     pushHistory('Antes de restablecer',data);
     try{localStorage.removeItem(KEY);}catch(e){}
+    document.dispatchEvent(new CustomEvent('srl:editor-reset'));
     data={text:{},images:{},blocks:{},hidden:{pubs:[]},theme:{}};
     applyTheme();
     if(window.SRL&&window.SRL.sb){
@@ -953,6 +954,7 @@
       bar.setAttribute('role','region');
       bar.setAttribute('aria-label','Editor del sitio');
       bar.innerHTML='<b>Modo edición</b><small id="srlEditStatus"></small>'+
+        (document.getElementById('heroMgrBtn')?'<button class="btn l" type="button" data-edit-hero>Portada e imágenes</button>':'')+
         '<button class="btn" type="button" data-edit-save>Guardar y publicar</button>'+
         '<button class="btn l" type="button" data-edit-history>Historial (24h)</button>'+
         '<button class="btn l" type="button" data-edit-reset>Restablecer</button>'+
@@ -967,6 +969,11 @@
       input.type='file'; input.accept='image/*'; input.id='srlImgInput'; input.hidden=true;
       document.body.appendChild(input);
 
+      var heroBtn=bar.querySelector('[data-edit-hero]');
+      if(heroBtn) heroBtn.addEventListener('click',function(){
+        var mgrBtn=document.getElementById('heroMgrBtn');
+        if(mgrBtn) mgrBtn.click();
+      });
       bar.querySelector('[data-edit-save]').addEventListener('click',save);
       bar.querySelector('[data-edit-history]').addEventListener('click',toggleHistory);
       bar.querySelector('[data-edit-reset]').addEventListener('click',restore);
