@@ -578,6 +578,18 @@ img.fallback{opacity:0}
 .topic h3,.doc h3{margin-top:6px;font-family:var(--serif);font-size:20px;font-weight:600;line-height:1.25;letter-spacing:-.01em;color:var(--pine)}
 .doc p{margin:8px 0 0;font-size:13.5px;line-height:1.55;color:var(--muted)}
 .doc{background:var(--oat);padding-top:30px}
+.doc-carousel{position:relative;margin-top:44px}
+.doc-carousel .doc-grid{margin-top:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;padding-bottom:6px}
+.doc-carousel .doc-grid::-webkit-scrollbar{display:none}
+.doc-carousel .doc{flex:0 0 calc((100% - 54px)/4);min-width:230px;scroll-snap-align:start}
+.doc-dl{margin-top:auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:8px 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--linen);color:var(--pine);font-size:12.5px;font-weight:700;text-decoration:none;transition:background .16s ease,border-color .16s ease}
+.doc-dl:hover{background:var(--clay-soft);border-color:var(--clay)}
+.doc-dl svg{width:15px;height:15px}
+.doc-state{margin-top:auto;display:inline-flex;align-items:center;align-self:flex-start;min-height:26px;padding:0 10px;border:1px dashed var(--border-strong);border-radius:999px;color:var(--muted);font-size:11.5px;font-weight:600}
+.doc-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:40px;height:40px;border:1px solid var(--border-strong);border-radius:99px;background:rgba(251,252,253,.96);color:var(--pine);cursor:pointer;display:grid;place-items:center;box-shadow:0 8px 20px rgba(14,40,58,.12);transition:transform .18s ease,background .18s ease}
+.doc-nav:hover{background:var(--clay-soft);transform:translateY(-50%) scale(1.05)}
+.doc-nav.prev{left:-14px}.doc-nav.next{right:-14px}
+.doc-nav svg{width:18px;height:18px}
 .doc::after{content:"";position:absolute;top:0;right:0;width:34px;height:34px;border-radius:0 22px 0 14px;background:linear-gradient(225deg,var(--linen) 50%,var(--border-strong) 50%)}
 .m-cta{padding:clamp(40px,5vw,64px) 0 clamp(64px,8vw,96px);background:var(--linen)}
 .m-cta-in{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:22px 36px;padding:clamp(26px,3.4vw,40px);border-radius:26px;background:var(--pine);color:var(--oat)}
@@ -588,10 +600,13 @@ img.fallback{opacity:0}
 .m-sec svg{width:16px;height:16px}
 @media (max-width:1020px){
   .m-grid{grid-template-columns:1fr}
-  .topic-grid,.doc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .topic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .doc-carousel .doc{flex:0 0 calc((100% - 18px)/2)}
 }
 @media (max-width:560px){
-  .topic-grid,.doc-grid{grid-template-columns:1fr}
+  .topic-grid{grid-template-columns:1fr}
+  .doc-carousel .doc{flex:0 0 86%}
+  .doc-nav.prev{left:-6px}.doc-nav.next{right:-6px}
   .n2{margin-left:4%}.n3{margin-left:8%}.l2{margin-left:calc(4% + 30px)}
   .m-cta-btns .btn{width:100%}
 }
@@ -1501,11 +1516,16 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
         <h2>Plantillas est&#225;ndar</h2>
         <p class="m-lead">Un paquete com&#250;n de documentos disponible en el repositorio de la plataforma para que cada proyecto parta del mismo formato.</p>
       </div>
-      <div class="doc-grid">
-          <article class="doc" data-reveal style="--delay:0ms"><span class="doc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span><small>Plantilla</small><h3>Protocolo de investigaci&#243;n</h3></article>
-          <article class="doc" data-reveal style="--delay:70ms"><span class="doc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span><small>Plantilla</small><h3>Consentimiento informado</h3><p>Incluye el de reporte de caso.</p></article>
-          <article class="doc" data-reveal style="--delay:140ms"><span class="doc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></svg></span><small>Plantilla</small><h3>Manuscrito</h3></article>
-          <article class="doc" data-reveal style="--delay:210ms"><span class="doc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></svg></span><small>Plantilla</small><h3>P&#243;ster para congreso</h3></article>
+      <div class="doc-carousel" data-carousel="doc">
+        <div class="doc-grid">
+          <article class="doc" data-reveal style="--delay:0ms"><span class="doc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span><small>Plantilla</small><h3>Protocolo de investigaci&#243;n</h3><p>En preparaci&#243;n.</p><span class="doc-state">Pr&#243;ximamente</span></article>
+          <article class="doc" data-reveal style="--delay:70ms"><span class="doc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span><small>Plantilla</small><h3>Consentimiento informado</h3><p>En preparaci&#243;n.</p><span class="doc-state">Pr&#243;ximamente</span></article>
+          <article class="doc" data-reveal style="--delay:140ms"><span class="doc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></svg></span><small>Plantilla</small><h3>Manuscrito y abstract</h3><p>Formato de manuscrito y resumen para proyectos de la liga.</p><a class="doc-dl" href="docs/planilla-manuscrito-abstract.docx" download>Descargar plantilla <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></a></article>
+          <article class="doc" data-reveal style="--delay:210ms"><span class="doc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span><small>Plantilla</small><h3>Reporte de caso cl&#237;nico</h3><p>Formato para reportes de casos cl&#237;nicos de la liga.</p><a class="doc-dl" href="docs/planilla-reporte-caso-clinico.docx" download>Descargar plantilla <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></a></article>
+          <article class="doc" data-reveal style="--delay:280ms"><span class="doc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></svg></span><small>Plantilla</small><h3>P&#243;ster para congreso</h3><p>En preparaci&#243;n.</p><span class="doc-state">Pr&#243;ximamente</span></article>
+        </div>
+        <button class="doc-nav prev" type="button" aria-label="Ver plantillas anteriores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+        <button class="doc-nav next" type="button" aria-label="Ver m&#225;s plantillas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
       </div>
     </div>
   </section>
@@ -2113,6 +2133,14 @@ function srlIsAdmin(){
 function srlToggleTools(){ document.querySelectorAll('.bg-tools').forEach(function(t){ t.hidden=!srlIsAdmin(); }); }
 srlToggleTools();
 document.addEventListener('srl:session',srlToggleTools);
+/* Carrusel lateral de plantillas */
+[].slice.call(document.querySelectorAll('[data-carousel="doc"]')).forEach(function(car){
+  var track=car.querySelector('.doc-grid'), prev=car.querySelector('.doc-nav.prev'), next=car.querySelector('.doc-nav.next');
+  if(!track) return;
+  var step=function(){ var card=track.querySelector('.doc'); return card ? card.getBoundingClientRect().width + 18 : 280; };
+  if(prev) prev.addEventListener('click',function(){ track.scrollBy({left:-step(),behavior:'smooth'}); });
+  if(next) next.addEventListener('click',function(){ track.scrollBy({left:step(),behavior:'smooth'}); });
+});
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script src="site-auth.js"></script>
