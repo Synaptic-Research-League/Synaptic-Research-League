@@ -848,12 +848,13 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
 .hero .hero-card.is-swapping .hc-swap{opacity:0;transform:translateY(5px)}
 .hc-nav{position:relative;z-index:4;display:flex;align-items:center;justify-content:center;gap:8px;pointer-events:auto}
 .hc-nav[hidden]{display:none!important}
-.hc-dots{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:color-mix(in srgb,var(--linen) 75%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.hc-dot{width:8px;height:8px;padding:0;border:0;border-radius:999px;background:rgba(14,40,58,.28);cursor:pointer;transition:width .2s ease,background-color .2s ease}
-.hc-dot[aria-selected="true"]{width:20px;background:var(--clay)}
+.hc-dots{display:flex;align-items:center;gap:7px;padding:4px 0;background:transparent}
+.hc-dot{width:8px;height:8px;padding:0;border:0;border-radius:999px;background:rgba(255,255,255,.48);box-shadow:0 1px 3px rgba(10,28,42,.35);cursor:pointer;transition:width .22s ease,background-color .22s ease,transform .18s ease}
+.hc-dot:hover{background:rgba(255,255,255,.8);transform:scale(1.1)}
+.hc-dot[aria-selected="true"]{width:20px;background:#ffffff}
 #heroSlideMgr{position:fixed;right:16px;bottom:88px;z-index:160;pointer-events:auto;width:min(390px,calc(100vw - 32px));max-height:min(72vh,540px);overflow:auto;padding:14px;border:1px solid var(--border-strong);border-radius:16px;background:var(--linen);color:var(--pine);box-shadow:0 22px 54px rgba(14,40,58,.28);font:500 12.5px/1.4 var(--sans)}
 #heroSlideMgr[hidden]{display:none!important}
-#heroSlideMgr .hsm-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+#heroSlideMgr .hsm-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;cursor:move;user-select:none;touch-action:none}
 #heroSlideMgr .hsm-actions{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 #heroSlideMgr .hsm-item{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:10px;margin-bottom:8px;border:1px solid var(--border);border-radius:12px;background:#fff}
 #heroSlideMgr .hsm-item.is-active{border-color:var(--clay);box-shadow:0 0 0 2px color-mix(in srgb,var(--clay) 18%,transparent)}
@@ -945,6 +946,7 @@ body.editing .hero .hero-card{pointer-events:auto}
           <a href="portal.html"><span>&#193;rea de miembros<em>Publicaciones y proyectos activos</em></span><small>Abrir</small></a>
           <a href="investigacion.html" data-admin-only hidden><span>Panel de Administrador<em>Gesti&#243;n de la liga</em></span><small>Admin</small></a>
           <a href="index.html?edit=1" data-admin-only hidden><span>Editar el sitio<em>Textos e im&#225;genes de esta p&#225;gina</em></span><small>Editar</small></a>
+          <a href="configuracion.html"><span>Configuraci&#243;n<em>Perfil, contrase&#241;a y preferencias</em></span><small>Abrir</small></a>
           <button class="dd-signout" type="button" data-signout>Cerrar sesi&#243;n</button>
         </div>
       </div>
@@ -2387,6 +2389,24 @@ function srlBgPicker(o){
     var x=document.createElement('button'); x.type='button'; x.className='hsm-close'; x.textContent='×';
     x.addEventListener('click',function(){ mgr.hidden=true; });
     head.append(tit,x); mgr.appendChild(head);
+    head.addEventListener('pointerdown',function(ev){
+      if(ev.target.closest('button')) return;
+      ev.preventDefault();
+      var r=mgr.getBoundingClientRect(), ox=ev.clientX-r.left, oy=ev.clientY-r.top;
+      mgr.style.right='auto'; mgr.style.bottom='auto';
+      mgr.style.left=r.left+'px'; mgr.style.top=r.top+'px';
+      function onMove(e){
+        var nx=Math.max(8,Math.min(window.innerWidth-mgr.offsetWidth-8,e.clientX-ox));
+        var ny=Math.max(8,Math.min(window.innerHeight-mgr.offsetHeight-8,e.clientY-oy));
+        mgr.style.left=nx+'px'; mgr.style.top=ny+'px';
+      }
+      function onUp(){
+        document.removeEventListener('pointermove',onMove);
+        document.removeEventListener('pointerup',onUp);
+      }
+      document.addEventListener('pointermove',onMove);
+      document.addEventListener('pointerup',onUp);
+    });
 
     var acts=document.createElement('div'); acts.className='hsm-actions';
     var add=document.createElement('button'); add.type='button'; add.className='hsm-save'; add.textContent='+ Añadir imagen(es)';

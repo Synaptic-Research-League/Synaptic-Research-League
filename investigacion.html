@@ -674,9 +674,15 @@ let TEAM=[{id:SRL.user.id,nombre:ME,rol:SRL.user.rol}];
 const roleOf=nombre=>{const t=TEAM.find(x=>x.nombre===nombre);return t&&t.rol==='admin'?'admin':'member';};
 async function loadTeam(){
   try{
-    const {data,error}=await SRL.sb.from('profiles').select('*').order('nombre');
-    if(error||!Array.isArray(data)||!data.length)return;
-    TEAM=data.map(p=>({id:p.id,nombre:p.nombre||p.id.slice(0,8),rol:p.es_general||p.rol==='admin'||p.rol==='coordinador'?'admin':'member',tipo:p.rol,cargo:p.cargo,esp:p.especialidad,general:p.es_general}));
+    let list=null;
+    const rRpc=await SRL.sb.rpc('miembros_liga');
+    if(!rRpc.error&&Array.isArray(rRpc.data)&&rRpc.data.length) list=rRpc.data;
+    else{
+      const rProf=await SRL.sb.from('profiles').select('*').order('nombre');
+      if(!rProf.error&&Array.isArray(rProf.data)&&rProf.data.length) list=rProf.data;
+    }
+    if(!list)return;
+    TEAM=list.map(p=>({id:p.id,nombre:p.nombre||p.id.slice(0,8),rol:p.es_general||p.rol==='admin'||p.rol==='coordinador'?'admin':'member',tipo:p.rol,cargo:p.cargo,esp:p.especialidad,general:p.es_general}));
     if(!TEAM.some(t=>t.id===SRL.user.id))TEAM.unshift({id:SRL.user.id,nombre:ME,rol:SRL.user.rol});
     render();
   }catch(e){}
@@ -1165,8 +1171,9 @@ function vProyectos(){
       <div class="master-doc-info"><span class="tag">Documento maestro</span><b>${esc(MAESTRO.nombre)}</b></div>
       <div class="master-doc-actions">
         <a class="btn" href="${esc(MAESTRO.url)}" download="${esc(MAESTRO.nombre)}">Descargar documento maestro <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></a>
-        ${canAdmin()?`<button class="btn l sm" type="button" data-master-upload>Reemplazar archivo</button><button class="btn l sm" type="button" data-master-reset title="Volver al documento original">Restaurar</button><input type="file" id="masterFile" accept=".doc,.docx,.pdf" hidden>`:''}
+        ${canAdmin()?`<button class="btn l sm" type="button" data-master-upload>Reemplazar archivo</button><button class="btn l sm" type="button" data-master-add>+ Agregar documento</button><button class="btn l sm" type="button" data-master-reset title="Volver al documento original">Restaurar</button><input type="file" id="masterFile" accept=".doc,.docx,.pdf" hidden><input type="file" id="masterAddFile" accept=".doc,.docx,.pdf,.xlsx,.pptx,.txt" hidden>`:''}
       </div>
+      ${EXTRA_DOCS.length?`<div class="master-doc-extras" style="display:grid;gap:6px;padding-top:8px;border-top:1px solid var(--line)">${EXTRA_DOCS.map((d,idx)=>`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px"><a href="${esc(d.url)}" download="${esc(d.nombre)}" style="color:var(--teal);font-weight:600;text-decoration:none">${esc(d.nombre)}</a>${canAdmin()?`<button class="btn l sm" type="button" data-master-del="${idx}" style="padding:2px 8px;min-height:24px" title="Quitar documento">×</button>`:''}</div>`).join('')}</div>`:''}
     </div>
   </div>
   <div class="projects">${cards}</div>`;
@@ -1473,21 +1480,36 @@ async function loadPubs(){
 
 /* ===== Documento Maestro de Investigación (editable por el coordinador general / admin) ===== */
 const MAESTRO_DEF={url:'docs/documento-maestro-investigacion.docx',nombre:'Documento_Maestro_de_Investigacion.docx'};
-let MAESTRO={...MAESTRO_DEF}, maestroLoaded=false;
+let MAESTRO={...MAESTRO_DEF}, EXTRA_DOCS=[], maestroLoaded=false;
 async function loadMaestro(){
   if(!(window.SRL&&SRL.sb)){maestroLoaded=true;return;}
   try{
-    const {data,error}=await SRL.sb.from('site_content').select('key,value').in('key',['doc_maestro_url','doc_maestro_nombre']);
+    const {data,error}=await SRL.sb.from('site_content').select('key,value').in('key',['doc_maestro_url','doc_maestro_nombre','doc_maestro_extras']);
     if(!error&&Array.isArray(data)){
       const map={};
       data.forEach(r=>{if(r&&r.key)map[r.key]=r.value;});
       const url=typeof map.doc_maestro_url==='string'?map.doc_maestro_url.trim():'';
       if(/^(https?:\/\/|docs\/|data:application\/(msword|vnd\.openxmlformats-officedocument\.wordprocessingml\.document|pdf);base64,)/i.test(url)) MAESTRO.url=url;
       if(typeof map.doc_maestro_nombre==='string'&&map.doc_maestro_nombre.trim()) MAESTRO.nombre=map.doc_maestro_nombre.trim();
+      if(typeof map.doc_maestro_extras==='string'){
+        try{
+          const ex=JSON.parse(map.doc_maestro_extras);
+          if(Array.isArray(ex)) EXTRA_DOCS=ex.filter(d=>d&&typeof d.url==='string'&&typeof d.nombre==='string');
+        }catch(e){}
+      }
     }
   }catch(e){}
   maestroLoaded=true;
   if(currentView()==='proyectos')render();
+}
+async function saveExtraDocs(list){
+  if(!requireAdmin('Solo el coordinador general o un administrador puede gestionar documentos.'))return;
+  if(!(window.SRL&&SRL.sb)){toast('Inicia sesión como coordinador para guardar documentos.');return;}
+  const {error}=await SRL.sb.from('site_content').upsert({key:'doc_maestro_extras',value:JSON.stringify(list)},{onConflict:'key'});
+  if(error){toast('No se pudo guardar: '+(error.message||'revisa los permisos de site_content.'));return;}
+  EXTRA_DOCS=list;
+  render();
+  toast('Lista de documentos actualizada.');
 }
 async function saveMaestro(url,nombre){
   if(!requireAdmin('Solo el coordinador general o un administrador puede cambiar el Documento Maestro.'))return;
@@ -1924,6 +1946,10 @@ document.addEventListener('click',e=>{
   if(rm){e.preventDefault();removeDoc(+rm.dataset.rmdoc);return;}
   const mUp=e.target.closest('[data-master-upload]');
   if(mUp){e.preventDefault();if(!requireAdmin('Solo el coordinador general o un administrador puede cambiar el Documento Maestro.'))return;const f=document.getElementById('masterFile');if(f){f.value='';f.click();}return;}
+  const mAdd=e.target.closest('[data-master-add]');
+  if(mAdd){e.preventDefault();if(!requireAdmin('Solo el coordinador general o un administrador puede agregar documentos.'))return;const f=document.getElementById('masterAddFile');if(f){f.value='';f.click();}return;}
+  const mDel=e.target.closest('[data-master-del]');
+  if(mDel){e.preventDefault();const i=+mDel.dataset.masterDel;if(!confirm('¿Quitar este documento adicional?'))return;saveExtraDocs(EXTRA_DOCS.filter((_,idx)=>idx!==i));return;}
   const mReset=e.target.closest('[data-master-reset]');
   if(mReset){e.preventDefault();if(!requireAdmin('Solo el coordinador general o un administrador puede restaurar el Documento Maestro.'))return;if(!confirm('¿Volver al Documento Maestro original?'))return;saveMaestro(null,null);return;}
 });
@@ -1935,6 +1961,19 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
   if(e.target.matches('select[data-f]')){S[e.target.dataset.f]=e.target.value;paintArticulos();return;}
   if(e.target.matches('[data-upload]')){uploadFiles(e.target.files);return;}
+  if(e.target.id==='masterAddFile'){
+    const f=e.target.files&&e.target.files[0];
+    if(!f)return;
+    if(f.size>8*1024*1024){toast('El archivo supera los 8 MB.');return;}
+    const reader=new FileReader();
+    reader.onload=async()=>{
+      const url=String(reader.result||'');
+      if(!/^data:[^;]+;base64,/i.test(url)){toast('Formato de archivo no válido.');return;}
+      await saveExtraDocs([...EXTRA_DOCS,{nombre:f.name,url}]);
+    };
+    reader.readAsDataURL(f);
+    return;
+  }
   if(e.target.id==='masterFile'){
     const f=e.target.files&&e.target.files[0];
     if(!f)return;

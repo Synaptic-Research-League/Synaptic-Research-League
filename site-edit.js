@@ -16,6 +16,7 @@
   })();
   var KEY=PAGE==='index'?'srl_site_edits_v2':'srl_site_edits_v2_'+PAGE;
   var HIST_KEY='srl_site_hist_v1_'+PAGE, HIST_TTL=24*60*60*1000, HIST_MAX=10;
+  var FAV_KEY='srl_site_favs_v1_'+PAGE, FAV_MAX=12, histTab='hist';
   var PREFIX=PAGE==='index'?'v2_':'v2_@'+PAGE+'_';
   var TABLE='site_content';
   function isMyKey(fullKey){
@@ -52,6 +53,41 @@
     try{ localStorage.removeItem(HIST_KEY); }catch(e){}
     return false;
   }
+  function writeFavs(list){
+    var arr=clone(list).slice(0,FAV_MAX);
+    while(arr.length){
+      try{ localStorage.setItem(FAV_KEY,JSON.stringify(arr)); return arr; }
+      catch(e){ arr.pop(); }
+    }
+    try{ localStorage.setItem(FAV_KEY,'[]'); }catch(e){}
+    return [];
+  }
+  function readFavs(){
+    try{
+      var raw=JSON.parse(localStorage.getItem(FAV_KEY)||'[]');
+      return Array.isArray(raw)?raw.filter(function(f){ return f&&f.name&&f.state; }):[];
+    }catch(e){ return []; }
+  }
+  function syncFavsRemote(list){
+    if(!(window.SRL&&window.SRL.sb)) return;
+    window.SRL.sb.from(TABLE).upsert({key:PREFIX+'__favs',value:JSON.stringify(list)},{onConflict:'key'}).catch(function(){});
+  }
+  function saveFav(name, state){
+    var clean=String(name||'').trim()||('Diseño '+fmtAgo(Date.now()));
+    var list=readFavs();
+    list.unshift({name:clean,ts:Date.now(),state:clone(state||data)});
+    var saved=writeFavs(list);
+    syncFavsRemote(saved);
+    renderHistory();
+    status('Diseño «'+clean+'» guardado en Favoritos.');
+  }
+  function deleteFav(idx){
+    var list=readFavs();
+    list.splice(idx,1);
+    var saved=writeFavs(list);
+    syncFavsRemote(saved);
+    renderHistory();
+  }
   function pushHistory(label, state){
     var list=readHistory();
     var snap={ts:Date.now(),label:label||'Guardado',state:clone(state||data)};
@@ -84,7 +120,8 @@
     'main .p-meta-item small','main .p-meta-item p','main .p-box p','main .p-contact-head p',
     'main .team-head p','main .m-overview li span','main .m-lead','main .rules li > span:last-child',
     'main .c-lvl','main .c-link span','main .topic small','main .topic h3',
-    'main .doc small','main .doc h3','main .doc p','main .doc .doc-state','main .team-cta p'
+    'main .doc small','main .doc h3','main .doc p','main .doc .doc-state','main .team-cta p',
+    'main .contact-list small','main .contact-list a','main .contact-list address','main .contact-list p'
   ].join(',');
   var IMG_SEL='main img, main .person-photo, main .f-photo, main .p-photo';
 
@@ -371,6 +408,13 @@
           }catch(e){}
           return;
         }
+        if(k==='__favs'){
+          try{
+            var fv=JSON.parse(row.value);
+            if(Array.isArray(fv)) writeFavs(fv);
+          }catch(e){}
+          return;
+        }
         if(k==='__hero'){
           try{
             var hr=JSON.parse(row.value);
@@ -466,6 +510,7 @@
     return window.SRL.sb.from(TABLE).select('key').then(function(r){
       if(r.error||!Array.isArray(r.data)) return;
       var del=r.data.map(function(row){ return row&&row.key; }).filter(function(k){
+        if(k===PREFIX+'__favs') return false;
         if(PAGE==='index' && k==='hero_slides_v1' && !(keepMap && keepMap[k])) return true;
         return isMyKey(k) && !(keepMap && keepMap[k]);
       });
@@ -490,47 +535,122 @@
     }).catch(function(){ status('No se pudo publicar. Revisa tu conexión.'); });
   }
 
+  function applySnapshot(nextState, label){
+    var previo=clone(data);
+    var next=clone(nextState||{});
+    data={text:next.text||{},images:next.images||{},blocks:next.blocks||{},hidden:next.hidden||{pubs:[]},theme:next.theme||{},hero:next.hero||null};
+    pushHistory(label||'Antes de restaurar',previo);
+    apply();
+    writeLocal();
+    if(!(window.SRL&&window.SRL.sb)){ location.reload(); return; }
+    status('Aplicando diseño…');
+    var rows=buildRows(data), keep={};
+    rows.forEach(function(row){ keep[row.key]=1; });
+    window.SRL.sb.from(TABLE).upsert(rows,{onConflict:'key'}).then(function(r){
+      if(r&&r.error){ status('Se aplicó localmente, pero no se pudo publicar en la nube.'); return; }
+      return deleteMyRemoteKeys(keep).then(function(){ location.reload(); });
+    }).catch(function(){ status('No se pudo publicar el diseño.'); });
+  }
   function restoreVersion(idx){
     var list=readHistory(), item=list[idx];
     if(!item||!item.state) return;
     if(!confirm('¿Restaurar la versión de '+fmtAgo(item.ts)+' en esta página?')) return;
-    var previo=clone(data);
     var next=clone(item.state);
     if(item.noImgs) next.images=clone(data.images||{});
-    data={text:next.text||{},images:next.images||{},blocks:next.blocks||{},hidden:next.hidden||{pubs:[]},theme:next.theme||{},hero:next.hero||null};
-    pushHistory('Antes de restaurar',previo);
-    apply();
-    writeLocal();
-    if(!(window.SRL&&window.SRL.sb)){ location.reload(); return; }
-    status('Restaurando versión…');
-    var rows=buildRows(data), keep={};
-    rows.forEach(function(row){ keep[row.key]=1; });
-    window.SRL.sb.from(TABLE).upsert(rows,{onConflict:'key'}).then(function(r){
-      if(r&&r.error){ status('Se restauró localmente, pero no se pudo publicar en la nube.'); return; }
-      return deleteMyRemoteKeys(keep).then(function(){ location.reload(); });
-    }).catch(function(){ status('No se pudo publicar la versión restaurada.'); });
+    applySnapshot(next,'Antes de restaurar');
+  }
+  function applyFav(idx){
+    var list=readFavs(), item=list[idx];
+    if(!item||!item.state) return;
+    if(!confirm('¿Aplicar el diseño favorito «'+item.name+'» en esta página?')) return;
+    applySnapshot(item.state,'Antes de aplicar favorito');
+  }
+  function escHtml(s){
+    return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; });
   }
   function renderHistory(){
     var panel=document.getElementById('srlHistPanel');
     if(!panel) return;
-    var list=readHistory();
-    if(!list.length){
-      panel.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>Historial (24h)</b><button type="button" data-hist-close style="border:0;background:none;font:inherit;cursor:pointer;font-size:16px">×</button></div><p style="margin:0;color:#4a5d6b;font-size:12px">Aún no hay versiones guardadas en las últimas 24 horas para esta página.</p>';
+    var tabS='flex:1;padding:6px 8px;border:0;border-radius:8px;font:600 11.5px system-ui,sans-serif;cursor:pointer;';
+    var tabsHtml='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">'+
+      '<div style="display:flex;gap:4px;padding:3px;background:#eef3f6;border-radius:10px;flex:1">'+
+        '<button type="button" data-htab="hist" style="'+tabS+(histTab==='hist'?'background:#fff;color:#0e283a;box-shadow:0 1px 3px rgba(0,0,0,.08)':'background:transparent;color:#4a5d6b')+'">Historial (24h)</button>'+
+        '<button type="button" data-htab="favs" style="'+tabS+(histTab==='favs'?'background:#fff;color:#0e283a;box-shadow:0 1px 3px rgba(0,0,0,.08)':'background:transparent;color:#4a5d6b')+'">★ Favoritos</button>'+
+      '</div>'+
+      '<button type="button" data-hist-close style="border:0;background:none;font:inherit;cursor:pointer;font-size:16px">×</button>'+
+    '</div>';
+    var bodyHtml='';
+    if(histTab==='favs'){
+      var favs=readFavs();
+      bodyHtml='<form data-fav-form style="display:flex;gap:6px;margin-bottom:10px">'+
+        '<input type="text" data-fav-name placeholder="Nombre del diseño favorito" style="flex:1;min-width:0;padding:7px 10px;border:1px solid #b9c9d4;border-radius:999px;font:500 12px system-ui,sans-serif">'+
+        '<button type="submit" style="padding:7px 12px;border:0;border-radius:999px;background:#0a7b94;color:#fff;font:600 11.5px system-ui,sans-serif;cursor:pointer;white-space:nowrap">★ Guardar</button>'+
+      '</form>';
+      if(!favs.length){
+        bodyHtml+='<p style="margin:0;color:#4a5d6b;font-size:12px">Aún no tienes diseños favoritos guardados para esta página. Guarda el actual arriba o marca cualquiera del historial con ★.</p>';
+      }else{
+        bodyHtml+='<div style="display:grid;gap:6px;max-height:220px;overflow:auto">'+
+          favs.map(function(f,i){
+            return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;border:1px solid #d3dce3;border-radius:10px;background:#f8fbfc">'+
+              '<div style="line-height:1.25;min-width:0"><b style="display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+escHtml(f.name)+'</b><small style="color:#4a5d6b;font-size:11px">'+(f.ts?fmtAgo(f.ts):'Guardado')+'</small></div>'+
+              '<div style="display:flex;gap:5px;flex:none">'+
+                '<button type="button" data-fav-apply="'+i+'" style="padding:5px 10px;border:1px solid #0a7b94;border-radius:999px;background:#0a7b94;color:#fff;font:600 11px system-ui,sans-serif;cursor:pointer">Aplicar</button>'+
+                '<button type="button" data-fav-del="'+i+'" title="Eliminar favorito" style="padding:5px 8px;border:1px solid #d3dce3;border-radius:999px;background:#fff;color:#4a5d6b;font:600 11px system-ui,sans-serif;cursor:pointer">×</button>'+
+              '</div>'+
+            '</div>';
+          }).join('')+'</div>';
+      }
     }else{
-      panel.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>Historial (24h)</b><button type="button" data-hist-close style="border:0;background:none;font:inherit;cursor:pointer;font-size:16px">×</button></div>'+
-        '<div style="display:grid;gap:6px;max-height:240px;overflow:auto">'+
-        list.map(function(h,i){
-          var tag=h.noImgs?' (sin imágenes)':'';
-          return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px;border:1px solid #d3dce3;border-radius:10px;background:#f8fbfc">'+
-            '<div style="line-height:1.25"><b style="display:block;font-size:12px">'+fmtAgo(h.ts)+'</b><small style="color:#4a5d6b;font-size:11px">'+h.label+tag+'</small></div>'+
-            '<button type="button" data-hist-idx="'+i+'" style="padding:5px 10px;border:1px solid #0a7b94;border-radius:999px;background:#0a7b94;color:#fff;font:600 11px system-ui,sans-serif;cursor:pointer">Restaurar</button>'+
-          '</div>';
-        }).join('')+'</div>';
+      var list=readHistory();
+      if(!list.length){
+        bodyHtml='<p style="margin:0;color:#4a5d6b;font-size:12px">Aún no hay versiones guardadas en las últimas 24 horas para esta página.</p>';
+      }else{
+        bodyHtml='<div style="display:grid;gap:6px;max-height:240px;overflow:auto">'+
+          list.map(function(h,i){
+            var tag=h.noImgs?' (sin imágenes)':'';
+            return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;border:1px solid #d3dce3;border-radius:10px;background:#f8fbfc">'+
+              '<div style="line-height:1.25"><b style="display:block;font-size:12px">'+fmtAgo(h.ts)+'</b><small style="color:#4a5d6b;font-size:11px">'+escHtml(h.label+tag)+'</small></div>'+
+              '<div style="display:flex;gap:5px;flex:none">'+
+                '<button type="button" data-hist-fav="'+i+'" title="Guardar en Favoritos" style="padding:5px 8px;border:1px solid #d3dce3;border-radius:999px;background:#fff;color:#0a7b94;font:700 11px system-ui,sans-serif;cursor:pointer">★</button>'+
+                '<button type="button" data-hist-idx="'+i+'" style="padding:5px 10px;border:1px solid #0a7b94;border-radius:999px;background:#0a7b94;color:#fff;font:600 11px system-ui,sans-serif;cursor:pointer">Restaurar</button>'+
+              '</div>'+
+            '</div>';
+          }).join('')+'</div>';
+      }
     }
+    panel.innerHTML=tabsHtml+bodyHtml;
     var closeBtn=panel.querySelector('[data-hist-close]');
     if(closeBtn) closeBtn.addEventListener('click',function(){ panel.hidden=true; panel.style.display='none'; });
+    [].slice.call(panel.querySelectorAll('[data-htab]')).forEach(function(tb){
+      tb.addEventListener('click',function(){ histTab=tb.getAttribute('data-htab'); renderHistory(); });
+    });
     [].slice.call(panel.querySelectorAll('[data-hist-idx]')).forEach(function(b){
       b.addEventListener('click',function(){ restoreVersion(Number(b.getAttribute('data-hist-idx'))); });
+    });
+    [].slice.call(panel.querySelectorAll('[data-hist-fav]')).forEach(function(b){
+      b.addEventListener('click',function(){
+        var item=readHistory()[Number(b.getAttribute('data-hist-fav'))];
+        if(!item||!item.state) return;
+        var nm=prompt('Nombre para este diseño favorito:', item.label||'Diseño favorito');
+        if(nm===null) return;
+        histTab='favs';
+        saveFav(nm, item.state);
+      });
+    });
+    var fForm=panel.querySelector('[data-fav-form]');
+    if(fForm) fForm.addEventListener('submit',function(ev){
+      ev.preventDefault();
+      collect();
+      var inp=panel.querySelector('[data-fav-name]');
+      saveFav(inp?inp.value:'', data);
+    });
+    [].slice.call(panel.querySelectorAll('[data-fav-apply]')).forEach(function(b){
+      b.addEventListener('click',function(){ applyFav(Number(b.getAttribute('data-fav-apply'))); });
+    });
+    [].slice.call(panel.querySelectorAll('[data-fav-del]')).forEach(function(b){
+      b.addEventListener('click',function(){
+        if(confirm('¿Eliminar este diseño favorito?')) deleteFav(Number(b.getAttribute('data-fav-del')));
+      });
     });
   }
   function toggleHistory(){
@@ -1050,7 +1170,7 @@
       bar.innerHTML='<b>Modo edición</b><small id="srlEditStatus"></small>'+
         (document.getElementById('heroMgrBtn')?'<button class="btn l" type="button" data-edit-hero>Portada e imágenes</button>':'')+
         '<button class="btn" type="button" data-edit-save>Guardar y publicar</button>'+
-        '<button class="btn l" type="button" data-edit-history>Historial (24h)</button>'+
+        '<button class="btn l" type="button" data-edit-history>Historial y favoritos</button>'+
         '<button class="btn l" type="button" data-edit-reset>Restablecer</button>'+
         '<button class="btn l" type="button" data-edit-exit>Salir</button>';
       document.body.appendChild(bar);

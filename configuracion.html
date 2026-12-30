@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configuración · Synaptic Research League</title>
+<meta name="description" content="Configuración de cuenta, perfil y seguridad para miembros de Synaptic Research League.">
+<link rel="icon" type="image/png" href="emblema.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="srl.css">
+<style>
+.cfg-hero{padding:calc(var(--head) + 46px) 0 36px;background:radial-gradient(60% 80% at 95% 0%,rgba(10,123,148,.12),transparent 60%),linear-gradient(180deg,var(--oat),var(--linen));border-bottom:1px solid var(--border)}
+.cfg-crumb{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--clay-deep);text-decoration:none;margin-bottom:16px}
+.cfg-crumb:hover{color:var(--pine)}
+.cfg-hero h1{font-family:var(--serif);font-size:clamp(32px,4vw,46px);font-weight:500;line-height:1.08;color:var(--pine);margin:0}
+.cfg-hero p{margin:10px 0 0;color:var(--muted);font-size:15.5px;max-width:58ch}
+.cfg-sec{padding:40px 0 72px}
+.cfg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:start}
+.cfg-card{background:var(--linen);border:1px solid var(--border);border-radius:22px;padding:26px;box-shadow:var(--shadow-soft)}
+.cfg-card h2{font-family:var(--serif);font-size:22px;font-weight:500;margin:0 0 6px;color:var(--pine)}
+.cfg-sub{margin:0 0 18px;font-size:13.5px;color:var(--muted);line-height:1.55}
+.cfg-form{display:grid;gap:14px}
+.cfg-field{display:grid;gap:6px}
+.cfg-field label{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--pine)}
+.cfg-field input,.cfg-field select,.cfg-field textarea{width:100%;padding:11px 13px;border:1px solid var(--border-strong);border-radius:12px;background:#fff;font:500 14px var(--sans);color:var(--pine)}
+.cfg-field input[readonly]{background:var(--oat);color:var(--muted)}
+.cfg-field textarea{min-height:84px;resize:vertical}
+.cfg-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:4px}
+.cfg-msg{font-size:13px;color:var(--clay-deep);font-weight:600}
+.cfg-meta{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--border);border-radius:14px;background:var(--oat);margin-bottom:16px}
+.cfg-av{width:46px;height:46px;border-radius:50%;background:var(--clay);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px;flex:none}
+.cfg-meta b{display:block;font-size:15px;color:var(--pine)}
+.cfg-meta small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+@media (max-width:860px){.cfg-grid{grid-template-columns:1fr}}
+@media (max-width:640px){.main-nav{display:none}}
+</style>
+</head>
+<body>
+<header class="site solid">
+  <div class="wrap nav-wrap">
+    <a class="brand" href="index.html">
+      <img src="emblema.png" alt="">
+      <span class="brand-text"><b>Synaptic Research League</b></span>
+    </a>
+    <nav class="main-nav" aria-label="Navegación">
+      <a class="nav-link" href="index.html">Inicio</a>
+      <a class="nav-link" href="portal.html">Área de miembros</a>
+      <a class="nav-link" href="repositorio.html">Repositorio</a>
+    </nav>
+    <div class="head-actions">
+      <a class="btn sm ghost" href="portal.html">Volver al portal</a>
+      <button class="btn sm" type="button" data-logout>Cerrar sesión</button>
+    </div>
+  </div>
+</header>
+
+<main id="contenido">
+  <section class="cfg-hero grain">
+    <div class="wrap">
+      <a class="cfg-crumb" href="index.html">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+        Volver al sitio
+      </a>
+      <h1>Configuración de cuenta</h1>
+      <p>Administra tu información de perfil, afiliación académica y contraseña de acceso.</p>
+    </div>
+  </section>
+
+  <section class="cfg-sec">
+    <div class="wrap cfg-grid">
+      <article class="cfg-card">
+        <h2>Perfil de miembro</h2>
+        <p class="cfg-sub">Estos datos identifican tu participación en proyectos y publicaciones de la liga.</p>
+        <div class="cfg-meta">
+          <span class="cfg-av" data-user-av>--</span>
+          <div>
+            <b data-user-name>Miembro</b>
+            <small data-user-role>Miembro de la liga</small>
+          </div>
+        </div>
+        <form class="cfg-form" id="cfgProfileForm">
+          <div class="cfg-field">
+            <label for="cfgNombre">Nombre completo</label>
+            <input id="cfgNombre" type="text" required placeholder="Tu nombre completo">
+          </div>
+          <div class="cfg-field">
+            <label for="cfgAfiliacion">Afiliación / Universidad</label>
+            <input id="cfgAfiliacion" type="text" placeholder="Universidad o centro clínico">
+          </div>
+          <div class="cfg-field">
+            <label for="cfgOrcid">ORCID</label>
+            <input id="cfgOrcid" type="text" placeholder="0000-0000-0000-0000">
+          </div>
+          <div class="cfg-field">
+            <label for="cfgBio">Semblanza corta</label>
+            <textarea id="cfgBio" placeholder="Líneas de interés e investigación"></textarea>
+          </div>
+          <div class="cfg-row">
+            <button class="btn" type="submit">Guardar perfil</button>
+            <span class="cfg-msg" id="cfgProfileMsg" role="status"></span>
+          </div>
+        </form>
+      </article>
+
+      <article class="cfg-card">
+        <h2>Acceso y seguridad</h2>
+        <p class="cfg-sub">Consulta tu correo registrado o actualiza tu contraseña de ingreso.</p>
+        <form class="cfg-form" id="cfgPassForm">
+          <div class="cfg-field">
+            <label for="cfgEmail">Correo de la cuenta</label>
+            <input id="cfgEmail" type="email" readonly>
+          </div>
+          <div class="cfg-field">
+            <label for="cfgPass1">Nueva contraseña</label>
+            <input id="cfgPass1" type="password" minlength="6" autocomplete="new-password" placeholder="Mínimo 6 caracteres" required>
+          </div>
+          <div class="cfg-field">
+            <label for="cfgPass2">Confirmar contraseña</label>
+            <input id="cfgPass2" type="password" minlength="6" autocomplete="new-password" placeholder="Repite la nueva contraseña" required>
+          </div>
+          <div class="cfg-row">
+            <button class="btn" type="submit">Actualizar contraseña</button>
+            <span class="cfg-msg" id="cfgPassMsg" role="status"></span>
+          </div>
+        </form>
+        <hr style="border:0;border-top:1px solid var(--border);margin:24px 0">
+        <div class="cfg-row">
+          <span class="cfg-sub" style="margin:0">¿Quieres cerrar tu sesión en este dispositivo?</span>
+          <button class="btn ghost sm" type="button" data-logout>Cerrar sesión</button>
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="auth.js" data-require="member"></script>
+<script id="srl-main">
+(function(){
+  'use strict';
+  var u = window.SRL && window.SRL.user;
+  var sb = window.SRL && window.SRL.sb;
+  if(!u || !sb) return;
+
+  var fNom = document.getElementById('cfgNombre');
+  var fAf = document.getElementById('cfgAfiliacion');
+  var fOr = document.getElementById('cfgOrcid');
+  var fBio = document.getElementById('cfgBio');
+  var fEm = document.getElementById('cfgEmail');
+
+  if(fNom) fNom.value = u.nombre || '';
+  if(fEm) fEm.value = u.email || '';
+
+  sb.auth.getUser().then(function(r){
+    var md = (r.data && r.data.user && r.data.user.user_metadata) || {};
+    if(fAf && md.afiliacion) fAf.value = md.afiliacion;
+    if(fOr && md.orcid) fOr.value = md.orcid;
+    if(fBio && md.bio) fBio.value = md.bio;
+  }).catch(function(){});
+
+  document.getElementById('cfgProfileForm').addEventListener('submit', async function(ev){
+    ev.preventDefault();
+    var msg = document.getElementById('cfgProfileMsg');
+    var nombre = (fNom.value || '').trim();
+    if(!nombre){ msg.textContent = 'Escribe tu nombre.'; return; }
+    msg.textContent = 'Guardando…';
+    try{
+      var r1 = await sb.from('profiles').update({ nombre: nombre }).eq('id', u.id);
+      var r2 = await sb.auth.updateUser({
+        data: {
+          nombre: nombre,
+          afiliacion: (fAf.value || '').trim(),
+          orcid: (fOr.value || '').trim(),
+          bio: (fBio.value || '').trim()
+        }
+      });
+      if(r1.error || r2.error){
+        msg.textContent = 'No se pudo guardar: ' + ((r1.error && r1.error.message) || (r2.error && r2.error.message));
+        return;
+      }
+      u.nombre = nombre;
+      document.querySelectorAll('[data-user-name]').forEach(function(e){ e.textContent = nombre; });
+      msg.textContent = 'Perfil actualizado.';
+    }catch(e){
+      msg.textContent = 'Error al guardar el perfil.';
+    }
+  });
+
+  document.getElementById('cfgPassForm').addEventListener('submit', async function(ev){
+    ev.preventDefault();
+    var msg = document.getElementById('cfgPassMsg');
+    var p1 = document.getElementById('cfgPass1').value;
+    var p2 = document.getElementById('cfgPass2').value;
+    if(p1.length < 6){ msg.textContent = 'Mínimo 6 caracteres.'; return; }
+    if(p1 !== p2){ msg.textContent = 'Las contraseñas no coinciden.'; return; }
+    msg.textContent = 'Actualizando…';
+    try{
+      var res = await sb.auth.updateUser({ password: p1 });
+      if(res.error){ msg.textContent = 'Error: ' + res.error.message; return; }
+      ev.target.reset();
+      if(fEm) fEm.value = u.email || '';
+      msg.textContent = 'Contraseña actualizada.';
+    }catch(e){
+      msg.textContent = 'No se pudo actualizar la contraseña.';
+    }
+  });
+})();
+</script>
+</body>
+</html>

@@ -38,6 +38,16 @@
 .p-box{padding:24px;border:1px solid var(--border);border-radius:20px;background:var(--linen)}
 .p-box h2{font-family:var(--serif);font-size:22px;font-weight:600;color:var(--pine);margin:0 0 10px}
 .p-box p{margin:0;font-size:14.5px;line-height:1.7;color:var(--muted)}
+.p-pubs-list{display:grid;gap:10px;margin-top:14px}
+.p-pub-item{display:block;padding:12px 14px;border:1px solid var(--border);border-radius:14px;background:var(--oat);text-decoration:none;color:var(--pine);transition:border-color .18s ease,transform .18s ease}
+.p-pub-item:hover{border-color:var(--clay);transform:translateY(-1px)}
+.p-pub-item b{display:block;font-size:14px;font-weight:700;line-height:1.35;margin-top:4px}
+.p-pub-item small{display:block;font-size:12px;color:var(--muted);margin-top:3px}
+.p-pub-st{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:var(--clay-soft);color:var(--clay-deep);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.p-link-box{display:none;margin-top:12px;padding:10px 12px;border:1px dashed var(--clay);border-radius:12px;background:var(--oat);gap:8px;align-items:center;flex-wrap:wrap}
+body.editing .p-link-box{display:flex}
+.p-link-box label{font-size:11.5px;font-weight:700;color:var(--pine)}
+.p-link-box select{flex:1;min-width:180px;padding:7px 10px;border:1px solid var(--border-strong);border-radius:999px;background:#fff;font:500 12.5px var(--sans);color:var(--pine)}
 .p-contact{padding:0 0 76px}
 .p-contact-head{margin-bottom:18px}
 .p-contact-head h2{font-family:var(--serif);font-size:26px;font-weight:600;color:var(--pine);margin:0 0 6px}
@@ -145,6 +155,11 @@ body.editing img[data-editable-img]{outline:3px dashed rgba(10,123,148,.6);outli
       <article class="p-box">
         <h2>Participación y publicaciones</h2>
         <p id="pPubs">A medida que se registren manuscritos y mentorías en la liga, esta sección resumirá sus contribuciones verificadas.</p>
+        <div class="p-link-box" id="pMemberLinkBox">
+          <label for="pMemberSelect">Vincular usuario de la liga:</label>
+          <select id="pMemberSelect"><option value="">Detectar por nombre del perfil</option></select>
+        </div>
+        <div class="p-pubs-list" id="pPubsList"></div>
       </article>
     </div>
   </section>
@@ -245,12 +260,117 @@ body.editing img[data-editable-img]{outline:3px dashed rgba(10,123,148,.6);outli
 <script src="site-edit.js?v=12"></script>
 <script>
 (function(){
+  var q = new URLSearchParams(location.search);
+  var rawId = (q.get('id') || 'fundador-01').toLowerCase().replace(/[^a-z0-9_-]/g,'');
+  var LINK_KEY = 'persona_member_' + rawId;
+  var linkedMember = '';
+  var allPubs = [];
+
   function togglePersonaEdit(){
     var b = document.getElementById('personaEditBtn'), u = window.SRL_SITE;
     if(b) b.hidden = !(u && u.rol === 'admin' && !u.esp);
   }
+  function norm(s){
+    return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();
+  }
+  function esc(s){
+    return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; });
+  }
+  function isPlaceholder(n){
+    var x = norm(n);
+    return !x || /^(fundador\/a|coordinacion|por asignar|por registrar|dr\. \/ mentor)/.test(x);
+  }
+  function authorMatches(authorsStr, targetName){
+    var t = norm(targetName);
+    if(!t) return false;
+    var list = String(authorsStr||'').split(/[,;]+|\sy\s/i).map(norm).filter(Boolean);
+    return list.some(function(a){
+      if(a === t) return true;
+      if(t.length >= 6 && a.length >= 6 && (a.indexOf(t) >= 0 || t.indexOf(a) >= 0)) return true;
+      return false;
+    });
+  }
+  function renderLinkedPubs(){
+    var box = document.getElementById('pPubsList');
+    var intro = document.getElementById('pPubs');
+    if(!box) return;
+    var curName = (document.getElementById('pName') || {}).textContent || '';
+    var target = linkedMember || (!isPlaceholder(curName) ? curName : '');
+    if(!target){
+      box.innerHTML = '';
+      return;
+    }
+    var matched = allPubs.filter(function(p){ return authorMatches(p.a, target); });
+    if(!matched.length){
+      box.innerHTML = '<p style="margin:0;font-size:13px;color:var(--muted)">Sin publicaciones verificadas registradas aún para <b>'+esc(target)+'</b>.</p>';
+      return;
+    }
+    if(intro) intro.textContent = matched.length === 1
+      ? '1 contribución verificada vinculada a ' + target + '.'
+      : matched.length + ' contribuciones verificadas vinculadas a ' + target + '.';
+    var stMap = { publicado:'Publicado', aceptado:'Aceptado', congreso:'Congreso' };
+    box.innerHTML = matched.map(function(p){
+      return '<a class="p-pub-item" href="repositorio.html">'+
+        '<span class="p-pub-st">'+esc(stMap[p.st] || 'Publicado')+'</span>'+
+        '<b>'+esc(p.t)+'</b>'+
+        '<small>'+esc([p.line, p.v, p.y].filter(Boolean).join(' · '))+'</small>'+
+      '</a>';
+    }).join('');
+  }
+  function loadMemberLinkAndPubs(tries){
+    var sb = window.SRL && window.SRL.sb;
+    if(!sb){
+      if((tries||0) < 40) setTimeout(function(){ loadMemberLinkAndPubs((tries||0)+1); }, 200);
+      return;
+    }
+    sb.from('site_content').select('value').eq('key', LINK_KEY).maybeSingle().then(function(r){
+      if(!r.error && r.data && typeof r.data.value === 'string'){
+        linkedMember = r.data.value.trim();
+        var sel = document.getElementById('pMemberSelect');
+        if(sel) sel.value = linkedMember;
+      }
+      renderLinkedPubs();
+    }).catch(function(){});
+
+    sb.from('publicaciones').select('t,a,v,y,st,line').order('y',{ascending:false}).order('created_at',{ascending:false}).then(function(r){
+      if(!r.error && Array.isArray(r.data)){
+        allPubs = r.data;
+        renderLinkedPubs();
+      }
+    }).catch(function(){});
+
+    sb.from('profiles').select('nombre,cargo,rol,especialidad').order('nombre').then(function(r){
+      var sel = document.getElementById('pMemberSelect');
+      if(!sel || r.error || !Array.isArray(r.data)) return;
+      var cur = linkedMember || sel.value;
+      sel.innerHTML = '<option value="">Detectar por nombre del perfil</option>' +
+        r.data.filter(function(m){ return m && m.nombre; }).map(function(m){
+          return '<option value="'+esc(m.nombre)+'">'+esc(m.nombre)+'</option>';
+        }).join('');
+      if(cur) sel.value = cur;
+    }).catch(function(){});
+  }
+
+  var sel = document.getElementById('pMemberSelect');
+  if(sel){
+    sel.addEventListener('change', function(){
+      linkedMember = (sel.value || '').trim();
+      renderLinkedPubs();
+      var sb = window.SRL && window.SRL.sb;
+      if(sb){
+        if(linkedMember) sb.from('site_content').upsert({key:LINK_KEY, value:linkedMember}, {onConflict:'key'}).catch(function(){});
+        else sb.from('site_content').delete().eq('key', LINK_KEY).catch(function(){});
+      }
+    });
+  }
+  var pNameEl = document.getElementById('pName');
+  if(pNameEl && window.MutationObserver){
+    new MutationObserver(function(){ renderLinkedPubs(); }).observe(pNameEl, {childList:true, subtree:true, characterData:true});
+  }
+
   togglePersonaEdit();
-  document.addEventListener('srl:session', togglePersonaEdit);
+  loadMemberLinkAndPubs(0);
+  document.addEventListener('srl:session', function(){ togglePersonaEdit(); loadMemberLinkAndPubs(0); });
 })();
 </script>
 </body>
