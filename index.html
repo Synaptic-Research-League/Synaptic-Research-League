@@ -492,8 +492,8 @@ img.fallback{opacity:0}
 .team-page .person-photo .initials{font-size:46px}
 .team-page .person-bio{font-size:12.5px}
 .founder{padding:0;gap:0;min-height:0;overflow:hidden;align-items:stretch}
-.founder[data-person-href]{cursor:pointer;transition:transform .2s var(--ease),box-shadow .25s ease,border-color .2s ease}
-.founder[data-person-href]:hover{transform:translateY(-3px);box-shadow:var(--shadow-soft);border-color:var(--border-strong)}
+.founder[data-person-href],.person[data-person-href]{cursor:pointer;transition:transform .2s var(--ease),box-shadow .25s ease,border-color .2s ease}
+.founder[data-person-href]:hover,.person[data-person-href]:hover{transform:translateY(-3px);box-shadow:var(--shadow-soft);border-color:var(--border-strong)}
 .f-photo{aspect-ratio:3/4;display:grid;place-items:center;background:linear-gradient(150deg,var(--oat-deep),var(--sage-soft));font-family:var(--serif);font-size:46px;color:rgba(14,40,58,.38);background-size:cover;background-position:center}
 .f-info{padding:16px 18px 18px}
 .founder b{font-size:20px}
@@ -1389,7 +1389,7 @@ body.editing .hero .hero-card{pointer-events:auto}
 
       <div class="team-sub"><h2>Coordinaciones</h2><p>Cada &#225;rea responde por una parte del camino hacia la publicaci&#243;n.</p></div>
       <div class="team-grid" id="coordinaciones">
-        <article class="person slot">
+        <article class="person slot" data-person-href="persona.html?id=coord-general" tabindex="0" role="link" aria-label="Ver perfil de Coordinación General">
           <div class="person-photo">
             <span class="initials" aria-hidden="true">CG</span>
             <span class="person-badge">Direcci&#243;n</span>
@@ -1401,7 +1401,7 @@ body.editing .hero .hero-card{pointer-events:auto}
             <ul class="person-tags"><li>Direcci&#243;n</li><li>M&#233;todo</li><li>Editorial</li></ul>
           </div>
         </article>
-        <article class="person slot">
+        <article class="person slot" data-person-href="persona.html?id=coord-finanzas" tabindex="0" role="link" aria-label="Ver perfil de Coordinación de Finanzas">
           <div class="person-photo">
             <span class="initials" aria-hidden="true">CF</span>
             <span class="person-badge">Finanzas</span>
@@ -1413,7 +1413,7 @@ body.editing .hero .hero-card{pointer-events:auto}
             <ul class="person-tags"><li>Presupuesto</li><li>Becas</li><li>APC</li></ul>
           </div>
         </article>
-        <article class="person slot">
+        <article class="person slot" data-person-href="persona.html?id=coord-relaciones" tabindex="0" role="link" aria-label="Ver perfil de Coordinación de Relaciones Académicas">
           <div class="person-photo">
             <span class="initials" aria-hidden="true">RA</span>
             <span class="person-badge">Relaciones acad&#233;micas</span>
@@ -1425,7 +1425,7 @@ body.editing .hero .hero-card{pointer-events:auto}
             <ul class="person-tags"><li>Alianzas</li><li>Convenios</li><li>Vinculaci&#243;n</li></ul>
           </div>
         </article>
-        <article class="person slot">
+        <article class="person slot" data-person-href="persona.html?id=coord-formacion" tabindex="0" role="link" aria-label="Ver perfil de Coordinación de Formación y Cohortes">
           <div class="person-photo">
             <span class="initials" aria-hidden="true">FC</span>
             <span class="person-badge">Formaci&#243;n</span>
@@ -1437,7 +1437,7 @@ body.editing .hero .hero-card{pointer-events:auto}
             <ul class="person-tags"><li>Formaci&#243;n</li><li>Mentor&#237;a</li><li>Evaluaci&#243;n</li></ul>
           </div>
         </article>
-        <article class="person slot">
+        <article class="person slot" data-person-href="persona.html?id=coord-documentacion" tabindex="0" role="link" aria-label="Ver perfil de Coordinación de Documentación y Producción Científica">
           <div class="person-photo">
             <span class="initials" aria-hidden="true">DP</span>
             <span class="person-badge">Documentaci&#243;n</span>
@@ -1449,7 +1449,7 @@ body.editing .hero .hero-card{pointer-events:auto}
             <ul class="person-tags"><li>Referencias</li><li>Formato</li><li>Archivo</li></ul>
           </div>
         </article>
-        <article class="person slot">
+        <article class="person slot" data-person-href="persona.html?id=coord-comunicacion" tabindex="0" role="link" aria-label="Ver perfil de Coordinación de Relaciones Públicas">
           <div class="person-photo">
             <span class="initials" aria-hidden="true">RP</span>
             <span class="person-badge">Comunicaci&#243;n</span>
@@ -1461,7 +1461,7 @@ body.editing .hero .hero-card{pointer-events:auto}
             <ul class="person-tags"><li>Prensa</li><li>Difusi&#243;n</li><li>Comunidad</li></ul>
           </div>
         </article>
-        <article class="person slot">
+        <article class="person slot" data-person-href="persona.html?id=coord-mentoria" tabindex="0" role="link" aria-label="Ver perfil de Coordinación de Mentoría Clínica">
           <div class="person-photo">
             <span class="initials" aria-hidden="true">MC</span>
             <span class="person-badge">Mentor&#237;a</span>
@@ -1493,6 +1493,51 @@ body.editing .hero .hero-card{pointer-events:auto}
             <div class="f-photo" aria-hidden="true"><span>04</span></div>
             <div class="f-info"><b>Fundador/a 04</b><small>Por anunciar</small></div>
           </article>
+      </div>
+
+      <div class="team-cta" style="margin-top:34px">
+        <p>&#191;Buscas el historial de quienes formaron parte de las coordinaciones?</p>
+        <a class="btn ghost" href="#equipo-anterior">Ver miembros anteriores de la coordinaci&#243;n <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<main id="pagina-equipo-anterior" hidden>
+  <section class="team-page">
+    <div class="wrap">
+      <a class="back-link" href="#equipo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="16" height="16"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>Equipo actual</a>
+      <div class="team-head">
+        <span class="eyebrow"><i></i>Archivo de coordinaci&#243;n</span>
+        <h1>Miembros anteriores de la coordinaci&#243;n</h1>
+        <p>Personas que ocuparon cargos de coordinaci&#243;n en cohortes anteriores y dejaron su aporte en la liga.</p>
+      </div>
+
+      <div class="team-grid" id="coordinaciones-anteriores">
+        <article class="person slot" data-person-href="persona.html?id=ant-01" tabindex="0" role="link" aria-label="Ver perfil de miembro anterior 01">
+          <div class="person-photo">
+            <span class="initials" aria-hidden="true">01</span>
+            <span class="person-badge">Cohorte anterior</span>
+          </div>
+          <div class="person-body">
+            <h3>Por registrar</h3>
+            <p class="person-role">Cargo anterior &#183; A&#241;o</p>
+            <p class="person-bio">Espacio reservado para reconocer a quienes coordinaron &#225;reas de la liga en ciclos previos.</p>
+            <ul class="person-tags"><li>Coordinaci&#243;n</li><li>Historial</li></ul>
+          </div>
+        </article>
+        <article class="person slot" data-person-href="persona.html?id=ant-02" tabindex="0" role="link" aria-label="Ver perfil de miembro anterior 02">
+          <div class="person-photo">
+            <span class="initials" aria-hidden="true">02</span>
+            <span class="person-badge">Cohorte anterior</span>
+          </div>
+          <div class="person-body">
+            <h3>Por registrar</h3>
+            <p class="person-role">Cargo anterior &#183; A&#241;o</p>
+            <p class="person-bio">Espacio reservado para reconocer a quienes coordinaron &#225;reas de la liga en ciclos previos.</p>
+            <ul class="person-tags"><li>Coordinaci&#243;n</li><li>Historial</li></ul>
+          </div>
+        </article>
       </div>
     </div>
   </section>
@@ -2115,6 +2160,7 @@ body.editing .hero .hero-card{pointer-events:auto}
   var home=document.getElementById('contenido'), title=document.title;
   var views={
     '#equipo':[document.getElementById('pagina-equipo'),'Equipo \u00b7 Synaptic Research League'],
+    '#equipo-anterior':[document.getElementById('pagina-equipo-anterior'),'Miembros anteriores \u00b7 Synaptic Research League'],
     '#mentoria':[document.getElementById('pagina-mentoria'),'M\u00e9todo de mentor\u00eda \u00b7 Synaptic Research League']
   };
   var current=null;
@@ -2207,12 +2253,13 @@ function srlBgPicker(o){
   var styles=[['duo','Duotono'],['color','Color'],['mono','Blanco y negro']];
   var KEY_SLIDES='srl_hero_slides_v1', KEY_OLD='srl_hero_bg', KEY_ST='srl_hero_bg_style', REMOTE_KEY='hero_slides_v1';
   var MAX_SLIDES=6, INTERVAL=6500;
-  var defaultCard={
+  var initialCard={
     label:(card.querySelector('.hc-label')||{}).textContent||'',
     big:(card.querySelector('.hc-big')||{}).innerHTML||'',
     sub:(card.querySelector('.hc-sub')||{}).textContent||''
   };
-  var slides=[], style='duo', cardTransparent=false, idx=0, timer=null, paused=false;
+  var defaultCard={label:initialCard.label,big:initialCard.big,sub:initialCard.sub};
+  var slides=[], style='duo', cardTransparent=false, idx=0, timer=null, paused=false, unifiedLoaded=false;
   function applyCardTransp(){ card.classList.toggle('is-transparent',!!cardTransparent); }
   function store(k,v){ try{ if(v==null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){} }
   function load(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
@@ -2238,7 +2285,8 @@ function srlBgPicker(o){
     }).filter(Boolean);
   }
   function saveLocal(){
-    if(slides.length||cardTransparent){ store(KEY_SLIDES,JSON.stringify({style:style,cardTransparent:!!cardTransparent,slides:slides})); store(KEY_OLD,null); }
+    var hasCustom=slides.length||cardTransparent||style!=='duo'||defaultCard.label!==initialCard.label||defaultCard.big!==initialCard.big||defaultCard.sub!==initialCard.sub;
+    if(hasCustom){ store(KEY_SLIDES,JSON.stringify({style:style,cardTransparent:!!cardTransparent,defaultCard:defaultCard,slides:slides})); store(KEY_OLD,null); }
     else { store(KEY_SLIDES,null); store(KEY_OLD,null); }
   }
   function saveRemote(msgEl){
@@ -2250,7 +2298,7 @@ function srlBgPicker(o){
   }
   function renderDots(){
     if(!nav||!dots) return;
-    nav.hidden=!slides.length;
+    nav.hidden=slides.length<2;
     dots.textContent='';
     slides.forEach(function(_,i){
       var b=document.createElement('button');
@@ -2448,23 +2496,54 @@ function srlBgPicker(o){
     });
   }
   document.addEventListener('srl:editor-state',function(){ syncCardEditable(); srlToggleTools(); });
-  document.addEventListener('srl:editor-save',function(){ saveLocal(); saveRemote(); });
-  document.addEventListener('srl:editor-reset',function(){
+  function resetHeroState(){
     slides=[]; idx=0; cardTransparent=false;
+    defaultCard={label:initialCard.label,big:initialCard.big,sub:initialCard.sub};
     applyCardTransp(); setStyle('duo'); showSlide(0,false);
     ['srl_hero_slides_v1','srl_hero_bg','srl_hero_bg_style','srl_team_bg','srl_team_bg_style'].forEach(function(k){
       try{ localStorage.removeItem(k); }catch(e){}
     });
     if(mgr) mgr.hidden=true;
-  });
+  }
+  document.addEventListener('srl:editor-reset',resetHeroState);
+  window.SRL_HERO={
+    getState:function(){
+      return {style:style,cardTransparent:!!cardTransparent,defaultCard:defaultCard,slides:slides};
+    },
+    setState:function(st){
+      if(!st||typeof st!=='object') return;
+      unifiedLoaded=true;
+      if(st.style) setStyle(st.style);
+      if(typeof st.cardTransparent==='boolean'){ cardTransparent=st.cardTransparent; applyCardTransp(); }
+      if(st.defaultCard&&typeof st.defaultCard==='object'){
+        defaultCard={
+          label:String(st.defaultCard.label!=null?st.defaultCard.label:initialCard.label),
+          big:String(st.defaultCard.big!=null?st.defaultCard.big:initialCard.big),
+          sub:String(st.defaultCard.sub!=null?st.defaultCard.sub:initialCard.sub)
+        };
+      }
+      slides=normalizeSlides(st.slides);
+      if(idx>=slides.length) idx=0;
+      saveLocal();
+      showSlide(idx,true);
+      if(mgr&&!mgr.hidden) renderMgr();
+    },
+    reset:resetHeroState
+  };
   card.addEventListener('mouseenter',function(){ paused=true; });
   card.addEventListener('mouseleave',function(){ paused=false; });
   card.addEventListener('input',function(){
-    if(!slides.length||!slides[idx]) return;
     var lbl=card.querySelector('.hc-label'), big=card.querySelector('.hc-big'), sub=card.querySelector('.hc-sub');
-    if(lbl) slides[idx].label=lbl.textContent;
-    if(big) slides[idx].big=big.textContent;
-    if(sub) slides[idx].sub=sub.textContent;
+    if(slides.length&&slides[idx]){
+      if(lbl) slides[idx].label=lbl.textContent;
+      if(big) slides[idx].big=big.textContent;
+      if(sub) slides[idx].sub=sub.textContent;
+      if(mgr&&!mgr.hidden) renderMgr();
+    }else{
+      if(lbl) defaultCard.label=lbl.textContent;
+      if(big) defaultCard.big=big.innerHTML;
+      if(sub) defaultCard.sub=sub.textContent;
+    }
     saveLocal();
   });
 
@@ -2475,6 +2554,13 @@ function srlBgPicker(o){
     if(raw){
       if(raw.style) setStyle(raw.style);
       if(typeof raw.cardTransparent==='boolean'){ cardTransparent=raw.cardTransparent; applyCardTransp(); }
+      if(raw.defaultCard&&typeof raw.defaultCard==='object'){
+        defaultCard={
+          label:String(raw.defaultCard.label!=null?raw.defaultCard.label:initialCard.label),
+          big:String(raw.defaultCard.big!=null?raw.defaultCard.big:initialCard.big),
+          sub:String(raw.defaultCard.sub!=null?raw.defaultCard.sub:initialCard.sub)
+        };
+      }
       if(Array.isArray(raw.slides)) slides=normalizeSlides(raw.slides);
     }
   }catch(e){}
@@ -2482,15 +2568,15 @@ function srlBgPicker(o){
     var old=safeUrl(load(KEY_OLD));
     if(old){ slides=[{img:old,label:defaultCard.label,big:(card.querySelector('.hc-big')||{}).textContent||'12 semanas',sub:defaultCard.sub}]; }
   }
-  if(slides.length) showSlide(0,true);
+  showSlide(0,true);
 
-  // Carga remota desde Supabase (para todos los visitantes)
+  // Carga remota legado (solo si el editor unificado no cargó __hero todavía)
   var remoteLoaded=false;
   function loadRemoteHero(){
-    if(remoteLoaded||!(window.SRL&&window.SRL.sb)||(mgr&&!mgr.hidden)||document.body.classList.contains('editing')) return;
+    if(unifiedLoaded||remoteLoaded||!(window.SRL&&window.SRL.sb)||(mgr&&!mgr.hidden)||document.body.classList.contains('editing')) return;
     remoteLoaded=true;
     window.SRL.sb.from('site_content').select('value').eq('key',REMOTE_KEY).maybeSingle().then(function(r){
-      if(r.error||!r.data||!r.data.value) return;
+      if(unifiedLoaded||r.error||!r.data||!r.data.value) return;
       try{
         var parsed=JSON.parse(r.data.value);
         if(parsed&&parsed.style) setStyle(parsed.style);

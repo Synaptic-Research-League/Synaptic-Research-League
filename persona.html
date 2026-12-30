@@ -171,13 +171,23 @@ body.editing img[data-editable-img]{outline:3px dashed rgba(10,123,148,.6);outli
     'fundador-01': { num:'01', name:'Fundador/a 01', role:'Por anunciar', badge:'Fundación' },
     'fundador-02': { num:'02', name:'Fundador/a 02', role:'Por anunciar', badge:'Fundación' },
     'fundador-03': { num:'03', name:'Fundador/a 03', role:'Por anunciar', badge:'Fundación' },
-    'fundador-04': { num:'04', name:'Fundador/a 04', role:'Por anunciar', badge:'Fundación' }
+    'fundador-04': { num:'04', name:'Fundador/a 04', role:'Por anunciar', badge:'Fundación' },
+    'coord-general': { num:'CG', name:'Coordinación General', role:'Por asignar', badge:'Dirección', bio:'Dirige la liga, define el método de cada proyecto y responde por las decisiones editoriales.' },
+    'coord-finanzas': { num:'CF', name:'Coordinación de Finanzas', role:'Por asignar', badge:'Finanzas', bio:'Gestiona el presupuesto, las becas y los costos de publicación.' },
+    'coord-relaciones': { num:'RA', name:'Coordinación de Relaciones Académicas', role:'Por asignar', badge:'Relaciones académicas', bio:'Conecta la liga con hospitales, universidades y grupos de investigación.' },
+    'coord-formacion': { num:'FC', name:'Coordinación de Formación y Cohortes', role:'Por asignar', badge:'Formación', bio:'Diseña el plan formativo y supervisa el avance de cada cohorte.' },
+    'coord-documentacion': { num:'DP', name:'Coordinación de Documentación y Producción Científica', role:'Por asignar', badge:'Documentación', bio:'Cuida el archivo, las referencias y el formato de cada manuscrito.' },
+    'coord-comunicacion': { num:'RP', name:'Coordinación de Relaciones Públicas', role:'Por asignar', badge:'Comunicación', bio:'Comunica los resultados de la liga y mantiene el vínculo con medios y comunidad.' },
+    'coord-mentoria': { num:'MC', name:'Coordinación de Mentoría Clínica', role:'Por asignar', badge:'Mentoría', bio:'Asigna mentores, acompaña los proyectos y revisa la calidad científica de cada trabajo.' },
+    'ant-01': { num:'01', name:'Miembro anterior 01', role:'Cargo anterior · Año', badge:'Cohorte anterior', bio:'Integrante que formó parte de la coordinación de Synaptic Research League en una cohorte anterior.' },
+    'ant-02': { num:'02', name:'Miembro anterior 02', role:'Cargo anterior · Año', badge:'Cohorte anterior', bio:'Integrante que formó parte de la coordinación de Synaptic Research League en una cohorte anterior.' }
   };
   var d = DEFAULTS[rawId] || { num: rawId.slice(-2) || 'SR', name: rawId.replace(/[-_]+/g,' '), role:'Integrante', badge:'Equipo' };
   document.getElementById('pNum').textContent = d.num;
   document.getElementById('pName').textContent = d.name;
   document.getElementById('pRole').textContent = d.role;
   document.getElementById('pBadge').textContent = d.badge;
+  if(d.bio) document.getElementById('pBio').textContent = d.bio;
   document.title = d.name + ' · Synaptic Research League';
   var eb = document.getElementById('personaEditBtn');
   if(eb){
