@@ -965,7 +965,13 @@
       bar.querySelector('[data-edit-reset]').addEventListener('click',restore);
       bar.querySelector('[data-edit-exit]').addEventListener('click',function(){
         try{localStorage.removeItem('srl_edit');}catch(e){}
-        location.href=location.pathname;
+        try{
+          var next=new URL(location.href);
+          next.searchParams.delete('edit');
+          location.href=next.pathname+next.search+next.hash;
+        }catch(e){
+          location.href=location.pathname+location.hash;
+        }
       });
       input.addEventListener('change',function(){
         var file=input.files&&input.files[0];
@@ -1001,6 +1007,30 @@
       if(wantsEdit&&isGlobalAdmin(user)) enable();
       else if(/[?&]edit=1/.test(location.search)&&user&&!isGlobalAdmin(user)) status('Solo un administrador general o administrativo puede editar esta página.');
     }
+    document.addEventListener('click',function(ev){
+      var a=ev.target&&ev.target.closest?ev.target.closest('a[href*="?edit=1"],a[href*="&edit=1"]'):null;
+      if(!a) return;
+      var url;
+      try{ url=new URL(a.href,location.href); }catch(e){ return; }
+      if(url.origin!==location.origin||url.pathname!==location.pathname) return;
+      ev.preventDefault();
+      var prof=document.getElementById('profile');
+      if(prof){
+        prof.classList.remove('open');
+        var pb=prof.querySelector('.profile-btn');
+        if(pb) pb.setAttribute('aria-expanded','false');
+      }
+      if(isGlobalAdmin(window.SRL_SITE)){
+        enable();
+        try{
+          var next=new URL(location.href);
+          next.searchParams.set('edit','1');
+          history.replaceState(null,'',next.pathname+next.search+next.hash);
+        }catch(e){}
+      }else if(window.SRL_SITE){
+        status('Solo un administrador general o administrativo puede editar esta página.');
+      }
+    });
     if(window.SRL_SITE!==undefined) maybeEnable();
     document.addEventListener('srl:session',function(){ maybeEnable(); });
   }
