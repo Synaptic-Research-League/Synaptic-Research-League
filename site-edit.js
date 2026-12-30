@@ -37,6 +37,20 @@
   function safeImage(v){
     return typeof v==='string'&&(/^data:image\//i.test(v)||/^https:\/\//i.test(v))?v:'';
   }
+  function pathKey(el, prefix){
+    var parts=[];
+    var node=el;
+    while(node && node.nodeType===1 && node!==document.body){
+      var name=node.tagName.toLowerCase();
+      if(node.id){ parts.unshift(name+'#'+node.id); break; }
+      var idx=1, sib=node;
+      while((sib=sib.previousElementSibling)) { if(sib.tagName===node.tagName) idx++; }
+      parts.unshift(name+':'+idx);
+      node=node.parentElement;
+      if(node && (node.tagName==='MAIN' || node.tagName==='HEADER' || node.tagName==='FOOTER')){ parts.unshift(node.tagName.toLowerCase()); break; }
+    }
+    return prefix+':'+parts.join('>');
+  }
   function setImage(el, url){
     if(!el) return;
     if(el.tagName==='IMG'){ el.src=url; return; }
@@ -49,11 +63,15 @@
   }
   function apply(){
     textEls().forEach(function(el,i){
-      var v=data.text['t'+i];
+      var k = pathKey(el,'t');
+      var v = data.text[k];
+      if(typeof v!=='string') v = data.text['t'+i]; // compat con claves antiguas
       if(typeof v==='string') el.innerHTML=sanitize(v);
     });
     imgEls().forEach(function(el,i){
-      var v=safeImage(data.images['i'+i]);
+      var k = pathKey(el,'i');
+      var v = safeImage(data.images[k]);
+      if(!v) v = safeImage(data.images['i'+i]);
       if(v) setImage(el, v);
     });
   }
@@ -83,9 +101,12 @@
       var changed=false;
       r.data.forEach(function(row){
         if(!row||typeof row.key!=='string') return;
-        var m=/^v2_([ti]\d+)$/.exec(row.key); if(!m) return;
-        if(m[1][0]==='t'){ data.text[m[1]]=row.value; changed=true; }
-        else { data.images[m[1]]=safeImage(row.value); changed=true; }
+        if(row.key.indexOf('v2_')!==0) return;
+        var k=row.key.slice(3);
+        if(!k) return;
+        // acepta claves antiguas (t0, i0) y nuevas (t:..., i:...)
+        if(k[0]==='t'){ data.text[k]=row.value; changed=true; }
+        else if(k[0]==='i'){ var sv=safeImage(row.value); if(sv){ data.images[k]=sv; changed=true; } }
       });
       if(changed){ apply(); writeLocal(); }
     }).catch(function(){});
@@ -93,11 +114,13 @@
 
   function collect(){
     [].slice.call(document.querySelectorAll('.tag-del,.tag-add')).forEach(function(n){ n.remove(); });
+    var fresh={};
     textEls().forEach(function(el,i){
       var v=sanitize(el.innerHTML);
       if(v!==el.innerHTML) el.innerHTML=v;
-      data.text['t'+i]=v;
+      fresh[pathKey(el,'t')]=v;
     });
+    data.text=fresh;
     if(document.body.classList.contains('editing')) setupTagEditors();
   }
 
@@ -134,37 +157,46 @@
 
   function setupTagEditors(){
     [].slice.call(document.querySelectorAll('main .person-tags')).forEach(function(ul){
-      if(ul.querySelector('.tag-add')) return;
-      var add=document.createElement('button');
-      add.type='button';
-      add.className='tag-add';
-      add.textContent='+';
-      add.title='Agregar etiqueta';
-      add.addEventListener('click', function(){
-        var li=document.createElement('li');
-        li.textContent='Nuevo';
-        li.setAttribute('contenteditable','true');
-        li.setAttribute('spellcheck','false');
-        ul.insertBefore(li, add);
-        li.focus();
-      });
-      ul.appendChild(add);
-      ul.addEventListener('click', function(ev){
-        if(!editing) return;
-        var li=ev.target.closest('li');
-        if(!li || li.classList.contains('tag-add')) return;
-        // double click handled by contenteditable; use alt-click or small remove button
-      });
-      // add remove buttons to existing and future? easier: add an x via context
-      Array.prototype.forEach.call(ul.querySelectorAll('li:not(.tag-add)'), function(li){ makeTagRemovable(li); });
-      // observe additions
-      var obs=new MutationObserver(function(muts){
-        muts.forEach(function(m){
-          Array.prototype.forEach.call(m.addedNodes,function(n){ if(n.nodeType===1 && n.tagName==='LI' && !n.classList.contains('tag-add')) makeTagRemovable(n); });
+      if(!ul._tagBound){
+        ul._tagBound=true;
+        ul.addEventListener('click', function(ev){
+          if(!editing) return;
+          var del = ev.target.closest('.tag-del');
+          if(del){ ev.preventDefault(); ev.stopPropagation(); var li=del.closest('li'); if(li) li.remove(); return; }
+          var add = ev.target.closest('.tag-add');
+          if(add){
+            ev.preventDefault();
+            var li=document.createElement('li');
+            li.textContent='Nueva etiqueta';
+            li.setAttribute('contenteditable','true');
+            li.setAttribute('spellcheck','false');
+            makeTagRemovable(li);
+            ul.insertBefore(li, add);
+            li.focus();
+            return;
+          }
         });
-      });
-      obs.observe(ul,{childList:true});
+      }
+      Array.prototype.forEach.call(ul.querySelectorAll('li'), function(li){ makeTagRemovable(li); });
+      if(!ul.querySelector('.tag-add')){
+        var add=document.createElement('button');
+        add.type='button';
+        add.className='tag-add';
+        add.textContent='+';
+        add.title='Agregar etiqueta';
+        add.setAttribute('contenteditable','false');
+        ul.appendChild(add);
+      }
     });
+  }
+  function makeTagRemovable(li){
+    if(li.querySelector('.tag-del')) return;
+    li.setAttribute('contenteditable','true');
+    li.setAttribute('spellcheck','false');
+    var b=document.createElement('button');
+    b.type='button'; b.className='tag-del'; b.textContent='×'; b.title='Eliminar';
+    b.setAttribute('contenteditable','false');
+    li.appendChild(b);
   }
   function makeTagRemovable(li){
     if(li.querySelector('.tag-del')) return;
@@ -237,8 +269,7 @@
             var c=document.createElement('canvas'); c.width=w; c.height=h;
             c.getContext('2d').drawImage(img,0,0,w,h);
             var url=c.toDataURL('image/jpeg',.82);
-            var key=currentImg.getAttribute('data-edit-key-img')||'i'+imgEls().indexOf(currentImg);
-            currentImg.setAttribute('data-edit-key-img',key);
+            var key=pathKey(currentImg,'i');
             data.images[key]=url;
             setImage(currentImg,url);
             status('Imagen lista. Pulsa «Guardar y publicar».');
