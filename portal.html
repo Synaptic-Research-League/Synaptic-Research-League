@@ -591,8 +591,11 @@
   document.getElementById('year').textContent = String(new Date().getFullYear());
 
   /* Publicaciones reales de Supabase (solo las visibles públicamente) */
-  function loadPublicaciones(){
-    if(!window.SRL || !window.SRL.sb) return;
+  function loadPublicaciones(tries){
+    if(!window.SRL || !window.SRL.sb){
+      if((tries || 0) < 40) setTimeout(function(){ loadPublicaciones((tries || 0) + 1); }, 250);
+      return;
+    }
     window.SRL.sb.from('publicaciones')
       .select('t,a,v,y,st,line,abs')
       .order('y',{ascending:false})
@@ -611,7 +614,7 @@
   }
 
   render();
-  loadPublicaciones();
+  loadPublicaciones(0);
 })();
 </script>
 </body>

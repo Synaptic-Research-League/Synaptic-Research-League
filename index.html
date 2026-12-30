@@ -363,13 +363,17 @@ img.fallback{opacity:0}
 .lines .deco-ring{position:absolute;left:-180px;top:60px;width:520px;height:520px;border:1px solid rgba(251,252,253,.1);border-radius:50%;pointer-events:none}
 .lines .deco-ring::after{content:"";position:absolute;inset:54px;border:1px solid rgba(251,252,253,.07);border-radius:50%}
 .lines .sec-head h2{color:var(--oat);max-width:20ch}
-.line-tabs{display:flex;gap:8px;overflow-x:auto;padding:26px 0 4px;margin-top:34px;scrollbar-width:none}
+.line-tabs-wrap{display:flex;align-items:center;gap:10px;margin-top:34px}
+.line-tabs{display:flex;gap:8px;overflow-x:auto;padding:6px 0 4px;scrollbar-width:none;flex:1;min-width:0;scroll-behavior:smooth}
 .line-tabs::-webkit-scrollbar{display:none}
+.line-tabs-arrow{flex:none;width:40px;height:40px;border:1px solid rgba(251,252,253,.28);border-radius:999px;background:rgba(251,252,253,.04);color:var(--oat);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s,border-color .2s,color .2s,transform .2s}
+.line-tabs-arrow:hover{background:rgba(251,252,253,.12);border-color:rgba(251,252,253,.6);transform:translateY(-1px)}
+.line-tabs-arrow svg{width:18px;height:18px}
 .line-tab{flex:none;min-height:40px;padding:0 16px;border:1px solid rgba(251,252,253,.22);border-radius:999px;background:transparent;color:rgba(251,252,253,.76);font-size:13.5px;font-weight:600;cursor:pointer;transition:background-color .18s ease,border-color .18s ease,color .18s ease}
 .line-tab:hover{border-color:rgba(251,252,253,.52);color:var(--oat)}
 .line-tab[aria-selected="true"]{background:var(--clay);border-color:var(--clay);color:#ffffff}
 .line-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(24px,5vw,64px);align-items:center;margin-top:26px}
-.map{position:relative;width:100%;max-width:460px;margin:0 auto;aspect-ratio:1/1.04}
+.map{position:relative;width:100%;max-width:500px;margin:0 auto;aspect-ratio:1/1.04}
 .map .orbit{fill:none;stroke:rgba(251,252,253,.12);stroke-width:.4;stroke-dasharray:1.5 3}
 .map svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .map .orbit{fill:none;stroke:rgba(251,252,253,.12);stroke-width:.4;stroke-dasharray:1.5 3}
@@ -383,7 +387,7 @@ img.fallback{opacity:0}
 .node:hover{border-color:rgba(251,252,253,.6);color:#fff;transform:translate(-50%,-50%) translateY(-1px)}
 .node[aria-pressed="true"]{background:var(--clay);border-color:var(--clay);color:#ffffff}
 .node[aria-pressed="true"]::before{background:#fff}
-.map .node{min-height:30px;padding:0 9px;font-size:11px;gap:5px}
+.map .node{min-height:30px;padding:0 8px;font-size:10.5px;gap:5px;white-space:nowrap}
 .map .node::before{width:6px;height:6px}
 @keyframes node-pulse{0%{box-shadow:0 0 0 0 rgba(217,236,241,.35)}70%{box-shadow:0 0 0 7px rgba(217,236,241,0)}100%{box-shadow:0 0 0 0 rgba(217,236,241,0)}}
 .line-card{background:var(--linen);color:var(--pine);border-radius:26px;padding:clamp(24px,3.4vw,38px);box-shadow:0 30px 80px -40px rgba(0,0,0,.6);min-height:430px}
@@ -600,7 +604,7 @@ img.fallback{opacity:0}
 .route-flag{position:absolute;left:24px;top:-14px;display:inline-flex;align-items:center;min-height:27px;padding:0 12px;border-radius:999px;background:var(--clay);color:#ffffff;font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
 .route-kicker{font-size:10.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:rgba(14,40,58,.48)}
 .route-dur{margin-top:12px;font-family:var(--serif);font-size:44px;font-weight:500;line-height:1;letter-spacing:-.02em;color:var(--pine)}
-.route-dur span{margin-left:6px;font-family:var(--sans);font-size:13px;font-weight:600;color:rgba(14,40,58,.55);letter-spacing:0}
+.route-dur span{margin-left:.28em;font-family:var(--sans);font-size:13px;font-weight:600;color:rgba(14,40,58,.55);letter-spacing:.01em}
 .route h3{margin-top:12px;font-family:var(--serif);font-size:26px;font-weight:600;line-height:1.15}
 .route>p{margin-top:9px;font-size:13.5px;line-height:1.65;color:var(--muted)}
 .route ul{list-style:none;margin:20px 0 0;padding:18px 0 0;border-top:1px solid var(--border);display:grid;gap:9px}
@@ -635,7 +639,7 @@ img.fallback{opacity:0}
 .empty-panel{grid-column:1/-1;padding:34px 28px;border:1px dashed var(--border-strong);border-radius:20px;background:rgba(251,252,253,.62);text-align:center}
 .empty-panel b{display:block;font-family:var(--serif);font-size:22px;font-weight:600;line-height:1.25;color:var(--pine)}
 .empty-panel p{margin:10px auto 0;max-width:54ch;font-size:13.5px;line-height:1.7;color:var(--muted)}
-.empty-panel .btn{margin-top:18px}
+.empty-panel .btn{margin-top:28px}
 body.has-member [data-join]{display:none!important}
 body.has-member .m-menu-join{display:none!important}
 
@@ -650,7 +654,7 @@ body.editing [contenteditable="true"]:focus{outline:2px solid var(--clay);backgr
 body.editing img[data-editable-img]{outline:3px dashed rgba(10,123,148,.6);outline-offset:4px;cursor:pointer}
 
 .pub-block{margin-top:56px;padding-top:42px;border-top:1px solid var(--border)}
-.pub-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.pub-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:22px}
 .pub-head h3{font-family:var(--serif);font-size:clamp(26px,2.8vw,34px);font-weight:600;letter-spacing:-.02em}
 .pub-list{list-style:none;margin:22px 0 0;padding:0;border-top:1px solid var(--border)}
 .pub-list li{border-bottom:1px solid var(--border)}
@@ -1017,13 +1021,15 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
           <span class="ghost-num" aria-hidden="true">01</span>
           <div>
             <span class="eyebrow">L&#237;neas de investigaci&#243;n</span>
-            <h2>&#191;Qu&#233; te interesa investigar? Elige una l&#237;nea y mira c&#243;mo se trabaja.</h2>
+            <h2>&#191;Qu&#233; te interesa investigar?<br><span style="padding-left:.18em">Elige una l&#237;nea y mira c&#243;mo se trabaja.</span></h2>
           </div>
         </div>
         <p class="sec-intro">Cada l&#237;nea tiene un mentor, un proyecto en curso y un camino editorial claro. Toca un nodo del mapa o una etiqueta para ver los temas, el m&#233;todo y las fases.</p>
       </div>
 
-      <div class="line-tabs" role="tablist" aria-label="L&#237;neas de investigaci&#243;n">
+      <div class="line-tabs-wrap">
+        <button class="line-tabs-arrow" type="button" data-dir="-1" aria-label="Desplazar líneas a la izquierda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+        <div class="line-tabs" role="tablist" aria-label="L&#237;neas de investigaci&#243;n">
         <button class="line-tab" type="button" role="tab" aria-selected="true" data-line="cardio">Cardiolog&#237;a</button>
         <button class="line-tab" type="button" role="tab" aria-selected="false" data-line="cirugia">Cirug&#237;a General</button>
         <button class="line-tab" type="button" role="tab" aria-selected="false" data-line="cirped">Cirug&#237;a Pedi&#225;trica</button>
@@ -1038,6 +1044,8 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
         <button class="line-tab" type="button" role="tab" aria-selected="false" data-line="infecto">Infectolog&#237;a</button>
         <button class="line-tab" type="button" role="tab" aria-selected="false" data-line="neuro">Neurociencias</button>
         <button class="line-tab" type="button" role="tab" aria-selected="false" data-line="pediatria">Pediatr&#237;a</button>
+      </div>
+        <button class="line-tabs-arrow" type="button" data-dir="1" aria-label="Desplazar líneas a la derecha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
       </div>
 
       <div class="line-grid">
@@ -1165,7 +1173,7 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
         <p class="sec-intro">Medimos lo que se puede verificar: borradores que llegan a env&#237;o, revisiones que se responden y trabajos que encuentran revista.</p>
       </div>
 
-      <div class="result-grid">
+      <div class="result-grid" id="homeResults">
         <article class="empty-panel" data-reveal>
           <b>A&#250;n no hay resultados publicados.</b>
           <p>Cuando la cohorte cierre, aqu&#237; se mostrar&#225;n los manuscritos enviados, las revisiones respondidas y las publicaciones verificables. Mientras tanto puedes consultar el archivo p&#250;blico.</p>
@@ -1723,7 +1731,7 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
       tag:'L\u00ednea abierta',
       summary:'Endocarditis, bacteriemia persistente e infecciones asociadas a dispositivos cardiovasculares.',
       topics:['Endocarditis con hemocultivos negativos','Bacteriemia enteroc\u00f3cica persistente','Infecciones de dispositivos','Uso racional de antimicrobianos'],
-      method:['Series de casos y cohortes','Cultivos y biolog\u00eda molecular','Revisi\u00f3n de gu\u00edas y stewardship'],
+      method:['Serie de casos','Cohorte retrospectiva','Revisi\u00f3n sistem\u00e1tica'],
       phases:[['Exploraci\u00f3n','Del caso cl\u00ednico a la pregunta'],['Desarrollo','Recolecci\u00f3n y an\u00e1lisis microbiol\u00f3gico'],['Publicaci\u00f3n','Manuscrito y revisi\u00f3n por pares']],
       mentor:'Por asignar'
     },
@@ -1732,7 +1740,7 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
       tag:'L\u00ednea abierta',
       summary:'Cardio-oncolog\u00eda, toxicidad cardiovascular y supervivencia en pacientes oncol\u00f3gicos.',
       topics:['Cardio-oncolog\u00eda','Toxicidad cardiovascular','Tamizaje y seguimiento','Supervivencia y calidad de vida'],
-      method:['Cohortes retrospectivas','Revisi\u00f3n sistem\u00e1tica de ensayos','An\u00e1lisis de supervivencia'],
+      method:['Cohorte retrospectiva','Revisi\u00f3n sistem\u00e1tica','Serie de casos'],
       phases:[['Exploraci\u00f3n','Pregunta y revisi\u00f3n de literatura'],['Desarrollo','Datos, sesgo y an\u00e1lisis'],['Publicaci\u00f3n','Revista, env\u00edo y difusi\u00f3n']],
       mentor:'Por asignar'
     },
@@ -1741,7 +1749,7 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
       tag:'L\u00ednea abierta',
       summary:'Desenlaces perioperatorios, infecci\u00f3n de sitio quir\u00fargico y recuperaci\u00f3n en cirug\u00eda abdominal.',
       topics:['Infecci\u00f3n de sitio quir\u00fargico','Recuperaci\u00f3n acelerada','Complicaciones perioperatorias','Cirug\u00eda de m\u00ednima invasi\u00f3n'],
-      method:['Cohortes quir\u00fargicas','Auditor\u00eda de historias cl\u00ednicas','Revisi\u00f3n sistem\u00e1tica'],
+      method:['Cohorte retrospectiva','Serie de casos','Revisi\u00f3n sistem\u00e1tica'],
       phases:[['Exploraci\u00f3n','Problema quir\u00fargico y pregunta'],['Desarrollo','Datos perioperatorios y an\u00e1lisis'],['Publicaci\u00f3n','Manuscrito y difusi\u00f3n']],
       mentor:'Por asignar'
     },
@@ -1750,7 +1758,7 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
       tag:'L\u00ednea abierta',
       summary:'Malformaciones cong\u00e9nitas, cirug\u00eda neonatal y seguimiento del paciente pedi\u00e1trico operado.',
       topics:['Malformaciones cong\u00e9nitas','Cirug\u00eda neonatal','Seguimiento posoperatorio','Anestesia pedi\u00e1trica'],
-      method:['Series de casos pedi\u00e1tricos','Registros quir\u00fargicos','Revisi\u00f3n de gu\u00edas'],
+      method:['Serie de casos','Cohorte retrospectiva','Revisi\u00f3n sistem\u00e1tica'],
       phases:[['Exploraci\u00f3n','Necesidad quir\u00fargica pedi\u00e1trica'],['Desarrollo','Registro y an\u00e1lisis de desenlaces'],['Publicaci\u00f3n','Manuscrito y difusi\u00f3n']],
       mentor:'Por asignar'
     },
@@ -1759,7 +1767,7 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
       tag:'L\u00ednea abierta',
       summary:'Anemias, trombosis y trastornos hematol\u00f3gicos en poblaciones del Caribe.',
       topics:['Anemia ferrop\u00e9nica','Trombosis venosa','Hemoglobinopat\u00edas','Transfusi\u00f3n y seguridad'],
-      method:['Series cl\u00ednicas','Estudios de laboratorio','An\u00e1lisis de supervivencia'],
+      method:['Serie de casos','Cohorte retrospectiva','Revisi\u00f3n sistem\u00e1tica'],
       phases:[['Exploraci\u00f3n','Problema hematol\u00f3gico y pregunta'],['Desarrollo','Laboratorio y an\u00e1lisis cl\u00ednico'],['Publicaci\u00f3n','Manuscrito y revisi\u00f3n']],
       mentor:'Por asignar'
     },
@@ -1768,7 +1776,7 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
       tag:'L\u00ednea abierta',
       summary:'Salud mental en estudiantes, depresi\u00f3n y adherencia al tratamiento.',
       topics:['Depresi\u00f3n y ansiedad','Salud mental estudiantil','Adherencia terap\u00e9utica','Tamizaje comunitario'],
-      method:['Encuestas validadas','Cohortes cl\u00ednicas','Revisi\u00f3n de alcance'],
+      method:['Cohorte retrospectiva','Serie de casos','Revisi\u00f3n sistem\u00e1tica'],
       phases:[['Exploraci\u00f3n','Problema de salud mental'],['Desarrollo','Instrumentos y an\u00e1lisis'],['Publicaci\u00f3n','Manuscrito y difusi\u00f3n']],
       mentor:'Por asignar'
     },
@@ -1777,7 +1785,7 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
       tag:'L\u00ednea abierta',
       summary:'Fracturas, rehabilitaci\u00f3n y desenlaces funcionales en trauma musculoesquel\u00e9tico.',
       topics:['Fracturas de cadera','Rehabilitaci\u00f3n funcional','Trauma deportivo','Complicaciones de implantes'],
-      method:['Registros de trauma','Escalas funcionales','An\u00e1lisis retrospectivo'],
+      method:['Cohorte retrospectiva','Serie de casos','Revisi\u00f3n sistem\u00e1tica'],
       phases:[['Exploraci\u00f3n','Problema funcional y pregunta'],['Desarrollo','Datos y escalas de desenlace'],['Publicaci\u00f3n','Manuscrito y difusi\u00f3n']],
       mentor:'Por asignar'
     },
@@ -1786,7 +1794,7 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
       tag:'L\u00ednea abierta',
       summary:'Preeclampsia, salud materna y desenlaces obst\u00e9tricos en la regi\u00f3n.',
       topics:['Preeclampsia','Mortalidad materna','Control prenatal','Salud sexual y reproductiva'],
-      method:['Cohortes maternas','Auditor\u00eda de registros','Estudios transversales'],
+      method:['Cohorte retrospectiva','Serie de casos','Revisi\u00f3n sistem\u00e1tica'],
       phases:[['Exploraci\u00f3n','Problema materno y pregunta'],['Desarrollo','Registro prenatal y an\u00e1lisis'],['Publicaci\u00f3n','Manuscrito y difusi\u00f3n']],
       mentor:'Por asignar'
     },
@@ -1795,7 +1803,7 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
       tag:'L\u00ednea abierta',
       summary:'Diabetes, obesidad y trastornos tiroideos en atenci\u00f3n primaria.',
       topics:['Diabetes tipo 2','Obesidad y s\u00edndrome metab\u00f3lico','Hipotiroidismo','Educaci\u00f3n terap\u00e9utica'],
-      method:['Cohortes de atenci\u00f3n primaria','Encuestas poblacionales','Revisi\u00f3n sistem\u00e1tica'],
+      method:['Cohorte retrospectiva','Serie de casos','Revisi\u00f3n sistem\u00e1tica'],
       phases:[['Exploraci\u00f3n','Problema metab\u00f3lico y pregunta'],['Desarrollo','Datos cl\u00ednicos y an\u00e1lisis'],['Publicaci\u00f3n','Manuscrito y revisi\u00f3n']],
       mentor:'Por asignar'
     },
@@ -1804,7 +1812,7 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
       tag:'L\u00ednea abierta',
       summary:'Hipoacusia, rinosinusitis cr\u00f3nica y patolog\u00eda de v\u00eda a\u00e9rea superior.',
       topics:['Hipoacusia','Rinosinusitis cr\u00f3nica','Adenoides y am\u00edgdalas','V\u00e9rtigo perif\u00e9rico'],
-      method:['Series de casos','Audiometr\u00eda y pruebas funcionales','Revisi\u00f3n de gu\u00edas'],
+      method:['Revisi\u00f3n sistem\u00e1tica','Serie de casos','Cohorte retrospectiva'],
       phases:[['Exploraci\u00f3n','S\u00edntoma y pregunta cl\u00ednica'],['Desarrollo','Pruebas funcionales y an\u00e1lisis'],['Publicaci\u00f3n','Manuscrito y difusi\u00f3n']],
       mentor:'Por asignar'
     },
@@ -1813,7 +1821,7 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
       tag:'L\u00ednea abierta',
       summary:'Enfermedad renal cr\u00f3nica, di\u00e1lisis y complicaciones metab\u00f3licas.',
       topics:['Enfermedad renal cr\u00f3nica','Di\u00e1lisis y acceso vascular','Lesi\u00f3n renal aguda','Trasplante renal'],
-      method:['Cohortes renales','An\u00e1lisis de laboratorio','Revisi\u00f3n de registros'],
+      method:['Cohorte retrospectiva','Serie de casos','Revisi\u00f3n sistem\u00e1tica'],
       phases:[['Exploraci\u00f3n','Problema renal y pregunta'],['Desarrollo','Laboratorio y seguimiento'],['Publicaci\u00f3n','Manuscrito y difusi\u00f3n']],
       mentor:'Por asignar'
     },
@@ -1822,7 +1830,7 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
       tag:'L\u00ednea abierta',
       summary:'Deterioro cognitivo, sue\u00f1o y rehabilitaci\u00f3n neurol\u00f3gica en poblaci\u00f3n adulta.',
       topics:['Deterioro cognitivo','Sue\u00f1o y cognici\u00f3n','Rehabilitaci\u00f3n neurol\u00f3gica','Neuroimagen cl\u00ednica'],
-      method:['Cohortes cl\u00ednicas','Escalas cognitivas validadas','Revisi\u00f3n sistem\u00e1tica'],
+      method:['Cohorte retrospectiva','Serie de casos','Revisi\u00f3n sistem\u00e1tica'],
       phases:[['Exploraci\u00f3n','Fenotipo y pregunta de investigaci\u00f3n'],['Desarrollo','Medici\u00f3n y an\u00e1lisis longitudinal'],['Publicaci\u00f3n','Manuscrito y revisi\u00f3n']],
       mentor:'Por asignar'
     },
@@ -1831,7 +1839,7 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
       tag:'L\u00ednea abierta',
       summary:'Asma, obesidad infantil y salud mental adolescente en centros escolares y cl\u00ednicas.',
       topics:['Asma y obesidad infantil','Salud mental adolescente','Vacunaci\u00f3n','Desarrollo temprano'],
-      method:['Cohortes pedi\u00e1tricas','Encuestas escolares','Revisi\u00f3n de alcance'],
+      method:['Cohorte retrospectiva','Serie de casos','Revisi\u00f3n sistem\u00e1tica'],
       phases:[['Exploraci\u00f3n','Necesidad pedi\u00e1trica y contexto'],['Desarrollo','Instrumentos y trabajo de campo'],['Publicaci\u00f3n','An\u00e1lisis, manuscrito y difusi\u00f3n']],
       mentor:'Por asignar'
     }
@@ -1849,8 +1857,8 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
     var keys = Object.keys(LINES);
     var html = '';
     keys.forEach(function(k, i){
-      var ring = i < 7 ? 39 : 25.5;
-      var offset = i < 7 ? 0 : 360 / 14;
+      var ring = i < 7 ? 40 : 24.5;
+      var offset = i < 7 ? -4 : 360 / 14 + 4;
       var angle = (-90 + offset + (i % 7) * (360 / 7)) * Math.PI / 180;
       var x = 50 + Math.cos(angle) * ring;
       var y = 50 + Math.sin(angle) * ring;
@@ -1860,6 +1868,12 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
   }
   var tabs = [].slice.call(document.querySelectorAll('.line-tab'));
   var nodes = [].slice.call(document.querySelectorAll('.node'));
+  document.querySelectorAll('.line-tabs-arrow').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var sc = document.querySelector('.line-tabs');
+      if(sc) sc.scrollBy({left: (Number(btn.getAttribute('data-dir'))||1) * 280, behavior:'smooth'});
+    });
+  });
 
   function renderLine(key){
     var L = LINES[key];
@@ -1940,9 +1954,14 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
   }
 
   /* Publicaciones reales de Supabase (solo las visibles p\u00fablicamente) */
-  function loadHomePubs(){
+  function loadHomePubs(tries){
     var box = document.getElementById('homePubs');
-    if(!box || !window.SRL || !window.SRL.sb) return;
+    var resBox = document.getElementById('homeResults');
+    if(!box && !resBox) return;
+    if(!window.SRL || !window.SRL.sb){
+      if((tries || 0) < 40) setTimeout(function(){ loadHomePubs((tries || 0) + 1); }, 250);
+      return;
+    }
     var stTag = {publicado:['Publicado','tag sage'], aceptado:['Aceptado','tag'], congreso:['Congreso','tag clay']};
     var escPub = function(s){
       return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
@@ -1950,25 +1969,38 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
       });
     };
     window.SRL.sb.from('publicaciones')
-      .select('t,a,v,y,st,line')
-      .order('y',{ascending:false})
+      .select('t,a,v,y,st,line,created_at')
       .order('created_at',{ascending:false})
-      .limit(4)
+      .limit(20)
       .then(function(r){
         if(r.error || !Array.isArray(r.data) || !r.data.length) return;
-        box.innerHTML = '<ul class="pub-list">' + r.data.map(function(p){
-          var s = stTag[p.st] || stTag.publicado;
-          return '<li><a class="pub-row" href="repositorio.html">' +
-            '<span class="pub-title"><b>' + escPub(p.t) + '</b><small>' + escPub(p.a || '') + '</small></span>' +
-            '<span class="pub-journal">' + escPub(p.v || '') + ' \u00b7 ' + escPub(p.y) + '</span>' +
-            '<span class="' + s[1] + '">' + s[0] + '</span>' +
-            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>' +
-          '</a></li>';
-        }).join('') + '</ul>';
+        var data = r.data;
+        if(box){
+          box.innerHTML = '<ul class="pub-list">' + data.slice(0,4).map(function(p){
+            var s = stTag[p.st] || stTag.publicado;
+            return '<li><a class="pub-row" href="repositorio.html">' +
+              '<span class="pub-title"><b>' + escPub(p.t) + '</b><small>' + escPub(p.a || '') + '</small></span>' +
+              '<span class="pub-journal">' + escPub(p.v || '') + ' \u00b7 ' + escPub(p.y) + '</span>' +
+              '<span class="' + s[1] + '">' + s[0] + '</span>' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>' +
+            '</a></li>';
+          }).join('') + '</ul>';
+        }
+        if(resBox){
+          resBox.innerHTML = '<div class="empty-panel" data-reveal><b>Manuscritos en orden de llegada</b><p style="margin-bottom:18px">Trabajos registrados en la liga, del m\u00e1s reciente al m\u00e1s antiguo.</p><ul class="pub-list">' + data.map(function(p, i){
+            var s = stTag[p.st] || stTag.publicado;
+            return '<li><a class="pub-row" href="repositorio.html">' +
+              '<span class="pub-title"><b>' + (i+1) + '. ' + escPub(p.t) + '</b><small>' + escPub(p.a || '') + '</small></span>' +
+              '<span class="pub-journal">' + escPub(p.line || '') + (p.y ? ' \u00b7 ' + escPub(p.y) : '') + '</span>' +
+              '<span class="' + s[1] + '">' + s[0] + '</span>' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>' +
+            '</a></li>';
+          }).join('') + '</ul></div>';
+        }
       })
       .catch(function(){});
   }
-  loadHomePubs();
+  loadHomePubs(0);
 
   /* A\u00f1o del pie */
   var year = document.getElementById('year');
