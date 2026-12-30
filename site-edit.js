@@ -38,6 +38,12 @@
   }
   /* Cambia el texto sin perder los adornos SVG (como el subrayado del título). */
   function putText(el,html){
+    /* Si el texto no cambió, se deja el original con sus enlaces y adornos. */
+    var tmp=document.createElement('div'); tmp.innerHTML=html;
+    var actual=el.cloneNode(true);
+    [].slice.call(actual.querySelectorAll('svg')).forEach(function(n){ n.remove(); });
+    var plano=function(n){ return n.textContent.replace(/\s+/g,' ').trim(); };
+    if(plano(tmp)===plano(actual)) return;
     var deco=[].slice.call(el.querySelectorAll('svg')).map(function(svg){
       return {svg:svg, cls:svg.parentNode===el?'':String(svg.parentNode.className).split(' ')[0]};
     });
@@ -60,12 +66,16 @@
 
   /* Sanea el HTML editable: solo formato en línea, sin scripts ni atributos peligrosos. */
   function sanitize(html){
-    var allowed={B:1,I:1,EM:1,STRONG:1,BR:1,SPAN:1,SMALL:1,SUP:1,SUB:1,MARK:1};
+    var allowed={B:1,I:1,EM:1,STRONG:1,BR:1,SPAN:1,SMALL:1,SUP:1,SUB:1,MARK:1,A:1};
     var box=document.createElement('div');
     box.innerHTML=html;
     [].slice.call(box.querySelectorAll('script,style,iframe,object,embed,link,meta,form,input,button,textarea,select,svg')).forEach(function(n){ n.remove(); });
     [].slice.call(box.querySelectorAll('*')).forEach(function(n){
       [].slice.call(n.attributes).forEach(function(a){
+        if(n.tagName==='A'){
+          if(a.name==='target'||a.name==='rel') return;
+          if(a.name==='href'&&/^(https?:|mailto:|tel:|#|[\w-]+\.html)/i.test(a.value)) return;
+        }
         if(a.name!=='class'||!(n.className||'').split(/\s+/).every(function(c){return /^[a-z0-9_-]+$/i.test(c);})) n.removeAttribute(a.name);
       });
       if(!allowed[n.tagName]){
