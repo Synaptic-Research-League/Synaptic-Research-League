@@ -1997,7 +1997,7 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
           }).join('') + '</ul>';
         }
         if(resBox){
-          resBox.innerHTML = '<div class="empty-panel" data-reveal><b>Manuscritos en orden de llegada</b><p style="margin-bottom:18px">Trabajos registrados en la liga, del m\u00e1s reciente al m\u00e1s antiguo.</p><ul class="pub-list">' + data.map(function(p, i){
+          resBox.innerHTML = '<div class="empty-panel"><b>Manuscritos en orden de llegada</b><p style="margin-bottom:18px">Trabajos registrados en la liga, del m\u00e1s reciente al m\u00e1s antiguo.</p><ul class="pub-list">' + data.map(function(p, i){
             var s = stTag[p.st] || stTag.publicado;
             return '<li><a class="pub-row" href="repositorio.html">' +
               '<span class="pub-title"><b>' + (i+1) + '. ' + escPub(p.t) + '</b><small>' + escPub(p.a || '') + '</small></span>' +
