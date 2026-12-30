@@ -259,6 +259,12 @@ td a{text-decoration:none;color:var(--blue)}
 td a:hover{text-decoration:underline}
 
 /* Proyectos */
+.master-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.master-doc{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px}
+.master-doc-info{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.master-doc-info b{font:600 13.5px var(--sans);color:var(--navy)}
+.master-doc-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.master-doc .btn svg{width:15px;height:15px}
 .projects{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .proj{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:19px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px}
 .proj-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
@@ -491,7 +497,6 @@ dialog::backdrop{background:rgba(14,40,58,.45)}
         <button type="button" data-mode="admin">Admin</button>
         <button type="button" data-mode="user">Usuario</button>
       </div>
-      <a class="hub" href="portal.html">Mi área</a>
     </div>
   </div>
 </header>
@@ -1153,10 +1158,19 @@ function vProyectos(){
     </article>`;
   }).join(''):`<div class="empty" style="grid-column:1/-1"><b>Aún no hay proyectos registrados</b>Cuando se registre el primer proyecto aparecerá aquí con su equipo, su avance y los manuscritos que produce.</div>`;
   return `
-  <div class="page-head">
-    <p class="eyebrow">Portafolio</p>
-    <h1>Proyectos de investigación</h1>
-    <p class="sec-desc">${P.length} proyectos activos en ${new Set(P.map(p=>p[1])).size} áreas clínicas. Cada ficha reúne a su equipo, su avance y los manuscritos que produce.</p>
+  <div class="page-head master-head">
+    <div>
+      <p class="eyebrow">Portafolio</p>
+      <h1>Proyectos de investigación</h1>
+      <p class="sec-desc">${P.length} proyectos activos en ${new Set(P.map(p=>p[1])).size} áreas clínicas. Cada ficha reúne a su equipo, su avance y los manuscritos que produce.</p>
+    </div>
+    <div class="master-doc">
+      <div class="master-doc-info"><span class="tag">Documento maestro</span><b>${esc(MAESTRO.nombre)}</b></div>
+      <div class="master-doc-actions">
+        <a class="btn" href="${esc(MAESTRO.url)}" download="${esc(MAESTRO.nombre)}">Descargar documento maestro <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></a>
+        ${canAdmin()?`<button class="btn l sm" type="button" data-master-upload>Reemplazar archivo</button><button class="btn l sm" type="button" data-master-reset title="Volver al documento original">Restaurar</button><input type="file" id="masterFile" accept=".doc,.docx,.pdf" hidden>`:''}
+      </div>
+    </div>
   </div>
   <div class="projects">${cards}</div>`;
 }
@@ -1426,6 +1440,36 @@ async function loadPubs(){
   pubsLoaded=true;
   if(currentView()==='publicaciones')render();
 }
+
+/* ===== Documento Maestro de Investigación (editable por el coordinador general / admin) ===== */
+const MAESTRO_DEF={url:'docs/documento-maestro-investigacion.docx',nombre:'Documento_Maestro_de_Investigacion.docx'};
+let MAESTRO={...MAESTRO_DEF}, maestroLoaded=false;
+async function loadMaestro(){
+  if(!(window.SRL&&SRL.sb)){maestroLoaded=true;return;}
+  try{
+    const {data,error}=await SRL.sb.from('site_content').select('key,value').in('key',['doc_maestro_url','doc_maestro_nombre']);
+    if(!error&&Array.isArray(data)){
+      const map={};
+      data.forEach(r=>{if(r&&r.key)map[r.key]=r.value;});
+      const url=typeof map.doc_maestro_url==='string'?map.doc_maestro_url.trim():'';
+      if(/^(https?:\/\/|docs\/|data:application\/(msword|vnd\.openxmlformats-officedocument\.wordprocessingml\.document|pdf);base64,)/i.test(url)) MAESTRO.url=url;
+      if(typeof map.doc_maestro_nombre==='string'&&map.doc_maestro_nombre.trim()) MAESTRO.nombre=map.doc_maestro_nombre.trim();
+    }
+  }catch(e){}
+  maestroLoaded=true;
+  if(currentView()==='proyectos')render();
+}
+async function saveMaestro(url,nombre){
+  if(!requireAdmin('Solo el coordinador general o un administrador puede cambiar el Documento Maestro.'))return;
+  if(!(window.SRL&&SRL.sb)){toast('Inicia sesión como coordinador para guardar el documento.');return;}
+  const rows=[{key:'doc_maestro_url',value:url||MAESTRO_DEF.url},{key:'doc_maestro_nombre',value:nombre||MAESTRO_DEF.nombre}];
+  const {error}=await SRL.sb.from('site_content').upsert(rows,{onConflict:'key'});
+  if(error){toast('No se pudo guardar: '+(error.message||'revisa los permisos de site_content.'));return;}
+  MAESTRO={url:rows[0].value,nombre:rows[1].value};
+  render();
+  toast(url?'Documento Maestro actualizado para todos los miembros.':'Documento Maestro restaurado.');
+}
+
 function pubForm(p){
   const d=p||{t:'',a:'',v:'',y:Number(HOY.slice(0,4)),st:'publicado',line:'',abs:'',doi:''};
   return `<form id="pubf" class="dr-form">
@@ -1798,6 +1842,10 @@ document.addEventListener('click',e=>{
   if(dl){e.preventDefault();downloadDoc(+dl.dataset.dldoc);return;}
   const rm=e.target.closest('[data-rmdoc]');
   if(rm){e.preventDefault();removeDoc(+rm.dataset.rmdoc);return;}
+  const mUp=e.target.closest('[data-master-upload]');
+  if(mUp){e.preventDefault();if(!requireAdmin('Solo el coordinador general o un administrador puede cambiar el Documento Maestro.'))return;const f=document.getElementById('masterFile');if(f){f.value='';f.click();}return;}
+  const mReset=e.target.closest('[data-master-reset]');
+  if(mReset){e.preventDefault();if(!requireAdmin('Solo el coordinador general o un administrador puede restaurar el Documento Maestro.'))return;if(!confirm('¿Volver al Documento Maestro original?'))return;saveMaestro(null,null);return;}
 });
 document.addEventListener('input',e=>{
   if(e.target.id==='fq'){S.q=e.target.value;paintArticulos();}
@@ -1805,6 +1853,19 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
   if(e.target.matches('select[data-f]')){S[e.target.dataset.f]=e.target.value;paintArticulos();return;}
   if(e.target.matches('[data-upload]')){uploadFiles(e.target.files);return;}
+  if(e.target.id==='masterFile'){
+    const f=e.target.files&&e.target.files[0];
+    if(!f)return;
+    if(f.size>8*1024*1024){toast('El archivo supera los 8 MB.');return;}
+    const reader=new FileReader();
+    reader.onload=async()=>{
+      const url=String(reader.result||'');
+      if(!/^data:[^;]+;base64,/i.test(url)){toast('Formato de archivo no válido.');return;}
+      await saveMaestro(url,f.name);
+    };
+    reader.readAsDataURL(f);
+    return;
+  }
 });
 document.addEventListener('submit',async e=>{
   const form=e.target;
@@ -1922,6 +1983,7 @@ applyMode();
 render();
 loadTeam();
 loadPubs();
+loadMaestro();
 loadCloud();
 
 
