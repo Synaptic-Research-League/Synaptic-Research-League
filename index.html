@@ -865,7 +865,7 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
         <button class="nav-btn" type="button" aria-expanded="false" aria-controls="dd-inv">Investigaci&#243;n <span class="nav-chev" aria-hidden="true"></span></button>
         <div class="dd" id="dd-inv">
           <span class="dd-label">Secciones</span>
-          <a href="#lineas"><span>L&#237;neas de investigaci&#243;n<em>14 especialidades cl&#237;nicas</em></span><small>01</small></a>
+          <a href="#lineas"><span>L&#237;neas de investigaci&#243;n<em>15 especialidades cl&#237;nicas</em></span><small>01</small></a>
           <a href="#publicaciones"><span>Publicaciones recientes<em>Solo publicadas, aceptadas o en congreso</em></span><small>04</small></a>
           <span class="dd-label">Producci&#243;n</span>
           <a href="repositorio.html"><span>Repositorio<em>Publicaciones y abstracts verificables</em></span><small>Abrir</small></a>
@@ -929,7 +929,7 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
     <ul class="mmenu-list">
       <li><a href="#lineas">
         <span class="m-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="7" r="2.4"/><circle cx="12" cy="18" r="2.4"/><path d="M8.4 6.9h7.2M7.4 8.2l3.5 7.5M16.8 9.2l-3.4 6.5"/></svg></span>
-        <span class="m-tx"><b>L&#237;neas de investigaci&#243;n</b><small>14 especialidades cl&#237;nicas</small></span>
+        <span class="m-tx"><b>L&#237;neas de investigaci&#243;n</b><small>15 especialidades cl&#237;nicas</small></span>
         <span class="m-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13"/><path d="m12 5 7 7-7 7"/></svg></span>
       </a></li>
 
@@ -1067,6 +1067,7 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
         <button class="line-tabs-arrow" type="button" data-dir="-1" aria-label="Desplazar líneas a la izquierda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
         <div class="line-tabs" role="tablist" aria-label="L&#237;neas de investigaci&#243;n">
         <button class="line-tab" type="button" role="tab" aria-selected="true" data-line="cardio">Cardiolog&#237;a</button>
+        <button class="line-tab" type="button" role="tab" aria-selected="false" data-line="gastro">Gastroenterolog&#237;a</button>
         <button class="line-tab" type="button" role="tab" aria-selected="false" data-line="cirugia">Cirug&#237;a General</button>
         <button class="line-tab" type="button" role="tab" aria-selected="false" data-line="cirped">Cirug&#237;a Pedi&#225;trica</button>
         <button class="line-tab" type="button" role="tab" aria-selected="false" data-line="hema">Hematolog&#237;a</button>
@@ -1767,6 +1768,15 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
       phases:[['Exploraci\u00f3n','Pregunta cl\u00ednica y revisi\u00f3n de alcance'],['Desarrollo','Protocolo, datos y primer borrador'],['Publicaci\u00f3n','Env\u00edo, pares y difusi\u00f3n']],
       mentor:'Por asignar'
     },
+    gastro: {
+      name:"Gastroenterolog\u00eda",
+      tag:"L\u00ednea abierta",
+      summary:"Enfermedades digestivas, hep\u00e1ticas y pancre\u00e1ticas, con \u00e9nfasis en los problemas frecuentes de la pr\u00e1ctica local.",
+      topics:["Enfermedad hep\u00e1tica grasa metab\u00f3lica", "Helicobacter pylori", "Hemorragia digestiva", "Enfermedad inflamatoria intestinal"],
+      method:["Revisi\u00f3n sistem\u00e1tica y metaan\u00e1lisis", "Cohorte retrospectiva", "Serie de casos"],
+      phases:[["Exploraci\u00f3n", "Pregunta cl\u00ednica y revisi\u00f3n de alcance"], ["Desarrollo", "Protocolo, datos y primer borrador"], ["Publicaci\u00f3n", "Env\u00edo, pares y difusi\u00f3n"]],
+      mentor:'Por asignar'
+    },
     infecto: {
       name:'Infectolog\u00eda',
       tag:'L\u00ednea abierta',
@@ -1889,6 +1899,7 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
   var detail = document.getElementById('lineDetail');
   var mapEl = document.querySelector('.map');
   var SHORT = {
+    gastro:'Gastro',
     cardio:'Cardio', cirugia:'Cirug\u00eda', cirped:'Cir. pedi\u00e1trica', hema:'Hematolog\u00eda',
     psiquiatria:'Psiquiatr\u00eda', trauma:'Trauma', gineco:'Gineco', onco:'Oncolog\u00eda',
     endo:'Endocrino', orl:'ORL', nefro:'Nefrolog\u00eda', infecto:'Infecto',
@@ -1898,9 +1909,10 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
     var keys = Object.keys(LINES);
     var html = '';
     keys.forEach(function(k, i){
-      var ring = i < 7 ? 40 : 24.5;
-      var offset = i < 7 ? -4 : 360 / 14 + 4;
-      var angle = (-90 + offset + (i % 7) * (360 / 7)) * Math.PI / 180;
+      var outer = keys.length - 7;
+      var ring = i < outer ? 40 : 24.5;
+      var offset = i < outer ? -4 : 360 / 14 + 4;
+      var angle = (-90 + offset + (i < outer ? i * (360 / outer) : (i - outer) * (360 / 7))) * Math.PI / 180;
       var x = 50 + Math.cos(angle) * ring;
       var y = 50 + Math.sin(angle) * ring;
       html += '<button class="node" type="button" data-line="' + k + '" aria-pressed="' + (i === 0) + '" style="--x:' + x.toFixed(2) + '%;--y:' + y.toFixed(2) + '%">' + (SHORT[k] || LINES[k].name) + '</button>';
@@ -1937,6 +1949,7 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
       '</div>' +
       '<div class="lc-foot">' +
         '<p class="mentor"><span>Mentor de la l\u00ednea</span>' + L.mentor + '</p>' +
+        '<a class="btn sm ghost" href="especialidad.html?e=' + encodeURIComponent(L.name.replace(/ y (cognici\u00f3n|salud del adolescente)$/,'')) + '">Ver p\u00e1gina de la especialidad</a> ' +
         '<a class="btn sm" href="#contacto">Postular a esta l\u00ednea <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>' +
       '</div>';
     detail.classList.remove('swap');

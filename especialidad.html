@@ -1,22 +1,51 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Especialidad · Synaptic Research League</title>
-<style>body{font:16px/1.5 system-ui,sans-serif;max-width:760px;margin:0 auto;padding:20px;color:#10222f}h1,h2{color:#0e283a}input,select,textarea,button{font:inherit;padding:8px;margin:4px 0;max-width:100%}textarea{width:100%;box-sizing:border-box;min-height:160px}#txt{white-space:pre-wrap}button{background:#0a7b94;color:#fff;border:0;cursor:pointer}[hidden]{display:none}</style>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="srl.css">
+<style>
+:root{--clay:#0894ad;--clay-deep:#067488;--clay-soft:#d3eef3;--pine:#0a1c2a;--pine-soft:#102f44;--oat:#f3f7f8;--serif:"Newsreader",Georgia,serif;--sans:"Hanken Grotesk",system-ui,sans-serif}
+.top{background:radial-gradient(60% 70% at 85% 15%,rgba(8,148,173,.35),transparent 70%),var(--pine);color:var(--oat);padding:calc(var(--head) + 56px) 0 64px}
+.top h1{font:500 clamp(40px,6vw,72px)/1.05 var(--serif);letter-spacing:-.028em;margin:14px 0}
+.top p{max-width:60ch}.top .eyebrow{color:var(--clay-soft)}
+.top select{color:var(--pine);margin-top:20px}
+main.wrap{display:grid;gap:24px;padding-top:40px;padding-bottom:64px}
+.box{background:var(--linen);border:1px solid var(--border);border-radius:26px;padding:clamp(20px,3vw,34px)}
+.box h2{font:500 30px/1.15 var(--serif);margin:0 0 12px}.box h2:not(:first-child){margin-top:28px}
+.cols{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+#txt{white-space:pre-wrap}
+input,select,textarea{padding:10px 14px;border:1px solid var(--border-strong);border-radius:12px;background:#fff;max-width:100%}
+textarea{width:100%;min-height:160px}
+main button{padding:8px 18px;margin:4px;border:0;border-radius:999px;background:var(--clay);color:#fff;font-weight:600;cursor:pointer}
+main li{margin:6px 0}
+</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script></head><body>
-<a href="index.html">Inicio</a> · <a href="acceso.html">Entrar</a>
-<p><label>Especialidad <select id="sel"></select></label></p>
-<p id="yo"></p><h1 id="h"></h1><div id="txt"></div>
+<header class="site solid"><div class="wrap nav-wrap">
+<a class="brand" href="index.html"><img src="Images/emblema.png" alt=""><span class="brand-text"><b>Synaptic Research League</b></span></a>
+<div class="head-actions"><a class="btn sm ghost" href="index.html#lineas">Volver al sitio</a><a class="btn sm" href="acceso.html">Entrar</a></div>
+</div></header>
+<div class="top"><div class="wrap"><span class="eyebrow">Línea de investigación</span><h1 id="h"></h1><p id="resumen"></p>
+<label>Especialidad <select id="sel"></select></label></div></div>
+<main class="wrap">
+<div class="cols" id="linea"><article class="box"><h2>Temas</h2><ul id="temas"></ul></article><article class="box"><h2>Método</h2><ul id="metodo"></ul></article><article class="box"><h2>Fases</h2><ul id="fases"></ul></article></div>
+<section class="box" id="sobre"><p id="yo" class="muted"></p><div id="txt"></div>
 <div id="ed" hidden><textarea id="ta" aria-label="Contenido de la página"></textarea><button id="save">Guardar contenido</button></div>
-<h2 id="hc"></h2><ul id="list"></ul>
+</section>
+<section class="box"><h2 id="hc"></h2><ul id="list"></ul>
 <form id="fc" hidden><input type="date" name="fecha" required> <input name="nombre" placeholder="Congreso" required> <input name="lugar" placeholder="Lugar"> <button>Añadir congreso</button></form>
-<section id="cg" hidden><h2>Subcoordinadores de esta especialidad</h2><ul id="subs"></ul><select id="who"></select> <button id="add">Nombrar</button></section>
-<div id="priv" hidden>
+</section>
+<section class="box" id="cg" hidden><h2>Subcoordinadores de esta especialidad</h2><ul id="subs"></ul><select id="who"></select> <button id="add">Nombrar</button></section>
+<div class="box" id="priv" hidden>
 <h2>Publicaciones</h2><ul id="pubs"></ul><form id="fp"><input name="t" placeholder="Título" required> <input name="a" placeholder="Autores"> <input name="v" placeholder="Revista o congreso"> <button>Publicar</button></form>
 <h2>Manuscritos y documentos</h2><ul id="docs"></ul><form id="fd"><input name="titulo" placeholder="Título" required> <input type="file" name="file" required> <button>Subir</button></form>
 <h2>Mis fechas</h2><ul id="dates"></ul><form id="ff"><input type="date" name="fecha" required> <input name="nombre" placeholder="Actividad" required> <button>Añadir fecha</button></form>
 <h2>Miembros por aprobar</h2><ul id="pend"></ul></div>
 <p><a href="investigacion.html#equipo">Cambiar cargos (Equipo y permisos)</a></p>
 <p id="msg" role="status"></p>
+</main>
+<script>
+const LINEAS={"Gastroenterología": {"summary": "Enfermedades digestivas, hepáticas y pancreáticas, con énfasis en los problemas frecuentes de la práctica local.", "topics": ["Enfermedad hepática grasa metabólica", "Helicobacter pylori", "Hemorragia digestiva", "Enfermedad inflamatoria intestinal"], "method": ["Revisión sistemática y metaanálisis", "Cohorte retrospectiva", "Serie de casos"], "phases": [["Exploración", "Pregunta clínica y revisión de alcance"], ["Desarrollo", "Protocolo, datos y primer borrador"], ["Publicación", "Envío, pares y difusión"]]}, "Cardiología": {"summary": "Insuficiencia cardíaca, prevención y riesgo cardiovascular en poblaciones latinas.", "topics": ["Insuficiencia cardíaca", "Hipertensión pulmonar", "Cardio-oncología", "Prevención secundaria"], "method": ["Revisión sistemática y metaanálisis", "Análisis de cohortes clínicas", "Registro prospectivo de datos"], "phases": [["Exploración", "Pregunta clínica y revisión de alcance"], ["Desarrollo", "Protocolo, datos y primer borrador"], ["Publicación", "Envío, pares y difusión"]]}, "Infectología": {"summary": "Endocarditis, bacteriemia persistente e infecciones asociadas a dispositivos cardiovasculares.", "topics": ["Endocarditis con hemocultivos negativos", "Bacteriemia enterocócica persistente", "Infecciones de dispositivos", "Uso racional de antimicrobianos"], "method": ["Serie de casos", "Cohorte retrospectiva", "Revisión sistemática"], "phases": [["Exploración", "Del caso clínico a la pregunta"], ["Desarrollo", "Recolección y análisis microbiológico"], ["Publicación", "Manuscrito y revisión por pares"]]}, "Oncología": {"summary": "Cardio-oncología, toxicidad cardiovascular y supervivencia en pacientes oncológicos.", "topics": ["Cardio-oncología", "Toxicidad cardiovascular", "Tamizaje y seguimiento", "Supervivencia y calidad de vida"], "method": ["Cohorte retrospectiva", "Revisión sistemática", "Serie de casos"], "phases": [["Exploración", "Pregunta y revisión de literatura"], ["Desarrollo", "Datos, sesgo y análisis"], ["Publicación", "Revista, envío y difusión"]]}, "Cirugía General": {"summary": "Desenlaces perioperatorios, infección de sitio quirúrgico y recuperación en cirugía abdominal.", "topics": ["Infección de sitio quirúrgico", "Recuperación acelerada", "Complicaciones perioperatorias", "Cirugía de mínima invasión"], "method": ["Cohorte retrospectiva", "Serie de casos", "Revisión sistemática"], "phases": [["Exploración", "Problema quirúrgico y pregunta"], ["Desarrollo", "Datos perioperatorios y análisis"], ["Publicación", "Manuscrito y difusión"]]}, "Cirugía Pediátrica": {"summary": "Malformaciones congénitas, cirugía neonatal y seguimiento del paciente pediátrico operado.", "topics": ["Malformaciones congénitas", "Cirugía neonatal", "Seguimiento posoperatorio", "Anestesia pediátrica"], "method": ["Serie de casos", "Cohorte retrospectiva", "Revisión sistemática"], "phases": [["Exploración", "Necesidad quirúrgica pediátrica"], ["Desarrollo", "Registro y análisis de desenlaces"], ["Publicación", "Manuscrito y difusión"]]}, "Hematología": {"summary": "Anemias, trombosis y trastornos hematológicos en poblaciones del Caribe.", "topics": ["Anemia ferropénica", "Trombosis venosa", "Hemoglobinopatías", "Transfusión y seguridad"], "method": ["Serie de casos", "Cohorte retrospectiva", "Revisión sistemática"], "phases": [["Exploración", "Problema hematológico y pregunta"], ["Desarrollo", "Laboratorio y análisis clínico"], ["Publicación", "Manuscrito y revisión"]]}, "Psiquiatría": {"summary": "Salud mental en estudiantes, depresión y adherencia al tratamiento.", "topics": ["Depresión y ansiedad", "Salud mental estudiantil", "Adherencia terapéutica", "Tamizaje comunitario"], "method": ["Cohorte retrospectiva", "Serie de casos", "Revisión sistemática"], "phases": [["Exploración", "Problema de salud mental"], ["Desarrollo", "Instrumentos y análisis"], ["Publicación", "Manuscrito y difusión"]]}, "Traumatología y Ortopedia": {"summary": "Fracturas, rehabilitación y desenlaces funcionales en trauma musculoesquelético.", "topics": ["Fracturas de cadera", "Rehabilitación funcional", "Trauma deportivo", "Complicaciones de implantes"], "method": ["Cohorte retrospectiva", "Serie de casos", "Revisión sistemática"], "phases": [["Exploración", "Problema funcional y pregunta"], ["Desarrollo", "Datos y escalas de desenlace"], ["Publicación", "Manuscrito y difusión"]]}, "Ginecología y Obstetricia": {"summary": "Preeclampsia, salud materna y desenlaces obstétricos en la región.", "topics": ["Preeclampsia", "Mortalidad materna", "Control prenatal", "Salud sexual y reproductiva"], "method": ["Cohorte retrospectiva", "Serie de casos", "Revisión sistemática"], "phases": [["Exploración", "Problema materno y pregunta"], ["Desarrollo", "Registro prenatal y análisis"], ["Publicación", "Manuscrito y difusión"]]}, "Endocrinología": {"summary": "Diabetes, obesidad y trastornos tiroideos en atención primaria.", "topics": ["Diabetes tipo 2", "Obesidad y síndrome metabólico", "Hipotiroidismo", "Educación terapéutica"], "method": ["Cohorte retrospectiva", "Serie de casos", "Revisión sistemática"], "phases": [["Exploración", "Problema metabólico y pregunta"], ["Desarrollo", "Datos clínicos y análisis"], ["Publicación", "Manuscrito y revisión"]]}, "Otorrinolaringología": {"summary": "Hipoacusia, rinosinusitis crónica y patología de vía aérea superior.", "topics": ["Hipoacusia", "Rinosinusitis crónica", "Adenoides y amígdalas", "Vértigo periférico"], "method": ["Revisión sistemática", "Serie de casos", "Cohorte retrospectiva"], "phases": [["Exploración", "Síntoma y pregunta clínica"], ["Desarrollo", "Pruebas funcionales y análisis"], ["Publicación", "Manuscrito y difusión"]]}, "Nefrología": {"summary": "Enfermedad renal crónica, diálisis y complicaciones metabólicas.", "topics": ["Enfermedad renal crónica", "Diálisis y acceso vascular", "Lesión renal aguda", "Trasplante renal"], "method": ["Cohorte retrospectiva", "Serie de casos", "Revisión sistemática"], "phases": [["Exploración", "Problema renal y pregunta"], ["Desarrollo", "Laboratorio y seguimiento"], ["Publicación", "Manuscrito y difusión"]]}, "Neurociencias": {"summary": "Deterioro cognitivo, sueño y rehabilitación neurológica en población adulta.", "topics": ["Deterioro cognitivo", "Sueño y cognición", "Rehabilitación neurológica", "Neuroimagen clínica"], "method": ["Cohorte retrospectiva", "Serie de casos", "Revisión sistemática"], "phases": [["Exploración", "Fenotipo y pregunta de investigación"], ["Desarrollo", "Medición y análisis longitudinal"], ["Publicación", "Manuscrito y revisión"]]}, "Pediatría": {"summary": "Asma, obesidad infantil y salud mental adolescente en centros escolares y clínicas.", "topics": ["Asma y obesidad infantil", "Salud mental adolescente", "Vacunación", "Desarrollo temprano"], "method": ["Cohorte retrospectiva", "Serie de casos", "Revisión sistemática"], "phases": [["Exploración", "Necesidad pediátrica y contexto"], ["Desarrollo", "Instrumentos y trabajo de campo"], ["Publicación", "Análisis, manuscrito y difusión"]]}};
+</script>
 <script>
 const sb=supabase.createClient('https://ncikqsyqyivdmtvtpidn.supabase.co','sb_publishable_Esscr4NHrxRf1Hq0vulvzw_7VoVd5AV');
 const ESP=['Cardiología','Gastroenterología','Cirugía General','Cirugía Pediátrica','Hematología','Psiquiatría','Traumatología y Ortopedia','Ginecología y Obstetricia','Oncología','Endocrinología','Otorrinolaringología','Nefrología','Infectología','Neurociencias','Pediatría'];
@@ -73,6 +102,12 @@ async function cargos(){
     else if(u.rol==='estudiante'||u.rol==='especialidad')$('who').add(new Option(n+(u.especialidad?' ('+u.especialidad+')':''),u.id));});
   $('add').onclick=()=>$('who').value&&set($('who').value,'especialidad');
 }
+function cabecera(){
+  $('h').textContent=E;
+  document.title=E+' · Synaptic Research League';
+  const L=LINEAS[E]; $('linea').hidden=!L;
+  if(L){$('resumen').textContent=L.summary;L.topics.forEach(t=>li('temas',t));L.method.forEach(t=>li('metodo',t));L.phases.forEach(f=>li('fases',f.join(': ')));}
+}
 (async()=>{
   const {data:{session}}=await sb.auth.getSession();
   if(session){
@@ -84,7 +119,7 @@ async function cargos(){
     $('ed').hidden=$('fc').hidden=!edit;
     if(level){cargos();panel();}
   }
-  $('h').textContent=E;
+  cabecera();
   load();
 })();
 $('save').onclick=async()=>{if(check(await sb.from('especialidad_paginas').upsert({slug:E,contenido:$('ta').value})))load();};
