@@ -69,6 +69,12 @@ nav a.on{color:var(--navy);border-bottom-color:var(--cyan);font-weight:600}
 .user-tx b{font-size:12.5px}.user-tx small{font-size:11px;color:var(--mut)}
 .hub{font-size:13px;font-weight:600;color:var(--accent);text-decoration:none;border:1px solid var(--line);padding:7px 10px;border-radius:4px;white-space:nowrap}
 .hub:hover{background:var(--soft);border-color:var(--blue)}
+.mode-switch{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--line);border-radius:99px;background:var(--soft)}
+.mode-switch button,.mode-switch a{border:0;background:none;border-radius:99px;padding:5px 11px;font-size:11.5px;font-weight:600;color:var(--mut);cursor:pointer;white-space:nowrap;text-decoration:none;line-height:1.2}
+.mode-switch button:hover,.mode-switch a:hover{color:var(--navy)}
+.mode-switch button.on,.mode-switch a.on{background:var(--navy);color:#fff}
+.proj.is-esp{border-top:3px solid var(--esp-c,var(--accent));background:radial-gradient(65% 55% at 95% 0%,color-mix(in srgb,var(--esp-c,var(--accent)) 10%,transparent),transparent 70%),#fff}
+.proj.is-esp .tag{background:color-mix(in srgb,var(--esp-c,var(--accent)) 16%,#fff);border-color:color-mix(in srgb,var(--esp-c,var(--accent)) 55%,#fff);color:var(--navy)}
 .au-picker{display:grid;gap:8px;margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#f8fbfc}
 .au-search{width:100%;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;font-size:12.5px;color:var(--ink)}
 .au-search:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(10,123,148,.12)}
@@ -487,7 +493,10 @@ dialog::backdrop{background:rgba(14,40,58,.45)}
     </div>
     <div class="bar-actions">
       <span class="user-chip"><span class="avatar" id="userAv" aria-hidden="true">··</span><span class="user-tx"><b id="userName">Miembro</b><small id="userRole">Miembro de la liga</small></span></span>
-      <a class="hub" href="portal.html">Portal de miembros</a>
+      <div class="mode-switch" role="group" aria-label="Cambiar vista">
+        <button type="button" class="on" aria-pressed="true">Admin</button>
+        <a href="portal.html">Portal</a>
+      </div>
       <button type="button" class="btn ghost sm" data-logout>Salir</button>
     </div>
   </div>
@@ -587,6 +596,7 @@ const FASES=['Preparación','Borrador','Rev. interna','Enviado','Pares','Aceptad
 /* ===== Datos del repositorio ===== */
 const AU=[];
 const ESPS=['Cardiología','Gastroenterología','Cirugía General','Cirugía Pediátrica','Hematología','Psiquiatría','Traumatología y Ortopedia','Ginecología y Obstetricia','Oncología','Endocrinología','Otorrinolaringología','Nefrología','Infectología','Neurociencias','Pediatría'];
+const ESP_C={'Cardiología':'#ff6b76','Gastroenterología':'#f2a33c','Cirugía General':'#4fd1a5','Cirugía Pediátrica':'#7c8cff','Hematología':'#e5487a','Psiquiatría':'#a78bfa','Traumatología y Ortopedia':'#d9b38c','Ginecología y Obstetricia':'#f48fc8','Oncología':'#c77dff','Endocrinología':'#e8d44d','Otorrinolaringología':'#3fc1b0','Nefrología':'#5b9dff','Infectología':'#9ccc4f','Neurociencias':'#3cc3dc','Pediatría':'#ff9466'};
 const P=ESPS.map(e=>[e,e,'Por asignar',[],'Disponible',0]);
 const LINEAS=ESPS.slice();
 const projName=a=>a.esp||(P[a.p]?P[a.p][0]:'Sin proyecto');
@@ -1115,21 +1125,21 @@ function vManuscritos(){
 function vProyectos(){
   const list=SUB?P.map((p,i)=>[p,i]).filter(([p])=>p[0]===SUB):P.map((p,i)=>[p,i]);
   const cards=list.map(([p,i])=>{
-    const esp=p[0], st=projStats(i);
+    const esp=p[0], st=projStats(i), col=ESP_C[esp]||'#0894ad';
     const recent=st.arts.slice().sort((a,b)=>last(b).d.localeCompare(last(a).d)).slice(0,3);
     const coords=TEAM.filter(t=>t.tipo==='especialidad'&&t.esp===esp).map(t=>t.nombre);
     const autores=[...new Set([...coords,...st.arts.flatMap(a=>a.au||[])])];
     const maxPh=st.arts.length?Math.max(...st.arts.map(a=>ST[a.st]?ST[a.st].ph:0)):0;
     const pct=st.arts.length?Math.round(((maxPh+1)/7)*100):0;
     const etapa=st.publ?'Publicado':st.acc?'Aceptado':st.sent?'En revisión':st.prep?'En preparación':'Sin manuscritos activos';
-    return `<article class="proj">
+    return `<article class="proj is-esp" style="--esp-c:${col}">
       <div class="proj-top"><span class="tag">${esc(esp)}</span><span class="team">${autores.length} investigadores</span></div>
       <h3>${esc(esp)}</h3>
       <div class="proj-meta">
         <span>Coordinación: <b>${esc(coords.length?coords.join(', '):'Por asignar')}</b></span>
         <span>Etapa actual: <b>${esc(etapa)}</b></span>
       </div>
-      <div><div class="proj-l"><span>Avance de la línea</span><b>${pct}%</b></div>${pbar(pct,'var(--accent)')}</div>
+      <div><div class="proj-l"><span>Avance de la línea</span><b>${pct}%</b></div>${pbar(pct,col)}</div>
       <div class="proj-stats">
         <div><b>${st.total}</b><span>manuscritos</span></div>
         <div><b>${st.publ}</b><span>publicados</span></div>
@@ -1601,27 +1611,19 @@ function drawerHtml(a){
     <dt>DOI</dt><dd>${a.doi?`<a class="linkish" href="https://doi.org/${encodeURI(a.doi)}" target="_blank" rel="noopener">${esc(a.doi)}</a>`:'Pendiente'}</dd>
     <dt>Última actualización</dt><dd>${fmt(last(a).d)} · ${rel(last(a).d)}</dd>
   </dl>
-  <div class="dr-sec">
-    <h3>Actualizar estado</h3>
-    <p class="sm mut" style="margin-top:4px">El cambio se añade al historial y conserva los documentos ya cargados.</p>
-    <form class="dr-form" id="stf">
+  <form class="dr-form" id="drawerForm">
+    <div class="dr-sec">
+      <h3>Actualizar estado</h3>
+      <p class="sm mut" style="margin-top:4px">El cambio se añade al historial y conserva los documentos ya cargados.</p>
       <label class="fld" for="ss">Nuevo estado</label>
       <select id="ss" name="st">${opts(KEYS.map(k=>[k,ST[k].n]),a.st)}</select>
       <div class="row2">
         <input type="date" name="d" value="${HOY}" aria-label="Fecha del cambio">
         <input type="text" name="n" placeholder="Nota del cambio (opcional)" aria-label="Nota del cambio">
       </div>
-      <div><button class="btn" type="submit">${ic('check')}Guardar cambio de estado</button></div>
-    </form>
-  </div>
-  <div class="dr-sec">
-    <h3>Documentos (${a.x.length})</h3>
-    ${docsHtml(a)}
-    <label class="upload">${ic('upload')} Añadir documentos<input type="file" multiple data-upload accept=".pdf,.doc,.docx,.xlsx,.csv,.zip,.png,.jpg,.jpeg"></label>
-  </div>
-  <div class="dr-sec">
-    <h3>Datos del manuscrito</h3>
-    <form class="dr-form" id="mf">
+    </div>
+    <div class="dr-sec">
+      <h3>Datos del manuscrito</h3>
       <label class="fld" for="mau">Autores y colaboradores</label>
       <input id="mau" name="au" type="text" value="${esc(a.au.join(', '))}" placeholder="Selecciona miembros de la liga o escribe autores separados por comas">
       ${authorPickerHtml('mau', a.au.join(', '))}
@@ -1632,8 +1634,15 @@ function drawerHtml(a){
         <select name="p" aria-label="Proyecto">${opts([['-1','Sin proyecto'],...P.map((p,i)=>[i,p[0]])],a.esp?ESPS.indexOf(a.esp):a.p)}</select>
       </div>
       ${SUB?'':`<select name="esp" aria-label="Especialidad">${opts([['','Sin especialidad'],...ESPS.map(e=>[e,e])],a.esp||'')}</select>`}
-      <div><button class="btn l" type="submit">Guardar datos</button></div>
-    </form>
+    </div>
+    <div class="dr-sec" style="padding-top:14px;border-top:0">
+      <button class="btn" type="submit">${ic('check')}Guardar cambios</button>
+    </div>
+  </form>
+  <div class="dr-sec">
+    <h3>Documentos (${a.x.length})</h3>
+    ${docsHtml(a)}
+    <label class="upload">${ic('upload')} Añadir documentos<input type="file" multiple data-upload accept=".pdf,.doc,.docx,.xlsx,.csv,.zip,.png,.jpg,.jpeg"></label>
   </div>
   <div class="dr-sec">
     <h3>Historial editorial</h3>
@@ -1917,33 +1926,25 @@ document.addEventListener('submit',async e=>{
     toast(url?'Formulario de Google guardado':'Formulario eliminado');
     return;
   }
-  if(form.id==='stf'){
-    e.preventDefault();
-    if(!requireAdmin('Solo administradores pueden actualizar estados.'))return;
-    const a=byId(openId);if(!a)return;
-    const fd=new FormData(form);
-    const st=String(fd.get('st')||a.st);
-    const d=String(fd.get('d')||HOY);
-    const n=String(fd.get('n')||'').trim()||ST[st].note;
-    if(st===a.st&&d===last(a).d&&!(st==='publ'&&!a.pubId)){toast('No hay cambios que guardar.');return;}
-    a.h.push({s:st,d,n});
-    a.h.sort((p,q)=>p.d.localeCompare(q.d));
-    a.st=st;
-    if(!a.doi&&ACC.includes(st))a.doi='10.5555/srl.2026.'+(100+a.id);
-    save();render();openDrawer(a.id);
-    toast('Estado actualizado: '+ST[st].n);
-    if(st==='publ')publicar(a);else despublicar(a);
-    return;
-  }
-  if(form.id==='mf'){
+  if(form.id==='drawerForm'){
     e.preventDefault();
     if(!requireAdmin('Solo administradores pueden editar manuscritos.'))return;
     const a=byId(openId);if(!a)return;
     const fd=new FormData(form);
+    const prevSt=a.st;
+    const st=String(fd.get('st')||a.st);
+    const d=String(fd.get('d')||HOY);
+    const n=String(fd.get('n')||'').trim()||ST[st].note;
+    if(st!==a.st||d!==last(a).d){
+      a.h.push({s:st,d,n});
+      a.h.sort((p,q)=>p.d.localeCompare(q.d));
+      a.st=st;
+    }
     const auVal=String(fd.get('au')||'').split(',').map(s=>s.trim()).filter(Boolean);
     if(auVal.length)a.au=auVal;
     a.j=String(fd.get('j')||'').trim()||'Por definir';
     a.doi=String(fd.get('doi')||'').trim();
+    if(!a.doi&&ACC.includes(st))a.doi='10.5555/srl.2026.'+(100+a.id);
     const pi=parseInt(fd.get('p'),10);
     a.p=P[pi]?pi:-1;
     if(!SUB){
@@ -1951,8 +1952,8 @@ document.addEventListener('submit',async e=>{
       a.esp=espSel||(P[a.p]?P[a.p][0]:'');
     }
     save();render();openDrawer(a.id);
-    toast('Datos del manuscrito guardados');
-    if(a.st==='publ'&&a.pubId)publicar(a);
+    toast('Cambios del manuscrito guardados');
+    if(st==='publ')publicar(a);else if(prevSt==='publ')despublicar(a);
     return;
   }
   if(form.id==='pubf'){

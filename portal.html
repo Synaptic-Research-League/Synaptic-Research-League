@@ -51,12 +51,11 @@
 .ekg-top .pulse-dot{width:6px;height:6px;border-radius:50%;background:var(--clay);box-shadow:0 0 0 4px rgba(10,123,148,.24)}
 .ecg{display:block;width:100%;height:96px;overflow:visible;margin-top:8px}
 .ecg path{fill:none;stroke:rgba(251,252,253,.72);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:1;animation:trace 2.8s cubic-bezier(.4,0,.2,1) .3s forwards}
-.ecg .scan{stroke:var(--clay);stroke-width:2.4;stroke-dasharray:58 980;stroke-dashoffset:1038;animation:sweep 7s linear 3.2s infinite}
+.ecg .scan{stroke:var(--clay);stroke-width:2.4;stroke-dasharray:65 1000;stroke-dashoffset:1065;animation:sweep 7s linear 3.2s infinite}
 @keyframes trace{to{stroke-dashoffset:0}}
-@keyframes sweep{to{stroke-dashoffset:-58}}
+@keyframes sweep{from{stroke-dashoffset:1065}to{stroke-dashoffset:-65}}
 .ekg-labels{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:6px}
-.ekg-labels span{display:inline-flex;align-items:center;gap:7px;font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(251,252,253,.5)}
-.ekg-labels span::before{content:"";width:4px;height:4px;border-radius:50%;background:rgba(251,252,253,.4);flex:none}
+.ekg-labels span{display:inline-flex;align-items:center;font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(251,252,253,.5)}
 .ekg-labels span:last-child{justify-content:flex-end}
 
 /* Secciones */
@@ -81,7 +80,7 @@
 .status-pill[aria-pressed="true"]{background:var(--pine);border-color:var(--pine);color:var(--oat)}
 .pub-filters{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:2px}
 .pub-filters label{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(14,40,58,.5)}
-.pub-filters select{min-height:44px;padding:0 34px 0 13px;border:1px solid var(--border-strong);border-radius:10px;background:var(--linen);font-size:13.5px;color:var(--pine);cursor:pointer}
+.pub-filters select{appearance:none;-webkit-appearance:none;min-height:44px;padding:0 38px 0 14px;border:1px solid var(--border-strong);border-radius:10px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%230a1c2a' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center,var(--linen);font-size:13.5px;line-height:1.2;color:var(--pine);cursor:pointer}
 .pub-filters select:focus{outline:none;border-color:var(--clay);box-shadow:0 0 0 3px rgba(10,123,148,.14)}
 .clear-btn{min-height:44px;padding:0 16px;border:1px solid transparent;border-radius:999px;background:none;font-size:13px;font-weight:600;color:var(--clay-deep);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .clear-btn:hover{color:var(--clay)}
@@ -307,10 +306,10 @@
         </div>
         <svg class="ecg" viewBox="0 0 1000 110" preserveAspectRatio="none">
           <path pathLength="1" d="M0 62 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18"/>
-          <path class="scan" d="M0 62 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18"/>
+          <path class="scan" pathLength="1000" d="M0 62 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18 h46 q6 -10 12 0 h16 l4 8 l6 -54 l6 62 l4 -16 h12 q9 -18 18 0 h18"/>
         </svg>
         <div class="ekg-labels">
-          <span>Publicado</span>
+          <span>Enviado</span>
           <span style="justify-content:center">Aceptado</span>
           <span>Congreso</span>
         </div>
