@@ -847,6 +847,11 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
 @media(max-width:1020px){.hero .hero-frame::after{background:linear-gradient(180deg,rgba(243,247,248,.95) 0%,rgba(243,247,248,.9) 55%,rgba(243,247,248,.7) 100%)}}
 .nav-item:not(.open) .dd,.profile:not(.open) .dd{transition:none}
 .dd{z-index:70}
+.journey li>a{display:flex;flex-direction:inherit;align-items:flex-start;gap:14px;width:100%;padding:8px;margin:-8px;border-radius:16px;text-decoration:none;position:relative;transition:background-color .2s,transform .2s}
+.journey li>a:hover{background:var(--clay-soft);transform:translateY(-3px)}
+.journey li>a:hover .jn{background:var(--clay);color:#fff}
+.journey b::after{content:" \2192";color:var(--clay)}
+body.editing .hero .hero-card{pointer-events:auto}
 @media(max-width:900px){.hero{min-height:0;display:block}.hero-grid{min-height:calc(100svh - var(--head))}.journey::before{display:none}.journey li{flex-direction:row}.hero h1{max-width:12ch}}
 @media(prefers-reduced-motion:reduce){.site::after{animation:none;transform:scaleX(0)}}
 </style>
@@ -1039,10 +1044,10 @@ body{font-feature-settings:"ss01","kern";letter-spacing:-.003em}
     <div class="journey-wrap">
       <div class="wrap">
         <ol class="journey" aria-label="C&#243;mo se trabaja en la liga">
-          <li><span class="jn">01</span><span><b>Pregunta</b><small>Elige un vac&#237;o cl&#237;nico real y s&#250;belo a alguna convocatoria cuando est&#233; abierta.</small></span></li>
-          <li><span class="jn">02</span><span><b>Protocolo</b><small>M&#233;todo, &#233;tica y plan de an&#225;lisis antes de escribir.</small></span></li>
-          <li><span class="jn">03</span><span><b>An&#225;lisis</b><small>Datos, figuras y revisi&#243;n interna con el equipo.</small></span></li>
-          <li><span class="jn">04</span><span><b>Publicaci&#243;n</b><small>Elecci&#243;n de revista, env&#237;o y respuesta a revisores.</small></span></li>
+          <li><a href="#lineas"><span class="jn">01</span><span><b>Pregunta</b><small>Elige un vac&#237;o cl&#237;nico real y s&#250;belo a alguna convocatoria cuando est&#233; abierta.</small></span></a></li>
+          <li><a href="#rutas"><span class="jn">02</span><span><b>Protocolo</b><small>M&#233;todo, &#233;tica y plan de an&#225;lisis antes de escribir.</small></span></a></li>
+          <li><a href="#mentoria"><span class="jn">03</span><span><b>An&#225;lisis</b><small>Datos, figuras y revisi&#243;n interna con el equipo.</small></span></a></li>
+          <li><a href="#publicaciones"><span class="jn">04</span><span><b>Publicaci&#243;n</b><small>Elecci&#243;n de revista, env&#237;o y respuesta a revisores.</small></span></a></li>
         </ol>
       </div>
     </div>

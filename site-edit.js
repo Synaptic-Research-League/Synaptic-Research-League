@@ -16,6 +16,8 @@
     'footer .foot-statement p','footer .foot-brand p','footer .foot-col h3','footer .foot-col li',
     'footer .foot-legal span','header .nav-link','header .nav-btn'
   ].join(',');
+  /* Añadidos después: van aparte para no correr las claves antiguas (t0, t1…) */
+  var NEW_SEL='main .hc-label,main .hc-big,main .hc-sub,main .journey b,main .journey small';
   var IMG_SEL='main img, main .person-photo, main .f-photo';
 
   var data={text:{},images:{},blocks:{}};
@@ -36,7 +38,7 @@
   function writeLocal(){
     try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){}
   }
-  function textEls(){ return [].slice.call(document.querySelectorAll(TEXT_SEL)); }
+  function textEls(){ return [].slice.call(document.querySelectorAll(TEXT_SEL+','+NEW_SEL)); }
   function imgEls(){ return [].slice.call(document.querySelectorAll(IMG_SEL)); }
   function safeImage(v){
     return typeof v==='string'&&(/^data:image\//i.test(v)||/^https:\/\//i.test(v))?v:'';
@@ -76,9 +78,11 @@
   }
   function apply(){
     applyBlocks();
-    textEls().forEach(function(el,i){
+    var old=0;
+    textEls().forEach(function(el){
       var k = pathKey(el,'t');
       var v = data.text[k];
+      var i = el.matches(NEW_SEL) ? -1 : old++;
       if(typeof v!=='string') v = data.text['t'+i]; // compat con claves antiguas
       if(typeof v==='string') el.innerHTML=sanitize(v);
     });
@@ -300,6 +304,8 @@
         if(input){ input.value=''; input.click(); }
       });
     });
+    /* en modo edición, un clic edita el texto en vez de navegar */
+    document.addEventListener('click',function(ev){ if(ev.target.closest&&ev.target.closest('.journey a')) ev.preventDefault(); },true);
     setupTagEditors();
     setupMovableCards();
     var bar=document.getElementById('srlEditBar');
