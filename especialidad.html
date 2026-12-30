@@ -100,6 +100,24 @@ main li{margin:6px 0}
 #histEsp{position:fixed;left:16px;bottom:68px;z-index:51;width:min(360px,calc(100vw - 32px));padding:14px;background:#fff;color:#0a1c2a;border:1px solid var(--border-strong);border-radius:14px;box-shadow:0 18px 50px rgba(10,28,42,.25);font:500 13px/1.4 var(--sans)}
 #histEsp .h-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px;border:1px solid var(--border);border-radius:10px;background:#f8fbfc}
 #histEsp .h-list{display:grid;gap:6px;max-height:220px;overflow:auto;margin-top:8px}
+.mentor-band{position:relative;width:100vw;margin-left:calc(50% - 50vw);margin-top:34px;border-radius:0;background:linear-gradient(135deg,#0a1c2a 0%,color-mix(in srgb,var(--c,var(--clay)) 34%,#0a1c2a) 100%);color:#fbfcfd;overflow:hidden}
+.mentor-grid{display:grid;grid-template-columns:1.05fr .95fr;min-height:460px;align-items:stretch}
+.mentor-copy{padding:clamp(40px,6vw,74px) clamp(24px,5vw,64px);display:flex;flex-direction:column;justify-content:center;gap:14px;max-width:660px;justify-self:end}
+.mentor-tag{display:inline-flex;align-items:center;width:fit-content;padding:5px 14px;border-radius:999px;background:color-mix(in srgb,var(--c,var(--clay)) 28%,transparent);border:1px solid color-mix(in srgb,var(--c,var(--clay)) 60%,#fff);color:#fff;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.mentor-copy h2{font:600 clamp(28px,3.6vw,42px)/1.1 var(--serif);margin:4px 0 0;color:#fff}
+.mentor-lead{margin:0;font-size:15.5px;line-height:1.7;color:rgba(251,252,253,.8)}
+.mentor-rules{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:10px}
+.mentor-rules li{display:flex;align-items:flex-start;gap:11px;font-size:14px;line-height:1.5;color:rgba(251,252,253,.88)}
+.mentor-rules .m-ic{flex:none;width:22px;height:22px;border-radius:50%;background:var(--c,var(--clay));color:#0a1c2a;display:grid;place-items:center;margin-top:2px}
+.mentor-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}
+.mentor-btn{display:inline-flex;align-items:center;gap:9px;min-height:46px;padding:0 22px;border-radius:999px;background:var(--c,var(--clay));color:#0a1c2a;font-weight:700;font-size:14px;text-decoration:none;transition:transform .16s ease,filter .16s ease}
+.mentor-btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.mentor-media{position:relative;min-height:340px;background:color-mix(in srgb,var(--c,var(--clay)) 24%,#102b3d) center/cover no-repeat;display:grid;place-items:center;border-radius:0}
+.mentor-media .m-ph{font-family:var(--serif);font-size:clamp(34px,5vw,56px);color:rgba(251,252,253,.28);letter-spacing:.04em;text-align:center;padding:20px}
+.mentor-media.has-img .m-ph{display:none}
+.mentor-img-btn{position:absolute;right:18px;bottom:18px;z-index:2;display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border-radius:999px;background:rgba(10,28,42,.84);color:#fff;border:1px solid rgba(251,252,253,.35);font:600 12.5px var(--sans);cursor:pointer}
+.mentor-img-btn[hidden]{display:none!important}
+@media (max-width:860px){.mentor-grid{grid-template-columns:1fr}.mentor-copy{justify-self:stretch;max-width:none}.mentor-media{min-height:280px}}
 [contenteditable="true"]{outline:2px dashed var(--c);outline-offset:2px}
 </style></head><body>
 <header class="site solid"><div class="wrap nav-wrap">
@@ -116,7 +134,29 @@ main li{margin:6px 0}
 <section class="box"><h2 id="hc"></h2><ul id="list"></ul>
 <form id="fc" hidden><input type="date" name="fecha" required> <input name="nombre" placeholder="Congreso" required> <input name="lugar" placeholder="Lugar"> <button>Añadir congreso</button></form>
 </section>
-<section class="box" id="coord"><div class="coord-head"><span class="pestana">Coordinación</span><button type="button" id="addCardTop" hidden>+ Añadir tarjeta</button></div><div id="cards"></div></section>
+<section class="mentor-band" id="mentor">
+  <div class="mentor-grid">
+    <div class="mentor-copy">
+      <span class="mentor-tag">Mentor de especialidad</span>
+      <h2 id="mNombre">Dr. / Mentor por asignar</h2>
+      <p class="mentor-lead" id="mBio">Acompaña metodológicamente los proyectos de la especialidad, revisa protocolos y orienta cada envío editorial.</p>
+      <ul class="mentor-rules" id="mRules">
+        <li><span class="m-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></span><span id="mR1">Asesoría clínica y revisión del diseño metodológico.</span></li>
+        <li><span class="m-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></span><span id="mR2">Retroalimentación continua del manuscrito y respuesta a revisores.</span></li>
+        <li><span class="m-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></span><span id="mR3">Mentoría directa junto con la coordinación de la línea.</span></li>
+      </ul>
+      <div class="mentor-actions">
+        <a class="mentor-btn" id="mBtn" href="persona.html?id=mentor-cardiologia"><span id="mBtnTxt">Perfil del Dr.</span> <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+      </div>
+    </div>
+    <div class="mentor-media" id="mMedia">
+      <span class="m-ph" id="mPh">Mentor</span>
+      <button type="button" class="mentor-img-btn" id="mImgBtn" hidden>Cambiar imagen</button>
+      <input type="file" id="mImgInput" accept="image/*" hidden>
+    </div>
+  </div>
+</section>
+<section class="box" id="coord" style="margin-top:34px"><div class="coord-head"><span class="pestana">Coordinación</span><button type="button" id="addCardTop" hidden>+ Añadir tarjeta</button></div><div id="cards"></div></section>
 <div id="histEsp" hidden></div>
 <div id="barra" hidden><button id="modo">Modo editor</button><span id="acciones" hidden> <button id="nueva">Añadir tarjeta</button> <button id="guardar">Guardar y publicar</button> <button id="historial">Historial (24h)</button> <button id="restablecer">Restablecer página</button></span></div>
 <section class="box" id="cg" hidden><h2>Subcoordinadores de esta especialidad</h2><ul id="subs"></ul><select id="who"></select> <button id="add">Nombrar</button></section>
@@ -360,9 +400,52 @@ let pagina={cards:[],textos:{}}, editando=false;
 const textos=()=>[['resumen',$('resumen')],...['temas','metodo','fases'].flatMap(id=>[...$(id).children].map((el,i)=>[id+i,el]))];
 function el(tag,cls,texto){const e=document.createElement(tag);if(cls)e.className=cls;if(texto!==undefined)e.textContent=texto;return e;}
 const nuevaTarjeta=()=>({nombre:'Por asignar',rol:'Subcoordinación de '+E,bio:'Coordina la línea de '+E+' y acompaña a sus miembros.',tags:[E],foto:''});
+const mentorSlug=()=>'mentor-'+E.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const defaultMentor=()=>({
+  nombre:'Dr. / Mentor por asignar',
+  bio:'Acompaña metodológicamente los proyectos de '+E+', revisa protocolos y orienta cada envío editorial.',
+  r1:'Asesoría clínica y revisión del diseño metodológico.',
+  r2:'Retroalimentación continua del manuscrito y respuesta a revisores.',
+  r3:'Mentoría directa junto con la coordinación de '+E+'.',
+  btn:'Perfil del Dr.',
+  foto:''
+});
 const fotoSegura=v=>/^data:image\/(jpeg|png|webp);base64,[a-z0-9+\/=]+$/i.test(v||'')?v:'';
+function pintarMentor(){
+  const color=document.querySelector('.top').style.getPropertyValue('--c');
+  $('mentor').style.setProperty('--c',color);
+  const m=pagina.mentor||defaultMentor();
+  pagina.mentor=m;
+  const map=[['mNombre','nombre'],['mBio','bio'],['mR1','r1'],['mR2','r2'],['mR3','r3'],['mBtnTxt','btn']];
+  map.forEach(([id,k])=>{
+    const node=$(id); if(!node)return;
+    node.textContent=m[k]||'';
+    node.contentEditable=editando;
+    node.oninput=()=>m[k]=node.textContent;
+  });
+  $('mBtn').href='persona.html?id='+mentorSlug();
+  $('mBtn').onclick=ev=>{if(editando)ev.preventDefault();};
+  const mm=$('mMedia'), f=fotoSegura(m.foto);
+  if(f){mm.style.backgroundImage=`url("${f}")`;mm.classList.add('has-img');}
+  else{mm.style.backgroundImage='';mm.classList.remove('has-img');$('mPh').textContent=E;}
+  $('mImgBtn').hidden=!editando;
+}
+$('mImgBtn').onclick=()=>{if(editando)$('mImgInput').click();};
+$('mImgInput').onchange=async()=>{
+  const file=$('mImgInput').files&&$('mImgInput').files[0]; $('mImgInput').value='';
+  if(!file)return;
+  try{
+    const img=await createImageBitmap(file),k=Math.min(1,1000/img.width),cv=el('canvas');
+    cv.width=img.width*k;cv.height=img.height*k;
+    cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+    pagina.mentor=pagina.mentor||defaultMentor();
+    pagina.mentor.foto=cv.toDataURL('image/jpeg',.82);
+    pintarMentor();
+  }catch(e){say('No se pudo leer la imagen.');}
+};
 function pintar(){
   $('coord').style.setProperty('--c',document.querySelector('.top').style.getPropertyValue('--c'));
+  pintarMentor();
   textos().forEach(([k,e])=>{if(k in pagina.textos)e.textContent=pagina.textos[k];e.contentEditable=editando;});
   $('cards').textContent='';
   if(!pagina.cards.length&&editando){
@@ -414,7 +497,7 @@ async function tarjetas(){
     });
   }
   if(!cards.length)cards=[nuevaTarjeta()];
-  pagina={cards,textos:g.textos||{}};
+  pagina={cards,textos:g.textos||{},mentor:g.mentor||defaultMentor()};
   pintar();
 }
 const HIST_TTL=24*60*60*1000, HIST_MAX=10, histKey=()=>'srl_esp_hist_v1_'+E;
@@ -466,7 +549,7 @@ function renderHistEsp(){
       const next=clonePag(h.pagina);
       if(h.sinFotos){next.cards=(next.cards||[]).map((c,i)=>({...c,foto:(pagina.cards[i]&&pagina.cards[i].foto)||''}));}
       if(check(await sb.from('especialidad_paginas').upsert({slug:E,pagina:next}))){
-        pagina={cards:next.cards||[nuevaTarjeta()],textos:next.textos||{}};
+        pagina={cards:next.cards||[nuevaTarjeta()],textos:next.textos||{},mentor:next.mentor||defaultMentor()};
         pintarLineaDefault();box.hidden=true;modo(false);say('Versión restaurada y publicada solo para '+E+'.');
       }
     };
@@ -484,7 +567,7 @@ $('restablecer').onclick=async()=>{
   if(!confirm('¿Restablecer solo '+E+' a sus textos y tarjetas por defecto? No afectará a otras especialidades. Se guardará una copia en Historial (24h).'))return;
   pushHistEsp('Antes de restablecer',pagina);
   if(check(await sb.from('especialidad_paginas').upsert({slug:E,pagina:{}}))){
-    pagina={cards:[nuevaTarjeta()],textos:{}};
+    pagina={cards:[nuevaTarjeta()],textos:{},mentor:defaultMentor()};
     pintarLineaDefault();$('histEsp').hidden=true;modo(false);say(E+' restablecida al contenido por defecto.');
   }
 };

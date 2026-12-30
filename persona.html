@@ -38,6 +38,13 @@
 .p-box{padding:24px;border:1px solid var(--border);border-radius:20px;background:var(--linen)}
 .p-box h2{font-family:var(--serif);font-size:22px;font-weight:600;color:var(--pine);margin:0 0 10px}
 .p-box p{margin:0;font-size:14.5px;line-height:1.7;color:var(--muted)}
+.p-contact{padding:0 0 76px}
+.p-contact-head{margin-bottom:18px}
+.p-contact-head h2{font-family:var(--serif);font-size:26px;font-weight:600;color:var(--pine);margin:0 0 6px}
+.p-contact-head p{margin:0;font-size:14px;color:var(--muted)}
+.p-contact-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:860px){.p-contact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.p-contact-grid{grid-template-columns:1fr}}
 .edit-bar{position:fixed;left:50%;bottom:18px;z-index:120;display:none;align-items:center;gap:12px;padding:12px 16px;border:1px solid var(--border-strong);border-radius:16px;background:var(--linen);box-shadow:0 18px 50px rgba(14,40,58,.22);transform:translateX(-50%);max-width:min(920px,calc(100vw - 32px));flex-wrap:wrap}
 .edit-bar.on{display:flex}
 .edit-bar b{font-size:12.5px;color:var(--pine);margin-right:4px}
@@ -139,6 +146,41 @@ body.editing img[data-editable-img]{outline:3px dashed rgba(10,123,148,.6);outli
         <h2>Participación y publicaciones</h2>
         <p id="pPubs">A medida que se registren manuscritos y mentorías en la liga, esta sección resumirá sus contribuciones verificadas.</p>
       </article>
+    </div>
+  </section>
+
+  <section class="p-contact">
+    <div class="wrap">
+      <div class="p-contact-head">
+        <h2>Contacto y perfiles académicos</h2>
+        <p>Canales directos y perfiles científicos disponibles para colaboración.</p>
+      </div>
+      <div class="p-contact-grid">
+        <div class="p-meta-item">
+          <small>Correo</small>
+          <p id="pEmail">hola@synapticresearchleague.org</p>
+        </div>
+        <div class="p-meta-item">
+          <small>ORCID</small>
+          <p id="pOrcid">Por registrar</p>
+        </div>
+        <div class="p-meta-item">
+          <small>LinkedIn</small>
+          <p id="pLinkedin">Por registrar</p>
+        </div>
+        <div class="p-meta-item">
+          <small>Google Scholar</small>
+          <p id="pScholar">Por registrar</p>
+        </div>
+        <div class="p-meta-item">
+          <small>ResearchGate</small>
+          <p id="pResearchGate">Por registrar</p>
+        </div>
+        <div class="p-meta-item">
+          <small>Instagram / X</small>
+          <p id="pSocial">@synapticresearchleague</p>
+        </div>
+      </div>
     </div>
   </section>
 </main>

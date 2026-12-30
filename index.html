@@ -2297,18 +2297,12 @@ function srlBgPicker(o){
     if(!Array.isArray(raw)) return [];
     return raw.slice(0,MAX_SLIDES).map(function(s){
       var u=safeUrl(s&&s.img);
-      if(!u) return null;
-      return {
-        img:u,
-        label:String((s&&s.label)!=null?s.label:defaultCard.label),
-        big:String((s&&s.big)!=null?s.big:((card.querySelector('.hc-big')||{}).textContent||'')),
-        sub:String((s&&s.sub)!=null?s.sub:defaultCard.sub)
-      };
+      return u?{img:u}:null;
     }).filter(Boolean);
   }
   function saveLocal(){
-    var hasCustom=slides.length||cardTransparent||style!=='duo'||defaultCard.label!==initialCard.label||defaultCard.big!==initialCard.big||defaultCard.sub!==initialCard.sub;
-    if(hasCustom){ store(KEY_SLIDES,JSON.stringify({style:style,cardTransparent:!!cardTransparent,defaultCard:defaultCard,slides:slides})); store(KEY_OLD,null); }
+    var hasCustom=slides.length||cardTransparent||style!=='duo';
+    if(hasCustom){ store(KEY_SLIDES,JSON.stringify({style:style,cardTransparent:!!cardTransparent,slides:slides})); store(KEY_OLD,null); }
     else { store(KEY_SLIDES,null); store(KEY_OLD,null); }
   }
   function saveRemote(msgEl){
@@ -2332,35 +2326,27 @@ function srlBgPicker(o){
       dots.appendChild(b);
     });
   }
-  function applyCardText(s, isDefault){
-    var lbl=card.querySelector('.hc-label'), big=card.querySelector('.hc-big'), sub=card.querySelector('.hc-sub');
-    if(!lbl||!big||!sub) return;
-    if(isDefault){ lbl.textContent=defaultCard.label; big.innerHTML=defaultCard.big; sub.textContent=defaultCard.sub; return; }
-    lbl.textContent=s.label; big.textContent=s.big; sub.textContent=s.sub;
-  }
   function showSlide(nextIdx, restart){
     frame.classList.toggle('can-cycle',slides.length>=2);
     if(!slides.length){
       bg.style.backgroundImage=''; frame.classList.remove('has-bg'); bg.classList.remove('is-fading');
       if(styleBtn) styleBtn.hidden=true; if(clearBtn) clearBtn.hidden=true;
-      applyCardText(null,true); renderDots(); stopTimer(); return;
+      renderDots(); stopTimer(); return;
     }
     idx=((nextIdx%slides.length)+slides.length)%slides.length;
     var s=slides[idx];
     var fade=frame.classList.contains('has-bg');
     if(styleBtn) styleBtn.hidden=false; if(clearBtn) clearBtn.hidden=false;
     if(fade){
-      bg.classList.add('is-fading'); card.classList.add('is-swapping');
+      bg.classList.add('is-fading');
       setTimeout(function(){
         bg.style.backgroundImage='url("'+s.img+'")';
         frame.classList.add('has-bg');
-        applyCardText(s,false);
-        bg.classList.remove('is-fading'); card.classList.remove('is-swapping');
+        bg.classList.remove('is-fading');
       },240);
     }else{
       bg.style.backgroundImage='url("'+s.img+'")';
       frame.classList.add('has-bg');
-      applyCardText(s,false);
     }
     renderDots();
     if(mgr&&!mgr.hidden){
@@ -2414,7 +2400,7 @@ function srlBgPicker(o){
     mgr.appendChild(acts);
 
     var hint=document.createElement('p'); hint.style.cssText='margin:0 0 8px;color:#4a5d6b;font-size:11.5px';
-    hint.textContent='La imagen se muestra solo en la mitad derecha con desvanecimiento. Si añades varias, la foto y la tarjeta cambian juntas automáticamente.';
+    hint.textContent='La imagen se muestra solo en la mitad derecha con desvanecimiento. El texto de la tarjeta se edita directamente en la página.';
     mgr.appendChild(hint);
 
     if(!slides.length){
@@ -2427,12 +2413,8 @@ function srlBgPicker(o){
         var th=document.createElement('div'); th.className='hsm-thumb'; th.style.backgroundImage='url("'+s.img+'")';
         th.title='Ver diapositiva '+(i+1); th.addEventListener('click',function(){ showSlide(i,true); });
         var f=document.createElement('div'); f.className='hsm-fields';
-        [['label','Etiqueta superior'],['big','Título principal'],['sub','Descripción']].forEach(function(pair){
-          var inp=document.createElement('input'); inp.type='text'; inp.value=s[pair[0]]; inp.placeholder=pair[1];
-          inp.setAttribute('aria-label',pair[1]+' de la imagen '+(i+1));
-          inp.addEventListener('input',function(){ s[pair[0]]=inp.value; if(i===idx) applyCardText(s,false); saveLocal(); });
-          f.appendChild(inp);
-        });
+        var cap=document.createElement('b'); cap.textContent='Imagen '+(i+1); cap.style.fontSize='12px';
+        f.appendChild(cap);
         var rb=document.createElement('div'); rb.className='hsm-row-btn';
         if(i>0){
           var up=document.createElement('button'); up.type='button'; up.textContent='↑';
@@ -2473,14 +2455,7 @@ function srlBgPicker(o){
     input.value='';
     if(!files.length){ if(slides.length>=MAX_SLIDES) alert('Máximo '+MAX_SLIDES+' imágenes en la portada.'); return; }
     Promise.all(files.map(compressFile)).then(function(urls){
-      urls.filter(Boolean).forEach(function(u){
-        slides.push({
-          img:u,
-          label:(card.querySelector('.hc-label')||{}).textContent||defaultCard.label,
-          big:(card.querySelector('.hc-big')||{}).textContent||'12 semanas',
-          sub:(card.querySelector('.hc-sub')||{}).textContent||defaultCard.sub
-        });
-      });
+      urls.filter(Boolean).forEach(function(u){ slides.push({img:u}); });
       idx=slides.length-1; saveLocal(); showSlide(idx,true); if(mgr&&!mgr.hidden) renderMgr();
     });
   });
@@ -2508,19 +2483,9 @@ function srlBgPicker(o){
     if(relX<0.40) return;
     showSlide(idx+1,true);
   });
-  function syncCardEditable(){
-    var on=document.body.classList.contains('editing');
-    ['.hc-label','.hc-big','.hc-sub'].forEach(function(sel){
-      var el=card.querySelector(sel);
-      if(!el) return;
-      if(on){ el.setAttribute('contenteditable','true'); el.setAttribute('spellcheck','false'); }
-      else el.removeAttribute('contenteditable');
-    });
-  }
-  document.addEventListener('srl:editor-state',function(){ syncCardEditable(); srlToggleTools(); });
+  document.addEventListener('srl:editor-state',function(){ srlToggleTools(); });
   function resetHeroState(){
     slides=[]; idx=0; cardTransparent=false;
-    defaultCard={label:initialCard.label,big:initialCard.big,sub:initialCard.sub};
     applyCardTransp(); setStyle('duo'); showSlide(0,false);
     ['srl_hero_slides_v1','srl_hero_bg','srl_hero_bg_style','srl_team_bg','srl_team_bg_style'].forEach(function(k){
       try{ localStorage.removeItem(k); }catch(e){}
@@ -2530,20 +2495,13 @@ function srlBgPicker(o){
   document.addEventListener('srl:editor-reset',resetHeroState);
   window.SRL_HERO={
     getState:function(){
-      return {style:style,cardTransparent:!!cardTransparent,defaultCard:defaultCard,slides:slides};
+      return {style:style,cardTransparent:!!cardTransparent,slides:slides};
     },
     setState:function(st){
       if(!st||typeof st!=='object') return;
       unifiedLoaded=true;
       if(st.style) setStyle(st.style);
       if(typeof st.cardTransparent==='boolean'){ cardTransparent=st.cardTransparent; applyCardTransp(); }
-      if(st.defaultCard&&typeof st.defaultCard==='object'){
-        defaultCard={
-          label:String(st.defaultCard.label!=null?st.defaultCard.label:initialCard.label),
-          big:String(st.defaultCard.big!=null?st.defaultCard.big:initialCard.big),
-          sub:String(st.defaultCard.sub!=null?st.defaultCard.sub:initialCard.sub)
-        };
-      }
       slides=normalizeSlides(st.slides);
       if(idx>=slides.length) idx=0;
       saveLocal();
@@ -2554,20 +2512,6 @@ function srlBgPicker(o){
   };
   card.addEventListener('mouseenter',function(){ paused=true; });
   card.addEventListener('mouseleave',function(){ paused=false; });
-  card.addEventListener('input',function(){
-    var lbl=card.querySelector('.hc-label'), big=card.querySelector('.hc-big'), sub=card.querySelector('.hc-sub');
-    if(slides.length&&slides[idx]){
-      if(lbl) slides[idx].label=lbl.textContent;
-      if(big) slides[idx].big=big.textContent;
-      if(sub) slides[idx].sub=sub.textContent;
-      if(mgr&&!mgr.hidden) renderMgr();
-    }else{
-      if(lbl) defaultCard.label=lbl.textContent;
-      if(big) defaultCard.big=big.innerHTML;
-      if(sub) defaultCard.sub=sub.textContent;
-    }
-    saveLocal();
-  });
 
   // Carga local (incluye migración automática desde srl_hero_bg)
   setStyle(load(KEY_ST)||'duo');
@@ -2576,19 +2520,12 @@ function srlBgPicker(o){
     if(raw){
       if(raw.style) setStyle(raw.style);
       if(typeof raw.cardTransparent==='boolean'){ cardTransparent=raw.cardTransparent; applyCardTransp(); }
-      if(raw.defaultCard&&typeof raw.defaultCard==='object'){
-        defaultCard={
-          label:String(raw.defaultCard.label!=null?raw.defaultCard.label:initialCard.label),
-          big:String(raw.defaultCard.big!=null?raw.defaultCard.big:initialCard.big),
-          sub:String(raw.defaultCard.sub!=null?raw.defaultCard.sub:initialCard.sub)
-        };
-      }
       if(Array.isArray(raw.slides)) slides=normalizeSlides(raw.slides);
     }
   }catch(e){}
   if(!slides.length){
     var old=safeUrl(load(KEY_OLD));
-    if(old){ slides=[{img:old,label:defaultCard.label,big:(card.querySelector('.hc-big')||{}).textContent||'12 semanas',sub:defaultCard.sub}]; }
+    if(old){ slides=[{img:old}]; }
   }
   showSlide(0,true);
 

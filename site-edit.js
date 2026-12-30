@@ -72,15 +72,21 @@
     'main .step h3','main .step p','main .route h3','main .route>p','main .route li','main .route-note',
     'main .result-kicker','main .result-who','main .metric-label','main .result-foot',
     'main .pub-head h3','main .pub-title b','main .pub-title small','main .pub-journal',
+    'main .hero-card .hc-label','main .hero-card .hc-big','main .hero-card .hc-sub',
     'main #homeResults .empty-panel b','main #homeResults .empty-panel p',
     'main #homeResults .pub-title b','main #homeResults .pub-title small','main #homeResults .pub-journal',
     'main .contact-note','main .form-foot .form-note',
     'footer .foot-statement p','footer .foot-brand p','footer .foot-col h3','footer .foot-col li',
     'footer .foot-legal span','header .nav-link','header .nav-btn',
-    '.repo-hero h1','.repo-lead','.repo-head h2','.repo-head p','.repo-cta h2','.repo-cta p',
-    '.repo-stat span','.repo-brand b','.repo-brand span','.repo-copy span'
+    '.repo-hero h1','.repo-lead','.repo-trust','.repo-head h2','.repo-head p','.repo-cta h2','.repo-cta p',
+    '.repo-stat span','.repo-brand b','.repo-brand span','.repo-copy span',
+    'main .p-badge','main .p-card-foot small','main .p-role','main .p-bio','main .p-tags li',
+    'main .p-meta-item small','main .p-meta-item p','main .p-box p',
+    'main .team-head p','main .m-overview li span','main .m-lead','main .rules li > span:last-child',
+    'main .c-lvl','main .c-link span','main .topic small','main .topic h3',
+    'main .doc small','main .doc h3','main .doc p','main .doc .doc-state','main .team-cta p'
   ].join(',');
-  var IMG_SEL='main img, main .person-photo, main .f-photo';
+  var IMG_SEL='main img, main .person-photo, main .f-photo, main .p-photo';
 
   var data={text:{},images:{},blocks:{},hidden:{pubs:[]},theme:{},hero:null};
   var THEME_DEFAULTS={clay:'#0894ad',amber:'#e9a23b',pine:'#0a1c2a',oat:'#f3f7f8',linen:'#fbfcfd',shadow:'#0a1c2a'};
@@ -291,7 +297,7 @@
 
   /* Sanea el HTML editable: sin scripts ni atributos peligrosos; conserva color y subrayado. */
   function sanitize(html, forBlock){
-    var allowedTags={B:1,I:1,EM:1,STRONG:1,BR:1,SPAN:1,SMALL:1,SUP:1,SUB:1,MARK:1,A:1};
+    var allowedTags={B:1,I:1,U:1,S:1,EM:1,STRONG:1,BR:1,SPAN:1,SMALL:1,SUP:1,SUB:1,MARK:1,A:1};
     var allowedAttrs={'class':1,src:1,alt:1,href:1,id:1,role:1,title:1,type:1,tabindex:1,'data-person-href':1,viewbox:1,fill:1,stroke:1,'stroke-width':1,'stroke-linecap':1,'stroke-linejoin':1,d:1,cx:1,cy:1,r:1,x:1,y:1,x1:1,y1:1,x2:1,y2:1,width:1,height:1,xmlns:1,'aria-hidden':1,'aria-label':1,loading:1,decoding:1,transform:1,points:1,'data-style':1};
     if(forBlock){
       ['P','DIV','UL','LI','H1','H2','H3','H4','IMG','FIGURE','ARTICLE','SECTION','LABEL','SVG','PATH','CIRCLE','RECT','G','LINE','POLYLINE','POLYGON'].forEach(function(t){ allowedTags[t]=1; });
@@ -310,7 +316,7 @@
           if(forBlock){
             ok=/^\s*(background-image\s*:\s*url\((https?:|data:image\/)[^)]*\)\s*;?\s*|background-size\s*:\s*[a-z%0-9, ]+\s*;?\s*|background-position\s*:\s*[a-z%0-9, ]+\s*;?\s*|opacity\s*:\s*[0-9.]+\s*;?\s*|color\s*:\s*[^;]+\s*;?\s*|stroke\s*:\s*[^;]+\s*;?\s*)*$/i.test(val);
           }else{
-            ok=/^\s*(color\s*:\s*[^;]+\s*;?\s*|stroke\s*:\s*[^;]+\s*;?\s*)*$/i.test(val);
+            ok=/^\s*(color\s*:\s*[^;]+\s*;?\s*|background-color\s*:\s*[^;]+\s*;?\s*|font-size\s*:\s*[0-9.]+(px|em|rem|%)\s*;?\s*|stroke\s*:\s*[^;]+\s*;?\s*)*$/i.test(val);
           }
           if(ok) return;
           n.removeAttribute(a.name);
@@ -578,9 +584,33 @@
     document.execCommand('foreColor',false,color);
     seleccion=window.getSelection().getRangeAt(0).cloneRange();
   }
+  function formatoTexto(cmd, val){
+    if(!recuperar()) return;
+    if(window.getSelection().isCollapsed){ status('Selecciona las letras que quieres formatear.'); return; }
+    document.execCommand('styleWithCSS',false,true);
+    document.execCommand(cmd,false,val||null);
+    seleccion=window.getSelection().getRangeAt(0).cloneRange();
+  }
+  function tamanoTexto(delta){
+    if(!recuperar()) return;
+    var sel=window.getSelection();
+    if(sel.isCollapsed){ status('Selecciona las letras para cambiar su tamaño.'); return; }
+    var r=sel.getRangeAt(0);
+    var anc=r.commonAncestorContainer.nodeType===1?r.commonAncestorContainer:r.commonAncestorContainer.parentNode;
+    var cur=parseFloat(getComputedStyle(anc).fontSize)||16;
+    var next=Math.max(11,Math.min(56,Math.round(cur+delta)));
+    var sp=document.createElement('span');
+    sp.style.fontSize=next+'px';
+    sp.appendChild(r.extractContents());
+    r.insertNode(sp);
+    var nr=document.createRange();
+    nr.selectNodeContents(sp);
+    sel.removeAllRanges(); sel.addRange(nr);
+    seleccion=nr.cloneRange();
+  }
   function quitarColor(){
     var el=recuperar(); if(!el) return;
-    [el].concat([].slice.call(el.querySelectorAll('[style]'))).forEach(function(n){ n.style.color=''; });
+    [el].concat([].slice.call(el.querySelectorAll('[style]'))).forEach(function(n){ n.style.color=''; n.style.backgroundColor=''; n.style.fontSize=''; });
   }
   function colorLinea(color){
     var m=document.querySelector('.hero h1 [data-linea]')||document.querySelector('.hero h1 .mark'); if(!m) return;
@@ -641,8 +671,22 @@
         '<button type="button" data-b="reset-theme" style="'+boton+'">Paleta original</button>'+
       '</div>'+
       '<div data-pane="txt" style="display:none;gap:8px">'+
-        '<label style="'+campo+'">Letras <input type="color" data-c="texto" value="#0a7b94"></label>'+
-        '<button type="button" data-b="quitar" style="'+boton+'">Color original</button>'+
+        '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px">'+
+          '<button type="button" data-fmt="bold" title="Negrita" style="'+boton+';font-weight:800">N</button>'+
+          '<button type="button" data-fmt="italic" title="Cursiva" style="'+boton+';font-style:italic">K</button>'+
+          '<button type="button" data-fmt="underline" title="Subrayado" style="'+boton+';text-decoration:underline">S</button>'+
+          '<button type="button" data-fmt="strikeThrough" title="Tachado" style="'+boton+';text-decoration:line-through">T</button>'+
+        '</div>'+
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">'+
+          '<button type="button" data-b="smaller" style="'+boton+'">Tamaño A-</button>'+
+          '<button type="button" data-b="larger" style="'+boton+'">Tamaño A+</button>'+
+        '</div>'+
+        '<label style="'+campo+'">Color letras <input type="color" data-c="texto" value="#0a7b94"></label>'+
+        '<label style="'+campo+'">Resaltado <input type="color" data-c="fondo" value="#fef08a"></label>'+
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">'+
+          '<button type="button" data-b="quitar" style="'+boton+'">Color original</button>'+
+          '<button type="button" data-fmt="removeFormat" style="'+boton+'">Limpiar formato</button>'+
+        '</div>'+
         '<label style="'+campo+'">Línea título <input type="color" data-c="linea" value="#e9a23b"></label>'+
         '<button type="button" data-b="mover" style="'+boton+'">Poner línea en la selección</button>'+
       '</div>';
@@ -698,6 +742,12 @@
     });
     p.addEventListener('mousedown',function(e){ if(e.target.tagName==='BUTTON') e.preventDefault(); });
     p.querySelector('[data-c="texto"]').addEventListener('change',function(){ colorTexto(this.value); });
+    p.querySelector('[data-c="fondo"]').addEventListener('change',function(){ formatoTexto('hiliteColor',this.value); });
+    [].slice.call(p.querySelectorAll('[data-fmt]')).forEach(function(b){
+      b.addEventListener('click',function(){ formatoTexto(b.getAttribute('data-fmt')); });
+    });
+    p.querySelector('[data-b="smaller"]').addEventListener('click',function(){ tamanoTexto(-2); });
+    p.querySelector('[data-b="larger"]').addEventListener('click',function(){ tamanoTexto(2); });
     linea.addEventListener('input',function(){ colorLinea(this.value); });
     p.querySelector('[data-b="quitar"]').addEventListener('click',quitarColor);
     p.querySelector('[data-b="mover"]').addEventListener('click',function(){ moverLinea(linea.value); });
