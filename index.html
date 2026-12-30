@@ -657,11 +657,13 @@ img.fallback{opacity:0}
 .empty-panel b{display:block;font-family:var(--serif);font-size:22px;font-weight:600;line-height:1.25;color:var(--pine)}
 .empty-panel p{margin:10px auto 0;max-width:54ch;font-size:13.5px;line-height:1.7;color:var(--muted)}
 .empty-panel .btn{margin-top:28px}
-.manuscript-scroll{max-height:360px;overflow:hidden;position:relative}
+.manuscript-scroll{max-height:220px;overflow:hidden;position:relative}
 .manuscript-scroll::after{content:"";position:absolute;left:0;right:0;bottom:0;height:56px;background:linear-gradient(to bottom,rgba(251,252,253,0),var(--linen));pointer-events:none}
-.manuscript-track.is-animated{animation:manuscriptScroll 22s linear infinite}
-.manuscript-scroll:hover .manuscript-track.is-animated{animation-play-state:paused}
+.manuscript-track.is-animated{animation:manuscriptScroll 18s linear infinite;will-change:transform}
+.manuscript-scroll:hover .manuscript-track.is-animated,body.editing .manuscript-track.is-animated{animation-play-state:paused}
 @keyframes manuscriptScroll{0%{transform:translateY(-50%)}100%{transform:translateY(0)}}
+body.editing .manuscript-scroll{max-height:none;overflow:visible}
+body.editing .manuscript-scroll::after{display:none}
 @media (prefers-reduced-motion:reduce){.manuscript-track.is-animated{animation:none}.manuscript-scroll{max-height:none;overflow:visible}.manuscript-scroll::after{display:none}}
 body.has-member [data-join]{display:none!important}
 body.has-member .m-menu-join{display:none!important}
@@ -2091,8 +2093,9 @@ body.editing .hero .hero-card{pointer-events:auto}
               '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>' +
             '</a></li>';
           }).join('');
-          var loop = items + (data.length > 2 ? items : '');
-          resBox.innerHTML = '<div class="empty-panel"><b>Manuscritos enviados</b><p style="margin-bottom:18px">Trabajos registrados en la liga, del m\u00e1s reciente al m\u00e1s antiguo.</p><div class="manuscript-scroll"><ul class="pub-list manuscript-track' + (data.length > 2 ? ' is-animated' : '') + '">' + loop + '</ul></div></div>';
+          var anim = data.length >= 2;
+          var loop = items + (anim ? items : '');
+          resBox.innerHTML = '<div class="empty-panel"><b>Manuscritos enviados</b><p style="margin-bottom:18px">Trabajos registrados en la liga, del m\u00e1s reciente al m\u00e1s antiguo.</p><div class="manuscript-scroll"><ul class="pub-list manuscript-track' + (anim ? ' is-animated' : '') + '">' + loop + '</ul></div></div>';
         }
       })
       .catch(function(){});

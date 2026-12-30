@@ -760,8 +760,9 @@
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>'+
         '</a></li>';
       }).join('');
-      var loop=items+(r.data.length>2?items:'');
-      root.innerHTML='<div class="empty-panel"><b>Manuscritos enviados</b><p style="margin-bottom:18px">Trabajos registrados en la liga, del m\u00e1s reciente al m\u00e1s antiguo.</p><div class="manuscript-scroll"><ul class="pub-list manuscript-track'+(r.data.length>2?' is-animated':'')+'">'+loop+'</ul></div></div>';
+      var anim=r.data.length>=2;
+      var loop=items+(anim?items:'');
+      root.innerHTML='<div class="empty-panel"><b>Manuscritos enviados</b><p style="margin-bottom:18px">Trabajos registrados en la liga, del m\u00e1s reciente al m\u00e1s antiguo.</p><div class="manuscript-scroll"><ul class="pub-list manuscript-track'+(anim?' is-animated':'')+'">'+loop+'</ul></div></div>';
     }).catch(function(){});
   }
   function syncHomeResults(){

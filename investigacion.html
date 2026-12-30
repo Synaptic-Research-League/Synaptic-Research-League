@@ -682,7 +682,10 @@ async function loadTeam(){
 }
 const SUB=SRL.user.esp; /* coordinador de subgrupo: solo su especialidad */
 const PRE='Coordinador de subgrupo · ';
-if(SUB){A=A.filter(a=>a.esp===SUB);document.querySelectorAll('#nav a[href="#equipo"],#nav a[href="#sitio"]').forEach(a=>a.remove());}
+if(SUB){
+  A=A.filter(a=>a.esp===SUB);
+  document.querySelectorAll('#nav a[href="#articulos"],#nav a[href="#publicaciones"],#nav a[href="#equipo"],#nav a[href="#sitio"]').forEach(a=>a.remove());
+}
 const isAdmin=()=>SRL.user.rol==='admin'||!!SUB; /* el rol se controla en Supabase */
 function applyMode(){
   document.body.classList.remove('user-mode');
@@ -695,7 +698,7 @@ function canAdmin(){return isAdmin();}
 function requireAdmin(msg){if(canAdmin())return true;toast(msg||'Solo administradores pueden hacer este cambio.');return false;}
 
 /* ===== Calendario propio y alertas ===== */
-const CAL_KEY='srl_cal_v1';
+const CAL_KEY=SUB?'srl_cal_v1_'+SUB:'srl_cal_v1';
 let CAL=(function(){
   try{const o=JSON.parse(localStorage.getItem(CAL_KEY));if(Array.isArray(o))return o;}catch(e){}
   return [];
@@ -1259,15 +1262,16 @@ function vAnalitica(){
     const arts=A.filter(a=>projArea(a)===area);
     return {l:area,v:arts.length,c:AREA_C[i%AREA_C.length]};
   }).sort((a,b)=>b.v-a.v);
-  const projectRows=P.map((p,i)=>({p,i,s:projStats(i)})).sort((a,b)=>b.s.total-a.s.total);
+  const projectList=SUB?P.map((p,i)=>({p,i,s:projStats(i)})).filter(({p})=>p[0]===SUB):P.map((p,i)=>({p,i,s:projStats(i)}));
+  const projectRows=projectList.sort((a,b)=>b.s.total-a.s.total);
   return `
   <div class="page-head">
-    <p class="eyebrow">Indicadores</p>
-    <h1>Analítica de la producción</h1>
-    <p class="sec-desc">Una lectura cuantitativa de los últimos doce meses: ritmo de envíos, publicaciones, tiempos editoriales y rendimiento por proyecto.</p>
+    <p class="eyebrow">${SUB?esc(SUB):'Indicadores'}</p>
+    <h1>${SUB?'Analítica de '+esc(SUB):'Analítica de la producción'}</h1>
+    <p class="sec-desc">Una lectura cuantitativa de los últimos doce meses${SUB?' en tu especialidad':''}: ritmo de envíos, publicaciones, tiempos editoriales y rendimiento por proyecto.</p>
   </div>
   <div class="kpis">
-    <div class="kpi"><b>${A.length}</b><span>Manuscritos registrados</span><em>${P.length} proyectos · ${new Set(A.flatMap(a=>a.au).filter(Boolean)).size} autores</em></div>
+    <div class="kpi"><b>${A.length}</b><span>Manuscritos registrados</span><em>${projectList.length} ${projectList.length===1?'proyecto':'proyectos'} · ${new Set(A.flatMap(a=>a.au).filter(Boolean)).size} autores</em></div>
     <div class="kpi"><b>${sent}</b><span>Envíos acumulados</span><em>${cnt(['env'])} enviados sin respuesta</em></div>
     <div class="kpi"><b>${pubs}</b><span>Publicados</span><em>${A.filter(a=>a.st==='publ'&&(dOf(a,'publ')||'').startsWith('2026')).length} durante 2026</em></div>
     <div class="kpi"><b>${rate}%</b><span>Tasa de aceptación</span><em>${pubs} de ${decisions} decisiones cerradas</em></div>
@@ -1313,12 +1317,12 @@ function researcherRows(){
 function vRanking(){
   const rs=researcherRows();
   const top=Math.max(1,...rs.map(r=>r.score));
-  const projs=P.map((p,i)=>({p,i,s:projStats(i)})).sort((a,b)=>(b.s.publ*5+b.s.acc*3+b.s.sent)-(a.s.publ*5+a.s.acc*3+a.s.sent)||b.s.total-a.s.total);
+  const projs=(SUB?P.map((p,i)=>({p,i,s:projStats(i)})).filter(({p})=>p[0]===SUB):P.map((p,i)=>({p,i,s:projStats(i)}))).sort((a,b)=>(b.s.publ*5+b.s.acc*3+b.s.sent)-(a.s.publ*5+a.s.acc*3+a.s.sent)||b.s.total-a.s.total);
   const js=journalRows().slice(0,10);
   return `
   <div class="page-head">
-    <p class="eyebrow">Reconocimiento</p>
-    <h1>Ranking de la liga</h1>
+    <p class="eyebrow">${SUB?esc(SUB):'Reconocimiento'}</p>
+    <h1>${SUB?'Ranking de '+esc(SUB):'Ranking de la liga'}</h1>
     <p class="sec-desc">Un reconocimiento al trabajo sostenido del último año. La puntuación pondera publicaciones (5), aceptaciones (3) y manuscritos en revisión (1); no sustituye una evaluación académica formal.</p>
   </div>
   <div class="rank-grid">
@@ -1807,6 +1811,7 @@ const TITLES={resumen:'Resumen',articulos:'Artículos',publicaciones:'Publicacio
 function currentView(){
   const h=location.hash.replace(/^#/,'');
   if(!VIEWS[h])return 'resumen';
+  if(SUB&&['articulos','publicaciones','equipo','sitio'].includes(h))return 'resumen';
   if((h==='equipo'||h==='sitio')&&(!canAdmin()||SUB))return 'resumen';
   return h;
 }
