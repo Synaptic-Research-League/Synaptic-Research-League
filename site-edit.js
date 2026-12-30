@@ -292,7 +292,7 @@
   /* Sanea el HTML editable: sin scripts ni atributos peligrosos; conserva color y subrayado. */
   function sanitize(html, forBlock){
     var allowedTags={B:1,I:1,EM:1,STRONG:1,BR:1,SPAN:1,SMALL:1,SUP:1,SUB:1,MARK:1,A:1};
-    var allowedAttrs={'class':1,src:1,alt:1,href:1,id:1,role:1,title:1,type:1,viewbox:1,fill:1,stroke:1,'stroke-width':1,'stroke-linecap':1,'stroke-linejoin':1,d:1,cx:1,cy:1,r:1,x:1,y:1,x1:1,y1:1,x2:1,y2:1,width:1,height:1,xmlns:1,'aria-hidden':1,'aria-label':1,loading:1,decoding:1,transform:1,points:1,'data-style':1};
+    var allowedAttrs={'class':1,src:1,alt:1,href:1,id:1,role:1,title:1,type:1,tabindex:1,'data-person-href':1,viewbox:1,fill:1,stroke:1,'stroke-width':1,'stroke-linecap':1,'stroke-linejoin':1,d:1,cx:1,cy:1,r:1,x:1,y:1,x1:1,y1:1,x2:1,y2:1,width:1,height:1,xmlns:1,'aria-hidden':1,'aria-label':1,loading:1,decoding:1,transform:1,points:1,'data-style':1};
     if(forBlock){
       ['P','DIV','UL','LI','H1','H2','H3','H4','IMG','FIGURE','ARTICLE','SECTION','LABEL','SVG','PATH','CIRCLE','RECT','G','LINE','POLYLINE','POLYGON'].forEach(function(t){ allowedTags[t]=1; });
     }

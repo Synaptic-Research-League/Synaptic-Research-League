@@ -492,8 +492,8 @@ img.fallback{opacity:0}
 .team-page .person-photo .initials{font-size:46px}
 .team-page .person-bio{font-size:12.5px}
 .founder{padding:0;gap:0;min-height:0;overflow:hidden;align-items:stretch}
-.founder[data-person-href],.person[data-person-href]{cursor:pointer;transition:transform .2s var(--ease),box-shadow .25s ease,border-color .2s ease}
-.founder[data-person-href]:hover,.person[data-person-href]:hover{transform:translateY(-3px);box-shadow:var(--shadow-soft);border-color:var(--border-strong)}
+.founder[data-person-href],.person[data-person-href],#coordinaciones .person,.founder-grid .founder,#coordinaciones-anteriores .person{cursor:pointer;transition:transform .2s var(--ease),box-shadow .25s ease,border-color .2s ease}
+.founder[data-person-href]:hover,.person[data-person-href]:hover,#coordinaciones .person:hover,.founder-grid .founder:hover,#coordinaciones-anteriores .person:hover{transform:translateY(-3px);box-shadow:var(--shadow-soft);border-color:var(--border-strong)}
 .f-photo{aspect-ratio:3/4;display:grid;place-items:center;background:linear-gradient(150deg,var(--oat-deep),var(--sage-soft));font-family:var(--serif);font-size:46px;color:rgba(14,40,58,.38);background-size:cover;background-position:center}
 .f-info{padding:16px 18px 18px}
 .founder b{font-size:20px}
@@ -2179,18 +2179,40 @@ body.editing .hero .hero-card{pointer-events:auto}
   }
   window.addEventListener('hashchange',route);
   route();
+  function resolvePersonHref(card){
+    var href=card.getAttribute('data-person-href');
+    if(href) return href;
+    var txt=(card.textContent||'').toLowerCase();
+    if(card.closest('#coordinaciones')){
+      if(/general/.test(txt)) return 'persona.html?id=coord-general';
+      if(/finanzas/.test(txt)) return 'persona.html?id=coord-finanzas';
+      if(/relaciones acad/.test(txt)) return 'persona.html?id=coord-relaciones';
+      if(/formaci/.test(txt)) return 'persona.html?id=coord-formacion';
+      if(/documentaci/.test(txt)) return 'persona.html?id=coord-documentacion';
+      if(/relaciones p|comunicaci/.test(txt)) return 'persona.html?id=coord-comunicacion';
+      if(/mentor/.test(txt)) return 'persona.html?id=coord-mentoria';
+    }
+    if(card.closest('.founder-grid')){
+      var m=txt.match(/0?([1-4])/);
+      if(m) return 'persona.html?id=fundador-0'+m[1];
+    }
+    var h=(card.querySelector('h3,b')||{}).textContent||'';
+    var slug=h.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+    return slug?'persona.html?id='+slug:'';
+  }
   document.addEventListener('click',function(e){
-    var card=e.target&&e.target.closest?e.target.closest('[data-person-href]'):null;
+    var card=e.target&&e.target.closest?e.target.closest('[data-person-href],#coordinaciones .person,.founder-grid .founder,#coordinaciones-anteriores .person'):null;
     if(!card||document.body.classList.contains('editing')) return;
     if(e.target.closest('a,button,.move-controls')) return;
-    location.href=card.getAttribute('data-person-href');
+    var href=resolvePersonHref(card);
+    if(href) location.href=href;
   });
   document.addEventListener('keydown',function(e){
     if(e.key!=='Enter'&&e.key!==' ') return;
-    var card=e.target&&e.target.closest?e.target.closest('[data-person-href]'):null;
+    var card=e.target&&e.target.closest?e.target.closest('[data-person-href],#coordinaciones .person,.founder-grid .founder,#coordinaciones-anteriores .person'):null;
     if(!card||document.body.classList.contains('editing')) return;
-    e.preventDefault();
-    location.href=card.getAttribute('data-person-href');
+    var href=resolvePersonHref(card);
+    if(href){ e.preventDefault(); location.href=href; }
   });
 })();
 function srlBgPicker(o){
