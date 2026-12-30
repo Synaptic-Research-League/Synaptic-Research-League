@@ -357,7 +357,15 @@
         if(k[0]==='t'){ data.text[k]=row.value; changed=true; }
         else if(k[0]==='i'){ var sv=safeImage(row.value); if(sv){ data.images[k]=sv; changed=true; } }
       });
-      if(changed){ apply(); writeLocal(); }
+      if(changed){
+        apply(); writeLocal();
+        var curH=readHistory();
+        if(curH.length===1 && curH[0].label==='Estado al abrir'){
+          var st=curH[0].state||{};
+          var wasEmpty=!Object.keys(st.text||{}).length&&!Object.keys(st.blocks||{}).length&&!Object.keys(st.theme||{}).length;
+          if(wasEmpty){ curH[0].state=clone(data); writeHistory(curH); renderHistory(); }
+        }
+      }
     }).catch(function(){});
   }
 
@@ -426,20 +434,20 @@
     var list=readHistory(), item=list[idx];
     if(!item||!item.state) return;
     if(!confirm('¿Restaurar la versión de '+fmtAgo(item.ts)+' en esta página?')) return;
-    pushHistory('Antes de restaurar',data);
+    var previo=clone(data);
     var next=clone(item.state);
     if(item.noImgs) next.images=clone(data.images||{});
     data={text:next.text||{},images:next.images||{},blocks:next.blocks||{},hidden:next.hidden||{pubs:[]},theme:next.theme||{}};
+    pushHistory('Antes de restaurar',previo);
+    apply();
     writeLocal();
     if(!(window.SRL&&window.SRL.sb)){ location.reload(); return; }
     status('Restaurando versión…');
     var rows=buildRows(data), keep={};
     rows.forEach(function(row){ keep[row.key]=1; });
-    deleteMyRemoteKeys(keep).then(function(){
-      return window.SRL.sb.from(TABLE).upsert(rows,{onConflict:'key'});
-    }).then(function(r){
-      if(r&&r.error){ status('Se restauró localmente, pero no se pudo publicar.'); return; }
-      location.reload();
+    window.SRL.sb.from(TABLE).upsert(rows,{onConflict:'key'}).then(function(r){
+      if(r&&r.error){ status('Se restauró localmente, pero no se pudo publicar en la nube.'); return; }
+      return deleteMyRemoteKeys(keep).then(function(){ location.reload(); });
     }).catch(function(){ status('No se pudo publicar la versión restaurada.'); });
   }
   function renderHistory(){

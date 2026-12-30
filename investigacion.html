@@ -69,22 +69,13 @@ nav a.on{color:var(--navy);border-bottom-color:var(--cyan);font-weight:600}
 .user-tx b{font-size:12.5px}.user-tx small{font-size:11px;color:var(--mut)}
 .hub{font-size:13px;font-weight:600;color:var(--accent);text-decoration:none;border:1px solid var(--line);padding:7px 10px;border-radius:4px;white-space:nowrap}
 .hub:hover{background:var(--soft);border-color:var(--blue)}
-.mode-switch[hidden]{display:none!important}
-.mode-switch{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--line);border-radius:99px;background:var(--soft)}
-.mode-switch button{border:0;background:none;border-radius:99px;padding:5px 10px;font-size:11.5px;font-weight:600;color:var(--mut);cursor:pointer;white-space:nowrap}
-.mode-switch button:hover{color:var(--navy)}
-.mode-switch button.on{background:var(--navy);color:#fff}
-.mode-banner{background:#fff7e6;border-bottom:1px solid #eedcae;font-size:12.5px;color:#7a5a12}
-.mode-banner .wrap{display:flex;align-items:center;gap:10px;padding:9px 0;flex-wrap:wrap}
-.mode-banner b{color:#5d430b}
-.mode-banner .btn{margin-left:auto}
-.au-picker{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.au-picker{display:grid;gap:8px;margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#f8fbfc}
+.au-search{width:100%;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;font-size:12.5px;color:var(--ink)}
+.au-search:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(10,123,148,.12)}
+.au-chips{display:flex;flex-wrap:wrap;gap:6px;max-height:140px;overflow-y:auto}
 .au-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--navy);font-size:11.5px;font-weight:600;cursor:pointer;transition:background-color .14s ease,border-color .14s ease,color .14s ease}
 .au-chip:hover{border-color:var(--accent);background:var(--soft)}
 .au-chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
-body.user-mode .admin-only{display:none!important}
-body.user-mode [data-new]{display:none!important}
-body.user-mode .dr-form,body.user-mode .upload,body.user-mode [data-rmdoc]{display:none!important}
 
 /* Equipo y roles */
 .role-table td{vertical-align:middle}
@@ -496,18 +487,11 @@ dialog::backdrop{background:rgba(14,40,58,.45)}
     </div>
     <div class="bar-actions">
       <span class="user-chip"><span class="avatar" id="userAv" aria-hidden="true">··</span><span class="user-tx"><b id="userName">Miembro</b><small id="userRole">Miembro de la liga</small></span></span>
+      <a class="hub" href="portal.html">Portal de miembros</a>
       <button type="button" class="btn ghost sm" data-logout>Salir</button>
-      <div class="mode-switch" role="group" aria-label="Modo de la cuenta">
-        <button type="button" data-mode="admin">Admin</button>
-        <button type="button" data-mode="user">Usuario</button>
-      </div>
     </div>
   </div>
 </header>
-
-<div class="mode-banner" id="modeBanner" hidden>
-  <div class="wrap"><span aria-hidden="true">👁</span><span><b>Modo usuario.</b> Estás viendo el panel como miembro: las acciones de administración están ocultas.</span><button class="btn l sm" type="button" data-mode="admin">Volver a modo administrador</button></div>
-</div>
 
 <main id="app"></main>
 
@@ -602,10 +586,11 @@ const FASES=['Preparación','Borrador','Rev. interna','Enviado','Pares','Aceptad
 
 /* ===== Datos del repositorio ===== */
 const AU=[];
-const P=[];
-const LINEAS=['Cardiología','Cirugía General','Cirugía Pediátrica','Hematología','Psiquiatría','Traumatología y Ortopedia','Ginecología y Obstetricia','Oncología','Endocrinología','Otorrinolaringología','Nefrología','Infectología','Neurociencias','Pediatría'];
-const projName=a=>P[a.p]?P[a.p][0]:'Sin proyecto';
-const projArea=a=>P[a.p]?P[a.p][1]:'Sin área';
+const ESPS=['Cardiología','Gastroenterología','Cirugía General','Cirugía Pediátrica','Hematología','Psiquiatría','Traumatología y Ortopedia','Ginecología y Obstetricia','Oncología','Endocrinología','Otorrinolaringología','Nefrología','Infectología','Neurociencias','Pediatría'];
+const P=ESPS.map(e=>[e,e,'Por asignar',[],'Disponible',0]);
+const LINEAS=ESPS.slice();
+const projName=a=>a.esp||(P[a.p]?P[a.p][0]:'Sin proyecto');
+const projArea=a=>a.esp||(P[a.p]?P[a.p][1]:'Sin área');
 const dOf=(a,s)=>{for(let i=a.h.length-1;i>=0;i--){if(a.h[i].s===s)return a.h[i].d;}return undefined;};
 const last=a=>a.h[a.h.length-1]||{s:a.st,d:HOY,n:''};
 const doiOf=a=>a.doi||(dOf(a,'acep')?'10.5555/srl.2026.'+(100+a.id):'');
@@ -673,7 +658,7 @@ A.forEach(a=>{if(!Array.isArray(a.au))a.au=[];if(!Array.isArray(a.h))a.h=[];if(!
 
 /* ===== Cuenta, roles y modo de trabajo ===== */
 const ME=SRL.user.nombre; /* nombre y rol reales, leídos de Supabase tras iniciar sesión */
-const MODE_KEY='srl_mode_v1';
+try{localStorage.removeItem('srl_mode_v1');}catch(e){}
 let TEAM=[{id:SRL.user.id,nombre:ME,rol:SRL.user.rol}];
 const roleOf=nombre=>{const t=TEAM.find(x=>x.nombre===nombre);return t&&t.rol==='admin'?'admin':'member';};
 async function loadTeam(){
@@ -686,32 +671,17 @@ async function loadTeam(){
   }catch(e){}
 }
 const SUB=SRL.user.esp; /* coordinador de subgrupo: solo su especialidad */
-const ESPS=['Cardiología','Gastroenterología','Cirugía General','Cirugía Pediátrica','Hematología','Psiquiatría','Traumatología y Ortopedia','Ginecología y Obstetricia','Oncología','Endocrinología','Otorrinolaringología','Nefrología','Infectología','Neurociencias','Pediatría'];
 const PRE='Coordinador de subgrupo · ';
 if(SUB){A=A.filter(a=>a.esp===SUB);document.querySelectorAll('#nav a[href="#equipo"],#nav a[href="#sitio"]').forEach(a=>a.remove());}
 const isAdmin=()=>SRL.user.rol==='admin'||!!SUB; /* el rol se controla en Supabase */
-let MODE=(function(){
-  if(!isAdmin())return 'user';
-  try{return localStorage.getItem(MODE_KEY)==='user'?'user':'admin';}catch(e){return 'admin';}
-})();
 function applyMode(){
-  document.body.classList.toggle('user-mode',MODE!=='admin');
-  document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===MODE));
-  const msw=document.querySelector('.mode-switch');if(msw)msw.hidden=!isAdmin();
-  const banner=document.getElementById('modeBanner');if(banner)banner.hidden=MODE==='admin';
+  document.body.classList.remove('user-mode');
   const av=document.getElementById('userAv');
   if(av)av.textContent=ME.split(' ').filter(w=>/^[A-ZÁÉÍÓÚ]/.test(w)).slice(-2).map(w=>w[0]).join('')||'MS';
   const nm=document.getElementById('userName');if(nm)nm.textContent=ME;
   const rl=document.getElementById('userRole');if(rl)rl.textContent=SRL.user.etiqueta;
 }
-function setMode(m){
-  if(m==='admin'&&!isAdmin()){toast('Tu cuenta no tiene permisos de administración.');return;}
-  MODE=m==='user'?'user':'admin';
-  try{localStorage.setItem(MODE_KEY,MODE);}catch(e){}
-  if(MODE==='user'){ window.location.href='portal.html'; return; }
-  applyMode();render();
-}
-function canAdmin(){return MODE==='admin'&&isAdmin();}
+function canAdmin(){return isAdmin();}
 function requireAdmin(msg){if(canAdmin())return true;toast(msg||'Solo administradores pueden hacer este cambio.');return false;}
 
 /* ===== Calendario propio y alertas ===== */
@@ -806,9 +776,10 @@ const GROUPS=[
 const AREA_C=['#0e283a','#2f6fb0','#2cb1cc','#3b5f82','#6bb08e'];
 
 function projStats(i){
-  const arts=A.filter(a=>a.p===i);
+  const esp=P[i]?P[i][0]:'';
+  const arts=A.filter(a=>a.esp===esp||a.p===i);
   return {arts,total:arts.length,publ:arts.filter(a=>a.st==='publ').length,acc:arts.filter(a=>ACC.includes(a.st)).length,
-    sent:arts.filter(a=>SENT.includes(a.st)).length,active:arts.filter(a=>!CLOSED.includes(a.st)).length};
+    sent:arts.filter(a=>SENT.includes(a.st)).length,prep:arts.filter(a=>PROG.includes(a.st)).length,active:arts.filter(a=>!CLOSED.includes(a.st)).length};
 }
 function journalRows(){
   const m=new Map();
@@ -1142,32 +1113,39 @@ function vManuscritos(){
 
 /* ===== Vista: proyectos ===== */
 function vProyectos(){
-  const cards=P.length?P.map((p,i)=>{
-    const st=projStats(i);
+  const list=SUB?P.map((p,i)=>[p,i]).filter(([p])=>p[0]===SUB):P.map((p,i)=>[p,i]);
+  const cards=list.map(([p,i])=>{
+    const esp=p[0], st=projStats(i);
     const recent=st.arts.slice().sort((a,b)=>last(b).d.localeCompare(last(a).d)).slice(0,3);
+    const coords=TEAM.filter(t=>t.tipo==='especialidad'&&t.esp===esp).map(t=>t.nombre);
+    const autores=[...new Set([...coords,...st.arts.flatMap(a=>a.au||[])])];
+    const maxPh=st.arts.length?Math.max(...st.arts.map(a=>ST[a.st]?ST[a.st].ph:0)):0;
+    const pct=st.arts.length?Math.round(((maxPh+1)/7)*100):0;
+    const etapa=st.publ?'Publicado':st.acc?'Aceptado':st.sent?'En revisión':st.prep?'En preparación':'Sin manuscritos activos';
     return `<article class="proj">
-      <div class="proj-top"><span class="tag">${esc(p[1])}</span><span class="team">${new Set([p[2],...p[3]]).size} investigadores</span></div>
-      <h3>${esc(p[0])}</h3>
+      <div class="proj-top"><span class="tag">${esc(esp)}</span><span class="team">${autores.length} investigadores</span></div>
+      <h3>${esc(esp)}</h3>
       <div class="proj-meta">
-        <span>Investigador principal: <b>${esc(p[2]||'Por asignar')}</b></span>
-        <span>Etapa actual: <b>${esc(p[4])}</b></span>
+        <span>Coordinación: <b>${esc(coords.length?coords.join(', '):'Por asignar')}</b></span>
+        <span>Etapa actual: <b>${esc(etapa)}</b></span>
       </div>
-      <div><div class="proj-l"><span>Avance del proyecto</span><b>${p[5]}%</b></div>${pbar(p[5],'var(--accent)')}</div>
+      <div><div class="proj-l"><span>Avance de la línea</span><b>${pct}%</b></div>${pbar(pct,'var(--accent)')}</div>
       <div class="proj-stats">
         <div><b>${st.total}</b><span>manuscritos</span></div>
         <div><b>${st.publ}</b><span>publicados</span></div>
         <div><b>${st.sent}</b><span>en revisión</span></div>
-        <div><b>${st.acc}</b><span>aceptados</span></div>
+        <div><b>${st.acc + st.prep}</b><span>activos / prep.</span></div>
       </div>
       <div class="proj-ms">${recent.length?recent.map(a=>`<a href="#" data-open="${a.id}">${badge(a.st,true)}<span>${esc(short(a.t,62))}</span></a>`).join(''):'<span class="sm mut">Sin manuscritos registrados.</span>'}</div>
     </article>`;
-  }).join(''):`<div class="empty" style="grid-column:1/-1"><b>Aún no hay proyectos registrados</b>Cuando se registre el primer proyecto aparecerá aquí con su equipo, su avance y los manuscritos que produce.</div>`;
+  }).join('');
+  const activas=list.filter(([,i])=>projStats(i).total>0).length;
   return `
   <div class="page-head master-head">
     <div>
       <p class="eyebrow">Portafolio</p>
       <h1>Proyectos de investigación</h1>
-      <p class="sec-desc">${P.length} proyectos activos en ${new Set(P.map(p=>p[1])).size} áreas clínicas. Cada ficha reúne a su equipo, su avance y los manuscritos que produce.</p>
+      <p class="sec-desc">${list.length} líneas de especialidad (${activas} con manuscritos activos). Cada ficha reúne a su coordinación, su avance y los manuscritos que produce.</p>
     </div>
     <div class="master-doc">
       <div class="master-doc-info"><span class="tag">Documento maestro</span><b>${esc(MAESTRO.nombre)}</b></div>
@@ -1475,29 +1453,33 @@ async function saveMaestro(url,nombre){
   toast(url?'Documento Maestro actualizado para todos los miembros.':'Documento Maestro restaurado.');
 }
 
-function authorPickerHtml(targetId, val){
+function authorChipsHtml(inputId, val, q){
   const cur=String(val||'').split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);
-  const members=TEAM.map(t=>t.nombre).filter(Boolean);
-  if(!members.length)return '';
-  return `<div class="au-picker" data-au-picker="${esc(targetId)}" aria-label="Miembros de la liga">${members.map(n=>{
+  const query=String(q||'').trim().toLowerCase();
+  const members=TEAM.map(t=>t.nombre).filter(Boolean).filter(n=>!query||n.toLowerCase().includes(query)||cur.includes(n.toLowerCase()));
+  if(!members.length)return '<span class="sm mut">No hay miembros que coincidan.</span>';
+  return members.map(n=>{
     const on=cur.includes(n.toLowerCase());
     return `<button type="button" class="au-chip${on?' on':''}" data-au-name="${esc(n)}">${on?'✓ ':'+ '}${esc(n)}</button>`;
-  }).join('')}</div>`;
+  }).join('');
+}
+function authorPickerHtml(targetId, val){
+  if(!TEAM.length)return '';
+  return `<div class="au-picker" data-au-picker="${esc(targetId)}" aria-label="Miembros de la liga">`+
+    `<input type="search" class="au-search" data-au-search="${esc(targetId)}" placeholder="Buscar miembro de la liga...">`+
+    `<div class="au-chips">${authorChipsHtml(targetId, val, '')}</div></div>`;
 }
 function syncAuthorPicker(inputId){
   const inp=document.getElementById(inputId);
   const box=document.querySelector(`[data-au-picker="${inputId}"]`);
   if(!box)return;
-  if(!box.children.length&&TEAM.length){
+  if(!box.querySelector('.au-search')&&TEAM.length){
     box.outerHTML=authorPickerHtml(inputId, inp?inp.value:'');
     return;
   }
-  const cur=String(inp?inp.value:'').split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);
-  box.querySelectorAll('[data-au-name]').forEach(b=>{
-    const n=b.dataset.auName, on=cur.includes(n.toLowerCase());
-    b.classList.toggle('on',on);
-    b.textContent=(on?'✓ ':'+ ')+n;
-  });
+  const search=box.querySelector('.au-search');
+  const chips=box.querySelector('.au-chips');
+  if(chips)chips.innerHTML=authorChipsHtml(inputId, inp?inp.value:'', search?search.value:'');
 }
 function pubForm(p){
   const d=p||{t:'',a:'',v:'',y:Number(HOY.slice(0,4)),st:'publicado',line:'',abs:'',doi:''};
@@ -1568,9 +1550,10 @@ function vPublicaciones(){
 /* ===== Manuscrito publicado -> Publicaciones (repositorio público) ===== */
 async function publicar(a){
   const limpio=s=>String(s||'').trim().toLowerCase();
-  const esp=a.esp||SUB||'';
+  const esp=a.esp||(a.p>=0&&P[a.p]?P[a.p][0]:'')||SUB||'';
+  if(esp&&!a.esp)a.esp=esp;
   const doi=a.doi&&!a.doi.startsWith('10.5555/')?a.doi:''; /* 10.5555 es un DOI de prueba */
-  const datos={st:'publicado',a:a.au.join(', '),y:Number((dOf(a,'publ')||HOY).slice(0,4)),v:a.j&&a.j!=='Por definir'?a.j:'',updated_at:new Date().toISOString()};
+  const datos={st:'publicado',a:(a.au||[]).join(', '),y:Number((dOf(a,'publ')||HOY).slice(0,4)),v:a.j&&a.j!=='Por definir'?a.j:'',updated_at:new Date().toISOString()};
   if(esp){datos.line=esp;datos.especialidad=esp;}
   if(doi)datos.doi=doi;
   try{
@@ -1578,11 +1561,11 @@ async function publicar(a){
     /* si ya existe (p. ej. como «Aceptado») se actualiza en vez de duplicarla */
     const ya=PUBS.find(p=>p.id===a.pubId)||PUBS.find(p=>limpio(p.t)===limpio(a.t));
     const tabla=SRL.sb.from('publicaciones');
-    const {data,error}=await(ya?tabla.update(datos).eq('id',ya.id):tabla.insert({...datos,t:a.t,a:a.au.join(', ')})).select('id').single();
+    const {data,error}=await(ya?tabla.update(datos).eq('id',ya.id):tabla.insert({...datos,t:a.t})).select('id').single();
     if(error)throw error;
     a.pubId=data.id;await save();await loadPubs();render();
     toast(esp?'Publicado: ya aparece en Publicaciones.':'Publicado. Asigna la especialidad para que muestre su línea.');
-  }catch(err){console.error(err);toast('No se pudo enviar a Publicaciones. Guarda el estado otra vez para reintentar.');}
+  }catch(err){console.error(err);toast('No se pudo enviar a Publicaciones: '+(err.message||'revisa permisos.'));}
 }
 async function despublicar(a){
   if(!a.pubId||!confirm('Este trabajo ya no está como «Publicado». ¿Quitarlo también del repositorio público?'))return;
@@ -1646,7 +1629,7 @@ function drawerHtml(a){
       <input id="mj" name="j" type="text" value="${esc(a.j||'')}" placeholder="Revista o medio">
       <div class="row2">
         <input name="doi" type="text" value="${esc(doiOf(a))}" placeholder="DOI (opcional)" aria-label="DOI">
-        <select name="p" aria-label="Proyecto">${opts(P.length?P.map((p,i)=>[i,p[0]]):[['-1','Sin proyecto']],P.length?a.p:-1)}</select>
+        <select name="p" aria-label="Proyecto">${opts([['-1','Sin proyecto'],...P.map((p,i)=>[i,p[0]])],a.esp?ESPS.indexOf(a.esp):a.p)}</select>
       </div>
       ${SUB?'':`<select name="esp" aria-label="Especialidad">${opts([['','Sin especialidad'],...ESPS.map(e=>[e,e])],a.esp||'')}</select>`}
       <div><button class="btn l" type="submit">Guardar datos</button></div>
@@ -1731,7 +1714,7 @@ function toast(msg){
 }
 function openNew(){
   if(!requireAdmin('Solo administradores pueden registrar manuscritos.'))return;
-  $('#np').innerHTML=opts(P.length?P.map((p,i)=>[i,p[0]]):[['-1','Sin proyecto']],P.length?0:-1);
+  $('#np').innerHTML=opts([['-1','Sin proyecto'],...P.map((p,i)=>[i,p[0]])],SUB?ESPS.indexOf(SUB):-1);
   $('#nst').innerHTML=opts(KEYS.map(k=>[k,ST[k].n]),'prep');
   $('#nespBox').hidden=!!SUB;$('#nesp').innerHTML=opts([['','Sin especialidad'],...ESPS.map(e=>[e,e])],'');
   $('#nt').value='';$('#nau').value='';$('#nj').value='';$('#nfile').value='';$('#nd').value=HOY;
@@ -1896,7 +1879,9 @@ document.addEventListener('click',e=>{
   if(mReset){e.preventDefault();if(!requireAdmin('Solo el coordinador general o un administrador puede restaurar el Documento Maestro.'))return;if(!confirm('¿Volver al Documento Maestro original?'))return;saveMaestro(null,null);return;}
 });
 document.addEventListener('input',e=>{
-  if(e.target.id==='fq'){S.q=e.target.value;paintArticulos();}
+  if(e.target.id==='fq'){S.q=e.target.value;paintArticulos();return;}
+  if(e.target.matches('[data-au-search]')){syncAuthorPicker(e.target.dataset.auSearch);return;}
+  if(e.target.id==='nau'||e.target.id==='mau'||e.target.id==='pub-a'){syncAuthorPicker(e.target.id);}
 });
 document.addEventListener('change',e=>{
   if(e.target.matches('select[data-f]')){S[e.target.dataset.f]=e.target.value;paintArticulos();return;}
@@ -1961,7 +1946,10 @@ document.addEventListener('submit',async e=>{
     a.doi=String(fd.get('doi')||'').trim();
     const pi=parseInt(fd.get('p'),10);
     a.p=P[pi]?pi:-1;
-    if(!SUB)a.esp=String(fd.get('esp')||'');
+    if(!SUB){
+      const espSel=String(fd.get('esp')||'');
+      a.esp=espSel||(P[a.p]?P[a.p][0]:'');
+    }
     save();render();openDrawer(a.id);
     toast('Datos del manuscrito guardados');
     if(a.st==='publ'&&a.pubId)publicar(a);
@@ -2006,7 +1994,7 @@ document.addEventListener('submit',async e=>{
     const pi=parseInt($('#np').value,10);
     const p=P[pi]?pi:-1;
     const au=$('#nau').value.split(',').map(s=>s.trim()).filter(Boolean);
-    const a={id,t,p,esp:SUB||$('#nesp').value,j:$('#nj').value.trim()||'Por definir',st,au:au.length?au:[ME],doi:'',h:[{s:st,d,n:'Artículo registrado en el panel.'}],x:[]};
+    const a={id,t,p,esp:SUB||$('#nesp').value||(P[p]?P[p][0]:''),j:$('#nj').value.trim()||'Por definir',st,au:au.length?au:[ME],doi:'',h:[{s:st,d,n:'Artículo registrado en el panel.'}],x:[]};
     const nuevos=[...$('#nfile').files];
     A.push(a);save();
     $('#dlg').close();render();openDrawer(id);
