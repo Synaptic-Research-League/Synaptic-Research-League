@@ -100,6 +100,7 @@
           <div class="cfg-row">
             <button class="btn" type="submit">Guardar perfil</button>
             <span class="cfg-msg" id="cfgProfileMsg" role="status"></span>
+            <small class="cfg-sub" style="margin-left:12px;color:var(--muted);display:none;" id="cfgProfileNote">Los cambios se guardan automáticamente en tu perfil de Supabase.</small>
           </div>
         </form>
       </article>
@@ -111,6 +112,7 @@
           <div class="cfg-field">
             <label for="cfgEmail">Correo de la cuenta</label>
             <input id="cfgEmail" type="email" readonly>
+            <small class="cfg-sub" style="margin-left:12px;color:var(--muted);font-size:11px;display:block;" id="cfgEmailNote">Solo lectura: correo vinculado a tu cuenta de Supabase. Para cambiarlo, contacta al administrador.</small>
           </div>
           <div class="cfg-field">
             <label for="cfgPass1">Nueva contraseña</label>
@@ -123,6 +125,7 @@
           <div class="cfg-row">
             <button class="btn" type="submit">Actualizar contraseña</button>
             <span class="cfg-msg" id="cfgPassMsg" role="status"></span>
+            <small class="cfg-sub" style="margin-left:12px;color:var(--muted);display:none;" id="cfgPassNote">La contraseña se actualiza en tu cuenta de Supabase y en todos los dispositivos sesión.</small>
           </div>
         </form>
         <hr style="border:0;border-top:1px solid var(--border);margin:24px 0">

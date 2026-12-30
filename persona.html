@@ -158,8 +158,10 @@ body.editing img[data-editable-img]{outline:3px dashed rgba(10,123,148,.6);outli
         <div class="p-link-box" id="pMemberLinkBox">
           <label for="pMemberSelect">Vincular usuario de la liga:</label>
           <select id="pMemberSelect"><option value="">Detectar por nombre del perfil</option></select>
+          <span class="p-link-status" id="pLinkStatus" style="margin-left:12px;font-size:11px;color:var(--muted);display:none;"></span>
         </div>
         <div class="p-pubs-list" id="pPubsList"></div>
+        <p class="p-link-note" style="margin-top:10px;font-size:12px;color:var(--clay-deep);display:none;" id="pLinkNote">Los datos se actualizan automáticamente según la selección. Cambiar de perfil reinicia la vinculación.</p>
       </article>
     </div>
   </section>
@@ -352,9 +354,21 @@ body.editing img[data-editable-img]{outline:3px dashed rgba(10,123,148,.6);outli
   }
 
   var sel = document.getElementById('pMemberSelect');
+  var status = document.getElementById('pLinkStatus');
+  var note = document.getElementById('pLinkNote');
   if(sel){
     sel.addEventListener('change', function(){
       linkedMember = (sel.value || '').trim();
+      // Show status message
+      if(linkedMember){
+        status.textContent = 'Vinculado a ' + linkedMember;
+        status.style.display = 'inline';
+        note.style.display = 'none';
+      } else {
+        status.textContent = 'Sin vinculación';
+        status.style.display = 'inline';
+        note.style.display = 'inline';
+      }
       renderLinkedPubs();
       var sb = window.SRL && window.SRL.sb;
       if(sb){
