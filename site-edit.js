@@ -67,7 +67,9 @@
     'main #homeResults .pub-title b','main #homeResults .pub-title small','main #homeResults .pub-journal',
     'main .contact-note','main .form-foot .form-note',
     'footer .foot-statement p','footer .foot-brand p','footer .foot-col h3','footer .foot-col li',
-    'footer .foot-legal span','header .nav-link','header .nav-btn'
+    'footer .foot-legal span','header .nav-link','header .nav-btn',
+    '.repo-hero h1','.repo-lead','.repo-head h2','.repo-head p','.repo-cta h2','.repo-cta p',
+    '.repo-stat span','.repo-brand b','.repo-brand span','.repo-copy span'
   ].join(',');
   var IMG_SEL='main img, main .person-photo, main .f-photo';
 
@@ -636,19 +638,86 @@
     });
     if(!editing) return;
     [].slice.call(root.querySelectorAll('.empty-panel b,.empty-panel p,.pub-title b,.pub-title small,.pub-journal')).forEach(markText);
-    var panel=root.querySelector('.empty-panel'), btn=panel&&panel.querySelector('.pub-restore');
-    if(panel&&hidden.length&&!btn){
-      btn=document.createElement('button');
-      btn.type='button'; btn.className='pub-restore';
-      btn.textContent='Mostrar todos los manuscritos ('+hidden.length+' ocultos)';
-      btn.addEventListener('click',function(ev){
-        ev.preventDefault(); ev.stopPropagation();
-        data.hidden.pubs=[]; writeLocal();
-        reloadHomeResults();
-        status('Manuscritos restaurados. Pulsa \u00abGuardar y publicar\u00bb.');
+    var panel=root.querySelector('.empty-panel');
+    if(panel){
+      var bar=panel.querySelector('.pub-edit-actions');
+      if(!bar){
+        bar=document.createElement('div');
+        bar.className='pub-edit-actions';
+        bar.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px';
+        var addBtn=document.createElement('button');
+        addBtn.type='button'; addBtn.className='pub-restore'; addBtn.style.marginTop='0';
+        addBtn.textContent='+ Agregar tarjeta';
+        addBtn.addEventListener('click',function(ev){
+          ev.preventDefault(); ev.stopPropagation();
+          openPubPicker();
+        });
+        bar.appendChild(addBtn);
+        panel.appendChild(bar);
+      }
+      var restBtn=bar.querySelector('.pub-restore-all');
+      if(hidden.length&&!restBtn){
+        restBtn=document.createElement('button');
+        restBtn.type='button'; restBtn.className='pub-restore pub-restore-all'; restBtn.style.marginTop='0';
+        restBtn.textContent='Mostrar todos ('+hidden.length+' ocultos)';
+        restBtn.addEventListener('click',function(ev){
+          ev.preventDefault(); ev.stopPropagation();
+          data.hidden.pubs=[]; writeLocal();
+          reloadHomeResults();
+          status('Manuscritos restaurados. Pulsa \u00abGuardar y publicar\u00bb.');
+        });
+        bar.appendChild(restBtn);
+      }else if(restBtn){
+        if(!hidden.length) restBtn.remove();
+        else restBtn.textContent='Mostrar todos ('+hidden.length+' ocultos)';
+      }
+    }
+  }
+  function openPubPicker(){
+    var box=document.getElementById('srlPubPicker');
+    if(!box){
+      box=document.createElement('div');
+      box.id='srlPubPicker';
+      box.style.cssText='position:fixed;left:50%;top:50%;z-index:140;transform:translate(-50%,-50%);width:min(480px,calc(100vw - 32px));max-height:min(70vh,520px);overflow:auto;padding:18px;background:#fff;color:#0e283a;border:1px solid #b9c9d4;border-radius:16px;box-shadow:0 24px 60px rgba(14,40,58,.32);font:500 13px/1.4 system-ui,sans-serif';
+      document.body.appendChild(box);
+    }
+    box.hidden=false;
+    box.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b>Manuscritos disponibles</b><button type="button" data-pp-close style="border:0;background:none;font:inherit;font-size:18px;cursor:pointer">×</button></div><p style="margin:0;color:#4a5d6b">Cargando manuscritos…</p>';
+    box.querySelector('[data-pp-close]').addEventListener('click',function(){ box.hidden=true; });
+    if(!(window.SRL&&window.SRL.sb)){ box.querySelector('p').textContent='Sin conexión a Supabase.'; return; }
+    window.SRL.sb.from('publicaciones').select('t,a,v,y,st,line,created_at').order('created_at',{ascending:false}).limit(40).then(function(r){
+      if(r.error||!Array.isArray(r.data)||!r.data.length){
+        box.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b>Manuscritos disponibles</b><button type="button" data-pp-close style="border:0;background:none;font:inherit;font-size:18px;cursor:pointer">×</button></div><p style="margin:0;color:#4a5d6b">No hay manuscritos registrados aún.</p>';
+        box.querySelector('[data-pp-close]').addEventListener('click',function(){ box.hidden=true; });
+        return;
+      }
+      var hidden=(data.hidden&&Array.isArray(data.hidden.pubs))?data.hidden.pubs:[];
+      var esc=function(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+      var listHtml=r.data.map(function(p){
+        var pk=String(p.created_at||'')+'|'+String(p.t||'')+'|'+String(p.y||'');
+        var isHidden=hidden.indexOf(pk)>=0;
+        return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid #d3dce3;border-radius:10px;background:'+(isHidden?'#f8fbfc':'#fff')+'">'+
+          '<div style="min-width:0"><b style="display:block;font-size:13px">'+esc(p.t)+'</b><small style="color:#4a5d6b">'+esc(p.a||'')+(p.line?' · '+esc(p.line):'')+(p.y?' · '+esc(p.y):'')+'</small></div>'+
+          (isHidden
+            ? '<button type="button" data-pp-add="'+esc(pk)+'" style="flex:none;padding:6px 12px;border:0;border-radius:999px;background:#0a7b94;color:#fff;font:600 11.5px system-ui,sans-serif;cursor:pointer">+ Agregar</button>'
+            : '<span style="flex:none;font-size:11px;font-weight:700;color:#2e7d5b">Ya visible</span>')+
+        '</div>';
+      }).join('');
+      box.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b>Manuscritos disponibles ('+r.data.length+')</b><button type="button" data-pp-close style="border:0;background:none;font:inherit;font-size:18px;cursor:pointer">×</button></div>'+
+        '<div style="display:grid;gap:8px">'+listHtml+'</div>';
+      box.querySelector('[data-pp-close]').addEventListener('click',function(){ box.hidden=true; });
+      [].slice.call(box.querySelectorAll('[data-pp-add]')).forEach(function(b){
+        b.addEventListener('click',function(){
+          var pk=b.getAttribute('data-pp-add');
+          var i=hidden.indexOf(pk);
+          if(i>=0) hidden.splice(i,1);
+          data.hidden.pubs=hidden; writeLocal();
+          reloadHomeResults();
+          status('Manuscrito agregado. Pulsa «Guardar y publicar».');
+          openPubPicker();
+        });
       });
-      panel.appendChild(btn);
-    }else if(btn&&!hidden.length){ btn.remove(); }
+    }).catch(function(){});
   }
   function watchHome(){
     var root=document.getElementById('homeResults');
@@ -672,6 +741,7 @@
   function enable(){
     if(editing) return;
     editing=true;
+    try{ localStorage.setItem('srl_edit','1'); }catch(e){}
     if(!readHistory().length && (Object.keys(data.text||{}).length||Object.keys(data.images||{}).length||Object.keys(data.blocks||{}).length)){
       pushHistory('Estado al abrir',data);
     }
@@ -764,11 +834,16 @@
       });
     }
 
+    function isGlobalAdmin(user){
+      return !!(user&&user.rol==='admin'&&!user.esp);
+    }
     function maybeEnable(){
-      var wantsEdit=/[?&]edit=1/.test(location.search);
+      var keep=false;
+      try{ keep=localStorage.getItem('srl_edit')==='1'; }catch(e){}
+      var wantsEdit=/[?&]edit=1/.test(location.search)||keep;
       var user=window.SRL_SITE;
-      if(wantsEdit&&user&&user.rol==='admin') enable();
-      else if(wantsEdit&&user&&user.rol!=='admin') status('Solo un administrador puede editar el sitio.');
+      if(wantsEdit&&isGlobalAdmin(user)) enable();
+      else if(/[?&]edit=1/.test(location.search)&&user&&!isGlobalAdmin(user)) status('Solo un administrador general o administrativo puede editar esta página.');
     }
     if(window.SRL_SITE!==undefined) maybeEnable();
     document.addEventListener('srl:session',function(){ maybeEnable(); });
