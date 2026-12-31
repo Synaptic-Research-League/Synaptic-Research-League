@@ -6,7 +6,7 @@
 <title>Certificado de participación · Synaptic Research League</title>
 <meta name="description" content="Certificado de participación en una investigación publicada de Synaptic Research League.">
 <meta name="theme-color" content="#f4f8fa">
-<link rel="icon" href="emblema.png">
+<link rel="icon" href="Images/emblema.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -15,38 +15,85 @@
 [hidden]{display:none!important}
 body{min-height:100vh;background:var(--linen)}
 .certificate-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0}
-.certificate-head .brand{display:flex;align-items:center;gap:10px;color:var(--pine);text-decoration:none;font-weight:700}
-.certificate-head .brand img{width:38px;height:38px;object-fit:contain}
+.certificate-head .brand{display:flex;align-items:center;gap:10px;color:var(--pine);text-decoration:none}
+.certificate-head .brand img{width:210px;max-height:52px;object-fit:contain;object-position:left center}
 .certificate-actions{display:flex;gap:8px;flex-wrap:wrap}
-.certificate-wrap{width:min(1100px,calc(100% - 40px));margin:clamp(24px,5vh,54px) auto}
-.certificate{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:650px;padding:64px 9%;overflow:hidden;border:1px solid var(--border-strong);background:#fff;text-align:center;box-shadow:var(--shadow-soft)}
-.certificate::before{position:absolute;inset:16px;border:2px solid var(--clay);content:"";pointer-events:none}
-.certificate::after{position:absolute;inset:23px;border:1px solid var(--border);content:"";pointer-events:none}
-.certificate>*{position:relative;z-index:1}
-.certificate-logo{width:74px;height:74px;object-fit:contain;margin-bottom:12px}
-.certificate-org{font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--clay-deep)}
-.certificate h1{margin:20px 0 8px;font-family:var(--serif);font-size:clamp(34px,5vw,52px);font-weight:600;color:var(--pine)}
-.certificate-intro{margin-top:12px;font-size:15px;color:var(--muted)}
-.certificate-name{margin:12px 0;padding:0 8px 8px;border-bottom:1px solid var(--clay);font-family:var(--serif);font-size:clamp(26px,4vw,40px);font-weight:600;color:var(--pine)}
-.certificate-copy{max-width:62ch;margin-top:15px;font-size:15px;line-height:1.8;color:var(--muted)}
-.certificate-title{max-width:62ch;margin-top:12px;font-family:var(--serif);font-size:clamp(19px,2.5vw,27px);line-height:1.4;color:var(--pine)}
-.certificate-details{display:grid;gap:5px;margin-top:18px;font-size:12px;color:var(--muted)}
-.certificate-folio{margin-top:32px;font-size:10px;letter-spacing:.12em;color:var(--muted)}
+.certificate-wrap{width:min(1120px,calc(100% - 40px));margin:clamp(24px,5vh,54px) auto}
+.certificate{position:relative;isolation:isolate;display:grid;grid-template-rows:auto 1fr auto;min-height:700px;overflow:hidden;border:1px solid var(--border-strong);background:#fff;box-shadow:var(--shadow-soft)}
+.certificate::before{position:absolute;z-index:0;inset:12px;border:1px solid #c9b982;content:"";pointer-events:none}
+.certificate::after{position:absolute;z-index:0;inset:18px;border:1px solid #e8ece8;content:"";pointer-events:none}
+.certificate-top,.certificate-content,.certificate-footer{position:relative;z-index:1}
+.certificate-top{display:flex;align-items:center;gap:14px;padding:28px 54px 22px;border-bottom:1px solid var(--border);background:#f8faf9}
+.certificate-emblem{width:52px;height:52px;object-fit:contain;flex:none}
+.certificate-brand{display:grid;gap:4px;align-content:center}
+.certificate-wordmark{width:230px;max-height:42px;object-fit:contain;object-position:left center}
+.certificate-brand small{font-size:9px;font-weight:600;letter-spacing:.17em;color:var(--muted)}
+.certificate-class{margin-left:auto;text-align:right;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--clay-deep)}
+.certificate-content{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 8% 24px;text-align:center}
+.certificate-watermark{position:absolute;z-index:0;width:260px;height:260px;right:4%;top:18%;object-fit:contain;opacity:.055;pointer-events:none}
+.certificate-content>*:not(.certificate-watermark){position:relative;z-index:1}
+.certificate-kicker{font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--clay-deep)}
+.certificate h1{margin:10px 0 16px;font-family:var(--serif);font-size:clamp(32px,4.2vw,48px);font-weight:600;line-height:1.12;color:var(--pine)}
+.certificate-intro{font-size:14px;color:var(--muted)}
+.certificate-name{max-width:100%;margin:7px 0 10px;padding:0 8px 8px;border-bottom:1px solid #c9b982;font-family:var(--serif);font-size:clamp(26px,3.4vw,39px);font-weight:600;line-height:1.2;color:var(--pine);overflow-wrap:anywhere}
+.certificate-copy{max-width:68ch;margin-top:8px;font-size:14px;line-height:1.7;color:var(--muted)}
+.certificate-title{max-width:68ch;margin-top:9px;font-family:var(--serif);font-size:clamp(18px,2.3vw,25px);font-weight:500;line-height:1.38;color:var(--pine);overflow-wrap:anywhere}
+.certificate-meta{display:flex;justify-content:center;gap:8px 20px;flex-wrap:wrap;margin-top:20px;font-size:11px;color:var(--muted)}
+.certificate-meta span+span{padding-left:20px;border-left:1px solid var(--border)}
+.certificate-footer{display:grid;grid-template-columns:minmax(0,1fr) 245px;align-items:end;gap:30px;padding:16px 54px 38px}
+.signature-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.signature-block{min-width:0;text-align:center}
+.signature-space{height:30px}
+.signature-line{height:1px;background:#64777c}
+.signature-name{display:block;min-height:1.3em;margin-top:7px;font-size:11.5px;font-weight:700;color:var(--pine);overflow-wrap:anywhere}
+.signature-name.missing{font-weight:500;font-style:italic;color:var(--muted)}
+.signature-role{display:block;margin-top:2px;font-size:9.5px;line-height:1.4;color:var(--muted)}
+.certificate-side{display:grid;gap:10px;align-content:end;min-width:0}
+.certificate-doi,.certificate-folio{padding:10px 12px;border-left:3px solid var(--clay);background:#f3f7f6}
+.certificate-doi small,.certificate-folio small{display:block;margin-bottom:4px;font-size:8.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+.certificate-doi a{display:block;color:var(--blue);font-size:11px;font-weight:600;line-height:1.4;overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:2px}
+.certificate-doi a:hover{color:var(--clay-deep)}
+.certificate-folio code{display:block;font:600 9px/1.45 var(--sans);color:var(--pine);overflow-wrap:anywhere}
+.certificate-issued{font-size:9.5px;line-height:1.4;color:var(--muted)}
 .certificate-state{padding:32px;border:1px solid var(--border);border-radius:16px;background:#fff;color:var(--muted);text-align:center}
 .certificate-state b{display:block;margin-bottom:6px;color:var(--pine)}
-@media(max-width:600px){
+@media(max-width:760px){
   .certificate-wrap{width:calc(100% - 24px);margin:18px auto}
-  .certificate{min-height:570px;padding:48px 10%}
-  .certificate::before{inset:12px}
-  .certificate::after{inset:18px}
+  .certificate{min-height:0}
+  .certificate-top{padding:25px 36px 20px}
+  .certificate-footer{grid-template-columns:1fr;padding:12px 36px 32px}
+  .certificate-side{grid-template-columns:1fr 1fr;align-items:stretch}
+  .certificate-issued{grid-column:1/-1}
+}
+@media(max-width:560px){
   .certificate-head{align-items:flex-start;flex-direction:column}
+  .certificate-head .brand img{width:185px}
+  .certificate-top{align-items:flex-start;flex-wrap:wrap;padding:25px 30px 18px}
+  .certificate-emblem{width:42px;height:42px}
+  .certificate-wordmark{width:185px}
+  .certificate-class{width:100%;margin:2px 0 0;text-align:left}
+  .certificate-content{padding:28px 11% 24px}
+  .certificate-meta{display:grid;justify-items:center}
+  .certificate-meta span+span{padding-left:0;border-left:0}
+  .certificate-footer{padding:8px 30px 30px}
+  .signature-grid{grid-template-columns:1fr;gap:8px}
+  .signature-space{height:20px}
+  .certificate-side{grid-template-columns:1fr}
+  .certificate-issued{grid-column:auto}
 }
 @page{size:A4 landscape;margin:0}
 @media print{
   body{min-height:0;background:#fff}
   .no-print{display:none!important}
-  .certificate-wrap{width:100%;margin:0}
-  .certificate{min-height:100vh;border:0;box-shadow:none;break-inside:avoid}
+  .certificate-wrap{width:297mm;height:210mm;margin:0}
+  .certificate{width:297mm;height:210mm;min-height:0;border:0;box-shadow:none;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .certificate-top{padding:13mm 18mm 9mm}
+  .certificate-content{padding:9mm 15mm 5mm}
+  .certificate-footer{grid-template-columns:minmax(0,1fr) 62mm;gap:8mm;padding:3mm 18mm 13mm}
+  .certificate h1{font-size:34pt}
+  .certificate-name{font-size:27pt}
+  .certificate-title{font-size:17pt}
+  .signature-space{height:9mm}
 }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
@@ -55,8 +102,7 @@ body{min-height:100vh;background:var(--linen)}
 <body>
 <header class="certificate-head wrap no-print">
   <a class="brand" href="portal.html#certificados">
-    <img src="emblema.png" alt="">
-    <span>Synaptic Research League</span>
+    <img src="Images/logo-completo.png" alt="Synaptic Research League">
   </a>
   <div class="certificate-actions">
     <button class="btn sm" id="printCertificate" type="button" hidden>Imprimir / guardar como PDF</button>
@@ -70,21 +116,55 @@ body{min-height:100vh;background:var(--linen)}
     Verificando que este certificado pertenece a tu cuenta.
   </div>
   <main class="certificate" id="certificate" hidden>
-    <img class="certificate-logo" src="emblema.png" alt="">
-    <span class="certificate-org">Synaptic Research League</span>
-    <h1>Certificado de participación</h1>
-    <p class="certificate-intro">Se certifica que</p>
-    <p class="certificate-name" id="participantName"></p>
-    <p class="certificate-copy">participó como integrante de la investigación</p>
-    <h2 class="certificate-title" id="articleTitle"></h2>
-    <div class="certificate-details">
-      <span id="projectLine"></span>
-      <span id="journalLine"></span>
-      <span id="doiLine"></span>
-      <span id="publicationLine"></span>
-      <span id="issueLine"></span>
-    </div>
-    <p class="certificate-folio">FOLIO DIGITAL · <span id="certificateFolio"></span></p>
+    <header class="certificate-top">
+      <img class="certificate-emblem" src="Images/emblema.png" alt="">
+      <div class="certificate-brand">
+        <img class="certificate-wordmark" src="Images/logo-completo.png" alt="Synaptic Research League">
+        <small>Investigación y formación</small>
+      </div>
+      <span class="certificate-class">Reconocimiento<br>de investigación</span>
+    </header>
+    <section class="certificate-content">
+      <img class="certificate-watermark" src="Images/emblema.png" alt="">
+      <span class="certificate-kicker">Participación académica</span>
+      <h1>Certificado de participación</h1>
+      <p class="certificate-intro">Se certifica que</p>
+      <h2 class="certificate-name" id="participantName"></h2>
+      <p class="certificate-copy">participó en la investigación publicada</p>
+      <h3 class="certificate-title" id="articleTitle"></h3>
+      <div class="certificate-meta">
+        <span id="projectLine"></span>
+        <span id="journalLine"></span>
+        <span id="publicationLine"></span>
+      </div>
+    </section>
+    <footer class="certificate-footer">
+      <div class="signature-grid">
+        <section class="signature-block">
+          <div class="signature-space"></div>
+          <div class="signature-line"></div>
+          <strong class="signature-name" id="mentorName"></strong>
+          <span class="signature-role">Mentor/a del proyecto</span>
+        </section>
+        <section class="signature-block">
+          <div class="signature-space"></div>
+          <div class="signature-line"></div>
+          <strong class="signature-name" id="coordinatorName"></strong>
+          <span class="signature-role">Coordinación de especialidad</span>
+        </section>
+      </div>
+      <aside class="certificate-side">
+        <div class="certificate-doi" id="doiBlock" hidden>
+          <small>DOI de la investigación</small>
+          <a id="doiLink" target="_blank" rel="noopener noreferrer"></a>
+        </div>
+        <div class="certificate-folio">
+          <small>Folio digital</small>
+          <code id="certificateFolio"></code>
+        </div>
+        <p class="certificate-issued" id="issueLine"></p>
+      </aside>
+    </footer>
   </main>
 </div>
 <script type="text/plain" id="srl-main">
@@ -111,12 +191,31 @@ async function loadCertificate(){
     }
     document.getElementById('participantName').textContent=certificate.participant_name||'';
     document.getElementById('articleTitle').textContent=certificate.article_title||'';
-    document.getElementById('projectLine').textContent=certificate.project?'Proyecto: '+certificate.project:'';
-    document.getElementById('journalLine').textContent=certificate.journal?'Publicado en: '+certificate.journal:'';
-    document.getElementById('doiLine').textContent=certificate.doi?'DOI: '+certificate.doi:'';
-    document.getElementById('publicationLine').textContent=certificate.publication_date?'Fecha de publicación: '+dateLabel(certificate.publication_date):'';
-    document.getElementById('issueLine').textContent=certificate.issued_at?'Emitido el '+dateLabel(certificate.issued_at):'';
+    const setMeta=(id,value)=>{
+      const element=document.getElementById(id);
+      element.textContent=value||'';
+      element.hidden=!value;
+    };
+    const publicationDate=dateLabel(certificate.publication_date);
+    const issueDate=dateLabel(certificate.issued_at);
+    setMeta('projectLine',certificate.project?'Proyecto · '+certificate.project:'');
+    setMeta('journalLine',certificate.journal?'Publicado en: '+certificate.journal:'');
+    setMeta('publicationLine',publicationDate?'Fecha de publicación: '+publicationDate:'');
+    setMeta('issueLine',issueDate?'Emitido el '+issueDate:'');
     document.getElementById('certificateFolio').textContent=String(certificate.certificate_id).toUpperCase();
+    const mentorName=document.getElementById('mentorName');
+    mentorName.textContent=certificate.mentor_name||'No asignado al emitir';
+    if(!certificate.mentor_name)mentorName.classList.add('missing');
+    const coordinatorName=document.getElementById('coordinatorName');
+    coordinatorName.textContent=certificate.coordinator_name||'Pendiente de confirmar';
+    if(!certificate.coordinator_name)coordinatorName.classList.add('missing');
+    const doiMatch=String(certificate.doi||'').trim().match(/^(?:https?:\/\/(?:dx\.)?doi\.org\/)?(10\.\d{4,9}\/[^\s]+)$/i);
+    if(doiMatch&&!/^10\.5555\//i.test(doiMatch[1])){
+      const doi=doiMatch[1];
+      document.getElementById('doiLink').href='https://doi.org/'+doi.split('/').map(encodeURIComponent).join('/');
+      document.getElementById('doiLink').textContent=doi;
+      document.getElementById('doiBlock').hidden=false;
+    }
     document.getElementById('certificate').hidden=false;
     certificateState.hidden=true;
     document.getElementById('printCertificate').hidden=false;

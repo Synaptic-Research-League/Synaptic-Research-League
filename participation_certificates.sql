@@ -8,6 +8,8 @@ create table if not exists public.participation_certificates (
   participant_name text not null,
   article_title text not null,
   project text not null default '',
+  mentor_name text,
+  coordinator_name text,
   journal text not null default '',
   doi text not null default '',
   publication_date date,
@@ -15,6 +17,11 @@ create table if not exists public.participation_certificates (
   issued_at timestamptz not null default now(),
   unique (article_id, member_id)
 );
+
+alter table public.participation_certificates
+  add column if not exists mentor_name text;
+alter table public.participation_certificates
+  add column if not exists coordinator_name text;
 
 create index if not exists participation_certificates_member_issued_idx
   on public.participation_certificates (member_id, issued_at desc);
@@ -33,6 +40,8 @@ declare
   author_names text[];
   unmatched_names text[];
   publication_day date;
+  mentor_name text;
+  coordinator_name text;
   recipient_count integer := 0;
   issued_count integer := 0;
 begin
@@ -93,6 +102,27 @@ begin
   order by history.entry->>'d' desc
   limit 1;
 
+  select nullif(trim(signatory.nombre), '')
+    into mentor_name
+  from public.profiles as signatory
+  where signatory.rol = 'mentor'
+    and nullif(trim(article_data->>'esp'), '') is not null
+    and coalesce(signatory.aprobado, true)
+    and lower(trim(coalesce(signatory.especialidad, ''))) =
+        lower(trim(coalesce(article_data->>'esp', '')))
+  order by signatory.nombre
+  limit 1;
+
+  select case when count(*) = 1 then min(nullif(trim(signatory.nombre), '')) end
+    into coordinator_name
+  from public.profiles as signatory
+  where signatory.rol = 'especialidad'
+    and nullif(trim(article_data->>'esp'), '') is not null
+    and nullif(trim(signatory.nombre), '') is not null
+    and coalesce(signatory.aprobado, true)
+    and lower(trim(coalesce(signatory.especialidad, ''))) =
+        lower(trim(coalesce(article_data->>'esp', '')));
+
   select count(*)::integer
     into recipient_count
   from (
@@ -139,6 +169,8 @@ begin
       participant_name,
       article_title,
       project,
+      mentor_name,
+      coordinator_name,
       journal,
       doi,
       publication_date,
@@ -150,8 +182,15 @@ begin
       recipient.nombre,
       trim(article_data->>'t'),
       coalesce(nullif(trim(article_data->>'esp'), ''), 'Proyecto sin especialidad'),
+      mentor_name,
+      coordinator_name,
       coalesce(nullif(trim(article_data->>'j'), ''), 'Revista por definir'),
-      coalesce(nullif(trim(article_data->>'doi'), ''), ''),
+      case
+        when trim(coalesce(article_data->>'doi', '')) ~* '^(https?://(dx[.])?doi[.]org/)?10[.]5555/.*$' then ''
+        when trim(coalesce(article_data->>'doi', '')) ~* '^(https?://(dx[.])?doi[.]org/)?10[.][0-9]{4,9}/[^[:space:]]+$'
+          then regexp_replace(trim(article_data->>'doi'), '^https?://(dx[.])?doi[.]org/', '', 'i')
+        else ''
+      end,
       publication_day,
       auth.uid()
     from recipients as recipient
@@ -170,12 +209,16 @@ begin
 end;
 $$;
 
-create or replace function public.portal_member_certificates()
+drop function if exists public.portal_member_certificates();
+
+create function public.portal_member_certificates()
 returns table (
   certificate_id uuid,
   participant_name text,
   article_title text,
   project text,
+  mentor_name text,
+  coordinator_name text,
   journal text,
   doi text,
   publication_date date,
@@ -191,6 +234,8 @@ as $$
     certificate.participant_name,
     certificate.article_title,
     certificate.project,
+    certificate.mentor_name,
+    certificate.coordinator_name,
     certificate.journal,
     certificate.doi,
     certificate.publication_date,
