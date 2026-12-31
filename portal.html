@@ -166,6 +166,18 @@
 .certificate-card small{display:block}
 .certificate-card .btn{align-self:flex-start;margin-top:5px}
 
+/* Firma del perfil para certificados */
+.profile-signature-card{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:24px;align-items:start;margin-top:28px;padding:24px;border:1px solid var(--border);border-radius:20px;background:var(--linen)}
+.profile-signature-label{display:block;margin-bottom:9px;font-size:12px;font-weight:700;color:var(--pine)}
+.profile-signature-canvas{display:block;width:100%;height:154px;border:1px dashed var(--border-strong);border-radius:12px;background:linear-gradient(180deg,#fff 0 78%,#e5ebeb 78.5%,#fff 79%);touch-action:none;cursor:crosshair}
+.profile-signature-canvas:focus-visible{outline:3px solid rgba(10,123,148,.35);outline-offset:2px}
+.profile-signature-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.profile-signature-status{min-height:1.5em;margin-top:10px;font-size:12px;line-height:1.5;color:var(--muted)}
+.profile-signature-saved{display:grid;gap:10px;align-content:start;padding:16px;border:1px solid var(--border);border-radius:14px;background:#fff}
+.profile-signature-saved[hidden]{display:none!important}
+.profile-signature-saved img{width:100%;height:100px;object-fit:contain;background:linear-gradient(180deg,#fff 0 78%,#e5ebeb 78.5%,#fff 79%)}
+.profile-signature-note{margin-top:14px;font-size:11.5px;line-height:1.6;color:var(--muted)}
+
 /* Calendario de fechas límite asignadas a proyectos */
 .member-calendar{margin-top:30px;padding:22px;border:1px solid var(--border);border-radius:20px;background:var(--linen)}
 .member-cal-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
@@ -257,6 +269,10 @@
   .mcal-event{height:6px;padding:0;border:0;border-radius:99px;background:var(--clay);font-size:0}
   .mcal-more{display:none}
   .member-deadline-panels{grid-template-columns:1fr}
+  .profile-signature-card{grid-template-columns:1fr}
+  .profile-signature-saved{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+  .profile-signature-saved img{grid-row:2;width:100%;height:84px}
+  .profile-signature-saved .btn{grid-column:2;grid-row:2}
   .ecg{height:78px}
   .mh-copy h1{max-width:14ch}
 }
@@ -294,6 +310,7 @@
       <a class="nav-link" href="#publicaciones">Publicaciones</a>
       <a class="nav-link" href="#proyectos">Proyectos activos</a>
       <a class="nav-link" href="#certificados">Certificados</a>
+      <a class="nav-link" href="#perfil">Mi firma</a>
       <a class="nav-link" href="#calendario">Calendario</a>
     </nav>
 
@@ -499,6 +516,34 @@
       </div>
     </div>
   </section>
+  <section class="portal-sec alt" id="perfil" hidden>
+    <div class="wrap">
+      <div class="portal-head">
+        <div>
+          <span class="eyebrow">Mi perfil</span>
+          <h2>Firma para certificados.</h2>
+          <p class="sec-intro">Disponible para mentores y coordinadores de especialidad. Aparecerá automáticamente en los certificados cuando figures como firmante asignado.</p>
+        </div>
+      </div>
+      <div class="profile-signature-card">
+        <div>
+          <label class="profile-signature-label" for="profileSignatureCanvas">Traza tu firma con mouse, lápiz o pantalla táctil</label>
+          <canvas class="profile-signature-canvas" id="profileSignatureCanvas" width="900" height="180" tabindex="0" aria-label="Área para dibujar tu firma"></canvas>
+          <div class="profile-signature-actions">
+            <button class="btn sm ghost" id="clearSignatureCanvas" type="button">Limpiar lienzo</button>
+            <button class="btn sm" id="saveProfileSignature" type="button" disabled>Guardar firma</button>
+          </div>
+          <p class="profile-signature-status" id="profileSignatureStatus" role="status" aria-live="polite">Consultando tu firma guardada…</p>
+        </div>
+        <aside class="profile-signature-saved" id="savedProfileSignature" hidden>
+          <b>Firma guardada en tu perfil</b>
+          <img id="savedProfileSignatureImage" alt="Vista previa de tu firma">
+          <button class="btn sm ghost" id="deleteProfileSignature" type="button">Eliminar firma</button>
+        </aside>
+      </div>
+      <p class="profile-signature-note">Esta imagen se comparte únicamente en certificados emitidos a participantes autorizados. Es una firma visual dibujada; no sustituye una firma electrónica certificada.</p>
+    </div>
+  </section>
   <section class="portal-sec" id="certificados">
     <div class="wrap">
       <div class="portal-head" data-reveal>
@@ -532,6 +577,7 @@
       <nav class="pf-links" aria-label="Pie del portal">
         <a href="#publicaciones">Publicaciones</a>
         <a href="#proyectos">Proyectos activos</a>
+        <a href="#perfil">Mi firma</a>
         <a href="#certificados">Certificados</a>
         <a href="investigacion.html" data-admin-only hidden>Panel de Administrador</a>
         <a href="index.html">Volver al sitio</a>
@@ -937,6 +983,127 @@
       renderMemberCertificates(null,'No se pudo conectar con el servicio de certificados. Inténtalo de nuevo más tarde.');
     });
   }
+  var signatureCanvas=document.getElementById('profileSignatureCanvas');
+  var signatureContext=signatureCanvas&&signatureCanvas.getContext('2d');
+  var signatureSaveButton=document.getElementById('saveProfileSignature');
+  var signatureStatus=document.getElementById('profileSignatureStatus');
+  var signaturePreview=document.getElementById('savedProfileSignature');
+  var signaturePreviewImage=document.getElementById('savedProfileSignatureImage');
+  var signatureDeleteButton=document.getElementById('deleteProfileSignature');
+  var signatureSection=document.getElementById('perfil');
+  function canManageCertificateSignature(){
+    var role=window.SRL&&window.SRL.user&&window.SRL.user.profileRole;
+    return role==='mentor'||role==='especialidad';
+  }
+  if(signatureSection)signatureSection.hidden=!canManageCertificateSignature();
+  var signaturePattern=/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/;
+  var signatureIsDrawing=false,signatureHasInk=false;
+  function signatureMessage(text){if(signatureStatus)signatureStatus.textContent=text;}
+  function showSavedSignature(data){
+    if(!signaturePattern.test(data)||data.length>200000)throw new Error('La firma guardada no tiene un formato válido.');
+    signaturePreviewImage.src=data;
+    signaturePreview.hidden=false;
+    signatureDeleteButton.hidden=false;
+  }
+  function signaturePoint(event){
+    var rect=signatureCanvas.getBoundingClientRect();
+    return {x:(event.clientX-rect.left)*signatureCanvas.width/rect.width,y:(event.clientY-rect.top)*signatureCanvas.height/rect.height};
+  }
+  if(signatureCanvas&&signatureContext){
+    signatureContext.lineCap='round';
+    signatureContext.lineJoin='round';
+    signatureContext.lineWidth=7;
+    signatureContext.strokeStyle='#10222f';
+    signatureCanvas.addEventListener('pointerdown',function(event){
+      event.preventDefault();
+      var point=signaturePoint(event);
+      signatureIsDrawing=true;
+      signatureHasInk=true;
+      signatureContext.beginPath();
+      signatureContext.moveTo(point.x,point.y);
+      signatureContext.lineTo(point.x+.1,point.y+.1);
+      signatureContext.stroke();
+      if(signatureCanvas.setPointerCapture)signatureCanvas.setPointerCapture(event.pointerId);
+      signatureSaveButton.disabled=false;
+      signatureMessage('Firma en el lienzo. Guarda los cambios para actualizar tu perfil.');
+    });
+    signatureCanvas.addEventListener('pointermove',function(event){
+      if(!signatureIsDrawing)return;
+      var point=signaturePoint(event);
+      signatureContext.lineTo(point.x,point.y);
+      signatureContext.stroke();
+    });
+    ['pointerup','pointercancel','lostpointercapture'].forEach(function(eventName){
+      signatureCanvas.addEventListener(eventName,function(){signatureIsDrawing=false;});
+    });
+  }else{
+    signatureMessage('No se pudo iniciar el área de firma en este navegador.');
+  }
+  document.getElementById('clearSignatureCanvas').addEventListener('click',function(){
+    if(!signatureContext)return;
+    signatureContext.clearRect(0,0,signatureCanvas.width,signatureCanvas.height);
+    signatureHasInk=false;
+    signatureSaveButton.disabled=true;
+    signatureMessage('Lienzo limpio. La firma guardada no cambia hasta que la reemplaces o la elimines.');
+  });
+  signatureSaveButton.addEventListener('click',function(){
+    if(!canManageCertificateSignature())return;
+    if(!signatureHasInk){signatureMessage('Dibuja tu firma antes de guardarla.');return;}
+    if(!window.SRL||!window.SRL.sb){signatureMessage('No se pudo verificar tu sesión. Inicia sesión de nuevo.');return;}
+    var signatureData;
+    try{signatureData=signatureCanvas.toDataURL('image/png');}
+    catch(error){console.error(error);signatureMessage('No se pudo preparar la imagen de firma.');return;}
+    if(signatureData.length>200000){signatureMessage('La imagen es demasiado grande. Simplifica el trazo e inténtalo de nuevo.');return;}
+    signatureSaveButton.disabled=true;
+    signatureMessage('Guardando firma…');
+    window.SRL.sb.rpc('save_my_certificate_signature',{p_signature_data:signatureData}).then(function(result){
+      if(result.error)throw result.error;
+      showSavedSignature(signatureData);
+      signatureContext.clearRect(0,0,signatureCanvas.width,signatureCanvas.height);
+      signatureHasInk=false;
+      signatureMessage('Firma guardada. Se mostrará automáticamente en tus certificados como firmante asignado.');
+    }).catch(function(error){
+      console.error(error);
+      signatureSaveButton.disabled=!signatureHasInk;
+      signatureMessage('No se pudo guardar la firma: '+(error.message||'inténtalo de nuevo.'));
+    });
+  });
+  signatureDeleteButton.addEventListener('click',function(){
+    if(!canManageCertificateSignature())return;
+    if(!confirm('¿Eliminar la firma de tu perfil? Dejará de mostrarse en los certificados.'))return;
+    if(!window.SRL||!window.SRL.sb){signatureMessage('No se pudo verificar tu sesión. Inicia sesión de nuevo.');return;}
+    signatureDeleteButton.disabled=true;
+    window.SRL.sb.rpc('delete_my_certificate_signature').then(function(result){
+      if(result.error)throw result.error;
+      signaturePreview.hidden=true;
+      signaturePreviewImage.removeAttribute('src');
+      signatureDeleteButton.hidden=true;
+      signatureMessage('Firma eliminada de tu perfil.');
+    }).catch(function(error){
+      console.error(error);
+      signatureMessage('No se pudo eliminar la firma: '+(error.message||'inténtalo de nuevo.'));
+    }).finally(function(){signatureDeleteButton.disabled=false;});
+  });
+  function loadMemberSignature(tries){
+    if(!canManageCertificateSignature())return;
+    if(!window.SRL||!window.SRL.sb){
+      if((tries||0)<40){setTimeout(function(){loadMemberSignature((tries||0)+1);},250);return;}
+      signatureMessage('No se pudo verificar tu sesión para cargar la firma.');
+      return;
+    }
+    window.SRL.sb.rpc('get_my_certificate_signature').then(function(result){
+      if(result.error)throw result.error;
+      if(typeof result.data==='string'&&result.data){
+        showSavedSignature(result.data);
+        signatureMessage('Firma cargada desde tu perfil. Puedes reemplazarla dibujando una nueva.');
+      }else{
+        signatureMessage('Aún no tienes una firma guardada en tu perfil.');
+      }
+    }).catch(function(error){
+      console.error(error);
+      signatureMessage('No se pudo cargar la firma: '+(error.message||'comprueba la conexión.'));
+    });
+  }
   function memberDeadlineListHtml(items,emptyText){
     if(!items.length) return '<li class="member-deadline-empty">'+esc(emptyText)+'</li>';
     return items.map(function(item){
@@ -1075,6 +1242,7 @@
   loadMemberDeadlines(0);
   loadMemberProjects(0);
   loadMemberCertificates(0);
+  loadMemberSignature(0);
 })();
 </script>
 </body>

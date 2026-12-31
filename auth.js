@@ -27,7 +27,7 @@
       :rol==='especialidad'?'Coordinador de subgrupo'+(p.especialidad?' · '+p.especialidad:'')
       :rol==='mentor'?'Mentor'+(p.especialidad?' · '+p.especialidad:'')
       :rol==='admin'?(p.cargo||'Administrador'):'Miembro';
-    SRL.user={id:s.user.id,email:s.user.email,nombre:nombre,rol:admin?'admin':'miembro',etiqueta:etiqueta,
+    SRL.user={id:s.user.id,email:s.user.email,nombre:nombre,rol:admin?'admin':'miembro',profileRole:rol,etiqueta:etiqueta,
       esp:!admin&&(rol==='especialidad'||rol==='mentor')?p.especialidad:null};
     var panel=admin||!!SRL.user.esp;
     if((need==='admin'&&!admin)||(need==='panel'&&!panel)){ location.replace('portal.html'); return; }

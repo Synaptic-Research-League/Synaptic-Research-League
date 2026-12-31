@@ -82,6 +82,8 @@ nav a.on{color:var(--navy);border-bottom-color:var(--cyan);font-weight:600}
 .au-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--navy);font-size:11.5px;font-weight:600;cursor:pointer;transition:background-color .14s ease,border-color .14s ease,color .14s ease}
 .au-chip:hover{border-color:var(--accent);background:var(--soft)}
 .au-chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.au-chip .au-role{padding-left:5px;border-left:1px solid currentColor;font-size:9px;font-weight:700;opacity:.8}
+.au-hint{font-size:10.5px;line-height:1.45;color:var(--mut)}
 
 /* Equipo y roles */
 .role-table td{vertical-align:middle}
@@ -399,9 +401,11 @@ td a:hover{text-decoration:underline}
 .certificate-issue{padding:14px;border:1px solid var(--line);border-radius:var(--r);background:#fbfcfd}
 .certificate-issue p{max-width:62ch;line-height:1.6}
 .dr-form{display:grid;gap:12px;margin-top:14px}
-.dr-form .row2{display:flex;gap:8px;flex-wrap:wrap}
+.dr-form .dr-sec{display:grid;gap:12px}
+.dr-form .dr-sec>h3,.dr-form .dr-sec>p{margin:0}
+.dr-form .row2{display:flex;gap:12px;flex-wrap:wrap}
 .dr-form select,.dr-form input{flex:1;min-width:150px}
-.dr-form>.dr-sec>.fld{margin:14px 0 7px}
+.dr-form>.dr-sec>.fld{margin:0}
 .deadline-list{display:grid;gap:12px;margin-top:14px}
 .deadline-editor-desc{margin:0 0 12px;line-height:1.6}
 .deadline-row{display:grid;gap:12px;padding:14px;border:1px solid var(--line);border-radius:var(--r);background:#fbfcfd}
@@ -1666,18 +1670,23 @@ async function saveMaestro(url,nombre){
 function authorChipsHtml(inputId, val, q){
   const cur=String(val||'').split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);
   const query=String(q||'').trim().toLowerCase();
-  const members=TEAM.map(t=>t.nombre).filter(Boolean).filter(n=>!query||n.toLowerCase().includes(query)||cur.includes(n.toLowerCase()));
+  const members=TEAM.filter(t=>t.nombre).filter(t=>!query||t.nombre.toLowerCase().includes(query)||cur.includes(t.nombre.toLowerCase()));
   if(!members.length)return '<span class="sm mut">No hay miembros que coincidan.</span>';
-  return members.map(n=>{
+  return members.map(t=>{
+    const n=t.nombre;
     const on=cur.includes(n.toLowerCase());
-    return `<button type="button" class="au-chip${on?' on':''}" data-au-name="${esc(n)}">${on?'✓ ':'+ '}${esc(n)}</button>`;
+    const role=t.tipo==='mentor'?'<span class="au-role">Mentor/a</span>':'';
+    return `<button type="button" class="au-chip${on?' on':''}" data-au-name="${esc(n)}">${on?'✓ ':'+ '}${esc(n)}${role}</button>`;
   }).join('');
 }
 function authorPickerHtml(targetId, val){
   if(!TEAM.length)return '';
+  const hint=targetId==='mau'||targetId==='nau'
+    ?'<small class="au-hint">Incluye al mentor/a responsable entre los autores y colaboradores para vincular automáticamente su firma al certificado.</small>'
+    :'';
   return `<div class="au-picker" data-au-picker="${esc(targetId)}" aria-label="Miembros de la liga">`+
     `<input type="search" class="au-search" data-au-search="${esc(targetId)}" placeholder="Buscar miembro de la liga...">`+
-    `<div class="au-chips">${authorChipsHtml(targetId, val, '')}</div></div>`;
+    `<div class="au-chips">${authorChipsHtml(targetId, val, '')}</div>${hint}</div>`;
 }
 function syncAuthorPicker(inputId){
   const inp=document.getElementById(inputId);
@@ -1835,9 +1844,13 @@ function drawerHtml(a){
   ${tl(a)}
   <dl class="dr-meta">
     <dt>Proyecto</dt><dd>${esc(projName(a))}</dd>
+    <dt>Tipo de estudio</dt><dd>${esc(researchTypeLabel(a))}</dd>
+    <dt>Avance metodológico</dt><dd>${esc(researchStageLabel(a))} · ${researchCompletion(a)}%</dd>
     <dt>Revista</dt><dd>${esc(a.j||'Por definir')}</dd>
     <dt>Estado</dt><dd>${stage(a.st)}</dd>
     <dt>Fase</dt><dd>${FASES[ST[a.st].ph]} · ${ST[a.st].ph+1} de 7</dd>
+    <dt>Participantes</dt><dd>${a.au.length} ${a.au.length===1?'registrado':'registrados'}</dd>
+    <dt>Fecha de publicación</dt><dd>${dOf(a,'publ')?fmt(dOf(a,'publ')):'Pendiente'}</dd>
     <dt>DOI</dt><dd>${a.doi?`<a class="linkish" href="https://doi.org/${encodeURI(a.doi)}" target="_blank" rel="noopener">${esc(a.doi)}</a>`:'Pendiente'}</dd>
     <dt>Última actualización</dt><dd>${fmt(last(a).d)} · ${rel(last(a).d)}</dd>
   </dl>
@@ -1944,12 +1957,20 @@ async function issueParticipationCertificates(id,button){
     if(error)throw error;
     const issued=Number(data&&data.issued)||0;
     const already=Number(data&&data.already_issued)||0;
+    const updated=Number(data&&data.updated_existing)||0;
     const unmatched=Array.isArray(data&&data.unmatched_names)?data.unmatched_names:[];
     let message=issued
       ?`${issued} certificado${issued===1?'':'s'} enviado${issued===1?'':'s'} al portal.`
       :already?'Los certificados ya estaban emitidos para los miembros participantes.':'No se emitieron certificados: no se encontraron cuentas aprobadas para los participantes.';
     if(already&&issued)message+=` ${already} ya existían.`;
+    if(updated)message+=` Se actualizaron las firmas de ${updated} certificado${updated===1?'':'s'} existente${updated===1?'':'s'}.`;
     if(unmatched.length)message+=` Sin cuenta aprobada única: ${unmatched.join(', ')}.`;
+    if(issued||already){
+      if(data&&data.mentor_assigned===false)message+=' Incluye al perfil Mentor/a en Autores y colaboradores para asignar esa firma.';
+      else if(data&&data.mentor_signature_saved===false)message+=' El mentor asignado aún debe guardar su firma en Mi perfil.';
+      if(data&&data.coordinator_assigned===false)message+=' No hay una coordinación única aprobada para firmar.';
+      else if(data&&data.coordinator_signature_saved===false)message+=' La coordinación aún debe guardar su firma en Mi perfil.';
+    }
     toast(message);
   }catch(error){
     console.error(error);
