@@ -8,7 +8,7 @@
 :root{--clay:#0894ad;--clay-deep:#067488;--clay-soft:#d3eef3;--pine:#0a1c2a;--pine-soft:#102f44;--oat:#f3f7f8;--serif:"Newsreader",Georgia,serif;--sans:"Hanken Grotesk",system-ui,sans-serif}
 .top{--c:#3cc3dc;position:relative;overflow:hidden;background:radial-gradient(60% 70% at 85% 15%,color-mix(in srgb,var(--c) 45%,transparent),transparent 70%),color-mix(in srgb,var(--c) 14%,var(--pine));color:var(--oat);padding:calc(var(--head) + 56px) 0 64px}
 .top h1{font:500 clamp(40px,6vw,72px)/1.05 var(--serif);letter-spacing:-.028em;margin:14px 0}
-.top p{max-width:60ch}.top .eyebrow{color:var(--c);border-color:var(--c)}.top .eyebrow i{background:var(--c)}
+.top p{max-width:60ch}#resumen{margin-left:0;margin-right:auto;text-align:justify;text-align-last:left}.top .eyebrow{color:var(--c);border-color:var(--c)}.top .eyebrow i{background:var(--c)}
 .top::after{content:"";position:absolute;inset:0 0 0 45%;pointer-events:none;background:var(--c);opacity:.5;-webkit-mask-image:var(--p),linear-gradient(90deg,transparent,#000);mask-image:var(--p),linear-gradient(90deg,transparent,#000);-webkit-mask-composite:source-in;mask-composite:intersect;-webkit-mask-repeat:var(--r,repeat),repeat;mask-repeat:var(--r,repeat),repeat;-webkit-mask-position:var(--pos,0 0),0 0;mask-position:var(--pos,0 0),0 0;-webkit-mask-size:var(--s,auto),auto;mask-size:var(--s,auto),auto}
 /* animaciones de los patrones */
 .top[data-a="trazo"]::after{animation:trazo 5s linear infinite}
@@ -90,9 +90,9 @@ main li{margin:6px 0}
 #coord{border-top:3px solid var(--c);padding-top:0}.coord-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}.pestana{display:inline-block;background:var(--c);color:#0a1c2a;font-weight:700;padding:6px 18px;border-radius:0 0 12px 12px;margin-top:0}
 #addCardTop{margin:14px 0 0;background:color-mix(in srgb,var(--c) 18%,#fff);color:#0a1c2a;border:1px solid var(--c);font-size:13.5px;padding:7px 16px}#addCardTop:hover{background:var(--c)}
 #addCardTop[hidden]{display:none!important}
-.card-empty{flex:1 1 100%;display:grid;place-items:center;gap:10px;padding:28px;border:1.5px dashed color-mix(in srgb,var(--c) 65%,#b9c9d4);border-radius:18px;color:#4a5d6b;text-align:center}
-#cards{display:flex;flex-wrap:wrap;justify-content:center;gap:20px;margin-top:22px}
-.tarjeta{flex:0 1 262px;border:1px solid color-mix(in srgb,var(--c) 55%,#fff);border-radius:20px;overflow:hidden;background:color-mix(in srgb,var(--c) 9%,#fff);color:#0a1c2a}
+.card-empty{grid-column:1/-1;display:grid;place-items:center;gap:10px;padding:28px;border:1.5px dashed color-mix(in srgb,var(--c) 65%,#b9c9d4);border-radius:18px;color:#4a5d6b;text-align:center}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,262px),1fr));align-items:stretch;gap:20px;margin-top:22px}
+.tarjeta{width:100%;max-width:360px;min-width:0;justify-self:center;border:1px solid color-mix(in srgb,var(--c) 55%,#fff);border-radius:20px;overflow:hidden;background:color-mix(in srgb,var(--c) 9%,#fff);color:#0a1c2a}
 .tarjeta .foto{position:relative;aspect-ratio:4/3;display:grid;place-items:center;font-size:40px;background:linear-gradient(150deg,color-mix(in srgb,var(--c) 20%,#fff),color-mix(in srgb,var(--c) 60%,#fff)) center/cover}
 .tarjeta .cuerpo{padding:16px}.tarjeta h3{margin:0}.tarjeta .rol{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:color-mix(in srgb,var(--c) 45%,#000)}
 .tarjeta ul{display:flex;flex-wrap:wrap;gap:5px;list-style:none;padding:0}.tarjeta li{border:1px solid var(--c);border-radius:99px;padding:2px 9px;font-size:12px;background:#fff}
@@ -101,7 +101,7 @@ main li{margin:6px 0}
 #histEsp{position:fixed;left:16px;bottom:68px;z-index:51;width:min(360px,calc(100vw - 32px));padding:14px;background:#fff;color:#0a1c2a;border:1px solid var(--border-strong);border-radius:14px;box-shadow:0 18px 50px rgba(10,28,42,.25);font:500 13px/1.4 var(--sans)}
 #histEsp .h-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px;border:1px solid var(--border);border-radius:10px;background:#f8fbfc}
 #histEsp .h-list{display:grid;gap:6px;max-height:220px;overflow:auto;margin-top:8px}
-.mentor-band{position:relative;width:100vw;margin-left:calc(50% - 50vw);margin-top:34px;border-radius:0;background:linear-gradient(135deg,#0a1c2a 0%,color-mix(in srgb,var(--c,var(--clay)) 34%,#0a1c2a) 100%);color:#fbfcfd;overflow:hidden}
+.mentor-band{position:relative;width:calc(100% + clamp(40px,8vw,80px));margin-left:calc(0px - clamp(20px,4vw,40px));margin-top:34px;border-radius:0;background:linear-gradient(135deg,#0a1c2a 0%,color-mix(in srgb,var(--c,var(--clay)) 34%,#0a1c2a) 100%);color:#fbfcfd;overflow:hidden}
 .mentor-grid{display:grid;grid-template-columns:1.05fr .95fr;min-height:330px;align-items:stretch}
 .mentor-copy{padding:clamp(26px,3.6vw,42px) clamp(24px,5vw,64px);display:flex;flex-direction:column;justify-content:center;gap:12px;max-width:660px;justify-self:end}
 .mentor-tag{display:inline-flex;align-items:center;width:fit-content;padding:5px 14px;border-radius:999px;background:color-mix(in srgb,var(--c,var(--clay)) 28%,transparent);border:1px solid color-mix(in srgb,var(--c,var(--clay)) 60%,#fff);color:#fff;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
@@ -119,6 +119,33 @@ main li{margin:6px 0}
 .mentor-img-btn{position:absolute;right:18px;bottom:18px;z-index:2;display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border-radius:999px;background:rgba(10,28,42,.84);color:#fff;border:1px solid rgba(251,252,253,.35);font:600 12.5px var(--sans);cursor:pointer}
 .mentor-img-btn[hidden]{display:none!important}
 @media (max-width:860px){.mentor-grid{grid-template-columns:1fr}.mentor-copy{justify-self:stretch;max-width:none}.mentor-media{min-height:280px}}
+@media (max-width:640px){
+  main.wrap{min-width:0;gap:18px;padding:24px 16px 48px}
+  main.wrap>.box,main.wrap>.cols{min-width:0}
+  .cols{grid-template-columns:minmax(0,1fr);gap:14px}
+  .box{padding:clamp(16px,5vw,22px);border-radius:20px}
+  .box h2{font-size:clamp(24px,7vw,28px)}
+  .top{padding-top:calc(var(--head) + 36px);padding-bottom:42px}
+  .top .wrap{padding-left:16px;padding-right:16px}
+  .top h1{font-size:clamp(36px,10vw,52px);overflow-wrap:anywhere}
+  .top #resumen{width:100%;max-width:none;font-size:15px;line-height:1.65}
+  .top label{align-items:flex-start;flex-direction:column;gap:8px}
+  #selBtn{width:min(100%,360px);min-width:0}
+  #mentor{width:calc(100% + 32px);margin-left:-16px}
+  .mentor-grid{min-height:0}
+  .mentor-copy{padding:28px 20px}
+  .mentor-media{width:100%;height:clamp(220px,70vw,360px);min-height:0;aspect-ratio:auto;background-position:center 35%}
+  .mentor-img-btn{right:12px;bottom:12px;max-width:calc(100% - 24px)}
+  #coord{margin-top:8px!important;padding:0 16px 18px}
+  #coord .coord-head{align-items:center}
+  #cards{grid-template-columns:minmax(0,1fr);gap:14px;margin-top:16px}
+  .tarjeta .cuerpo{padding:14px}
+  #addCardTop{max-width:100%;margin:2px 0;padding:7px 12px;font-size:12px}
+  #barra{left:10px;right:10px;bottom:10px;max-height:45vh;overflow:auto;display:flex;flex-direction:column;align-items:stretch;width:auto}
+  #barra>button{align-self:flex-start;margin:0 0 4px;padding:7px 12px;font-size:12px}
+  #acciones{display:flex;flex-wrap:wrap;gap:4px}
+  #acciones button{margin:0;padding:7px 10px;font-size:11px}
+}
 [contenteditable="true"]{outline:2px dashed var(--c);outline-offset:2px}
 </style></head><body>
 <header class="site solid"><div class="wrap nav-wrap">
@@ -129,7 +156,7 @@ main li{margin:6px 0}
 <label>Especialidad <span class="esp-pick"><button type="button" id="selBtn" aria-haspopup="listbox" aria-expanded="false"><span id="selTxt"></span><svg width="14" height="9" viewBox="0 0 14 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l6 6 6-6"/></svg></button></span><select id="sel" hidden aria-hidden="true" tabindex="-1"></select></label></div></div>
 <main class="wrap">
 <div class="cols" id="linea"><article class="box"><h2>Temas</h2><ul id="temas"></ul></article><article class="box"><h2>Método</h2><ul id="metodo"></ul></article><article class="box"><h2>Fases</h2><ul id="fases"></ul></article></div>
-<section class="box" id="sobre"><p id="yo" class="muted"></p><div id="txt"></div>
+<section class="box" id="sobre" hidden><p id="yo" class="muted"></p><div id="txt"></div>
 <div id="ed" hidden><textarea id="ta" aria-label="Contenido de la página"></textarea><button id="save">Guardar contenido</button><button id="cancelarContenido" type="button">Cancelar</button></div>
 </section>
 <section class="box"><h2 id="hc"></h2><ul id="list"></ul>
@@ -159,7 +186,7 @@ main li{margin:6px 0}
 </section>
 <section class="box" id="coord" style="margin-top:34px"><div class="coord-head"><span class="pestana">Coordinación</span><button type="button" id="addCardTop" hidden>+ Añadir tarjeta</button></div><div id="cards"></div></section>
 <div id="histEsp" hidden></div>
-<div id="barra" hidden><button id="modo">Modo editor</button><span id="acciones" hidden> <button id="editarContenido">Editar contenido</button> <button id="nueva">Añadir tarjeta</button> <button id="guardar">Guardar y publicar</button> <button id="historial">Historial (24h)</button> <button id="restablecer">Restablecer página</button></span></div>
+<div id="barra" hidden><button id="modo">Modo editor</button><span id="acciones" hidden> <button id="editarContenido">Editar contenido</button> <button id="toggleSobre" type="button" aria-pressed="false">Añadir sección «Sobre»</button> <button id="nueva">Añadir tarjeta</button> <button id="guardar">Guardar y publicar</button> <button id="historial">Historial (24h)</button> <button id="restablecer">Restablecer página</button></span></div>
 <section class="box" id="cg" hidden><h2>Subcoordinadores de esta especialidad</h2><ul id="subs"></ul><select id="who"></select> <button id="add">Nombrar</button></section>
 <div class="box" id="priv" hidden>
 <h2>Publicaciones</h2><ul id="pubs"></ul><form id="fp"><input name="t" placeholder="Título" required> <input name="a" placeholder="Autores"> <input name="v" placeholder="Revista o congreso"> <button>Publicar</button></form>
@@ -398,7 +425,7 @@ function cabecera(){
   cabecera();
   load();
 })();
-let pagina={cards:[],textos:{}}, editando=false;
+let pagina={cards:[],textos:{}}, editando=false, sobreVisible=false;
 const textos=()=>[['resumen',$('resumen')],...['temas','metodo','fases'].flatMap(id=>[...$(id).children].map((el,i)=>[id+i,el]))];
 function el(tag,cls,texto){const e=document.createElement(tag);if(cls)e.className=cls;if(texto!==undefined)e.textContent=texto;return e;}
 const nuevaTarjeta=()=>({nombre:'Por asignar',rol:'Subcoordinación de '+E,bio:'Coordina la línea de '+E+' y acompaña a sus miembros.',tags:[E],foto:''});
@@ -581,8 +608,24 @@ function renderHistEsp(){
   });
   box.append(wrap);
 }
-function modo(v){if(v&&!(edit&&level>=1))return;if(v&&!readHistEsp().length)pushHistEsp('Estado al abrir',pagina);editando=v;$('acciones').hidden=!v;if(!v){$('histEsp').hidden=true;$('ed').hidden=true;}$('modo').textContent=v?'Salir del editor':'Modo editor';pintar();}
-$('editarContenido').onclick=()=>{if(editando&&edit&&level>=1){$('ed').hidden=false;$('ta').focus();}};
+function setSobreVisible(v){
+  sobreVisible=!!v&&editando&&edit&&level>=1;
+  $('sobre').hidden=!sobreVisible;
+  $('toggleSobre').textContent=sobreVisible?'Ocultar sección «Sobre»':'Añadir sección «Sobre»';
+  $('toggleSobre').setAttribute('aria-pressed',String(sobreVisible));
+}
+function modo(v){
+  if(v&&!(edit&&level>=1))return;
+  if(v&&!readHistEsp().length)pushHistEsp('Estado al abrir',pagina);
+  editando=v;
+  $('acciones').hidden=!v;
+  if(!v){$('histEsp').hidden=true;$('ed').hidden=true;sobreVisible=false;}
+  setSobreVisible(v&&sobreVisible);
+  $('modo').textContent=v?'Salir del editor':'Modo editor';
+  pintar();
+}
+$('editarContenido').onclick=()=>{if(editando&&edit&&level>=1){setSobreVisible(true);$('ed').hidden=false;$('ta').focus();}};
+$('toggleSobre').onclick=()=>{if(editando&&edit&&level>=1)setSobreVisible(!sobreVisible);};
 $('cancelarContenido').onclick=()=>{$('ta').value=$('txt').textContent;$('ed').hidden=true;};
 $('modo').onclick=async()=>{if(!editando)return modo(true);editando=false;await tarjetas();modo(false);};
 $('nueva').onclick=()=>{pagina.cards.push(nuevaTarjeta());pintar();};

@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Directorio del equipo · Synaptic Research League</title>
+<meta name="description" content="Directorio de integrantes, coordinadores y mentores de Synaptic Research League.">
+<link rel="icon" type="image/png" href="emblema.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="srl.css">
+<style>
+.team-hero{padding:calc(var(--head) + 38px) 0 28px;background:radial-gradient(65% 80% at 92% 0%,color-mix(in srgb,var(--clay) 12%,transparent),transparent 60%),linear-gradient(180deg,var(--oat),var(--linen));border-bottom:1px solid var(--border)}
+.team-hero h1{margin-top:12px;font:600 clamp(34px,5vw,54px)/1.08 var(--serif);letter-spacing:-.025em;color:var(--pine)}
+.team-hero .eyebrow{display:flex;width:fit-content;margin-left:auto}
+.team-intro{max-width:62ch;margin-top:12px;color:var(--muted);line-height:1.75}
+.team-crumb{display:inline-flex;align-items:center;gap:8px;margin-bottom:25px;color:var(--clay-deep);font-size:13px;font-weight:700;text-decoration:none}
+.team-crumb:hover{color:var(--pine)}
+.team-main{padding:30px 0 78px}
+.team-controls{display:grid;gap:16px;padding:20px;border:1px solid var(--border);border-radius:20px;background:var(--linen);box-shadow:var(--shadow-soft)}
+.team-search{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border:1px solid var(--border-strong);border-radius:13px;background:#fff}
+.team-search svg{width:18px;height:18px;color:var(--muted);flex:none}
+.team-search input{width:100%;border:0;outline:0;background:transparent;font:500 14px var(--sans);color:var(--pine)}
+.team-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.team-tab{min-height:40px;padding:0 15px;border:1px solid var(--border-strong);border-radius:999px;background:transparent;color:var(--pine);font-size:13px;font-weight:700;cursor:pointer}
+.team-tab:hover{border-color:var(--clay)}
+.team-tab[aria-selected="true"]{border-color:var(--pine);background:var(--pine);color:var(--linen)}
+.team-count{margin:20px 2px 0;color:var(--muted);font-size:13px}
+.team-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:12px}
+.team-card{min-width:0;padding:0;border:1px solid var(--border);border-radius:18px;background:var(--linen);overflow:hidden;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.team-card:hover{transform:translateY(-2px);border-color:var(--border-strong);box-shadow:var(--shadow-soft)}
+.team-card-link{display:flex;align-items:flex-start;gap:13px;min-height:120px;padding:18px;color:var(--pine);text-decoration:none}
+.team-avatar{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--clay-soft);color:var(--clay-deep);font:600 14px var(--serif);flex:none}
+.team-card-info{min-width:0}
+.team-card-info b{display:block;font:600 18px/1.3 var(--serif);overflow-wrap:anywhere}
+.team-card-info small{display:block;margin-top:5px;color:var(--clay-deep);font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+.team-card-info p{margin-top:8px;color:var(--muted);font-size:12px;line-height:1.5}
+.team-card-action{width:100%;padding:8px 15px;border:0;border-top:1px solid var(--border);background:var(--oat);color:#a53f32;font-size:12px;font-weight:700;text-align:right;cursor:pointer}
+.team-card-action:hover{background:#fff1ee}
+.team-empty{grid-column:1/-1;padding:28px;border:1px dashed var(--border-strong);border-radius:16px;color:var(--muted);text-align:center}
+.team-note{margin-top:16px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--oat);color:var(--muted);font-size:12px;line-height:1.6}
+.history-admin{margin-top:32px;padding:22px;border:1px solid var(--border);border-radius:20px;background:var(--linen)}
+.history-admin h2{font:600 23px var(--serif)}
+.history-admin>p{margin-top:6px;color:var(--muted);font-size:13px}
+.history-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.history-field{display:grid;gap:6px}
+.history-field label{font-size:11px;font-weight:700;color:var(--pine)}
+.history-field input,.history-field select{width:100%;min-height:42px;padding:8px 11px;border:1px solid var(--border-strong);border-radius:10px;background:#fff;font-size:13px}
+.history-form .btn{grid-column:1/-1;justify-self:start;min-height:44px;padding:0 20px;font-size:13px}
+.team-status{margin-top:14px;padding:10px 12px;border-radius:10px;background:var(--oat);font-size:12px;color:var(--pine)}
+.team-status.error{background:#fff1ee;color:#8e3028}
+@media(max-width:900px){.team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.team-grid,.history-form{grid-template-columns:1fr}.team-card-link{min-height:100px}.history-form .btn{grid-column:auto;width:100%}}
+</style>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<header class="site solid">
+  <div class="wrap nav-wrap">
+    <a class="brand" href="index.html" aria-label="Synaptic Research League, inicio">
+      <img src="emblema.png" alt="">
+      <span class="brand-text"><b>Synaptic Research League</b></span>
+    </a>
+    <nav class="main-nav" aria-label="Navegación principal">
+      <a class="nav-link" href="index.html">Inicio</a>
+      <a class="nav-link" href="index.html#equipo">Equipo</a>
+      <a class="nav-link" href="especialidad.html">Líneas de investigación</a>
+      <a class="nav-link" href="repositorio.html">Repositorio</a>
+    </nav>
+    <div class="head-actions"><a class="btn sm ghost" href="portal.html">Área de miembros</a></div>
+  </div>
+</header>
+
+<main id="contenido">
+  <section class="team-hero">
+    <div class="wrap">
+      <a class="team-crumb" href="index.html#equipo">← Volver al equipo</a>
+      <span class="eyebrow"><i></i>Personas y colaboraciones</span>
+      <h1>Directorio del equipo</h1>
+      <p class="team-intro">Busca integrantes registrados, coordinadores y mentores por separado. Cada ficha resume su trayectoria y las investigaciones públicas en las que ha participado.</p>
+    </div>
+  </section>
+  <section class="team-main">
+    <div class="wrap">
+      <div class="team-controls">
+        <label class="team-search" for="teamSearch">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+          <input id="teamSearch" type="search" autocomplete="off" placeholder="Buscar por nombre, cargo, especialidad o afiliación">
+        </label>
+        <div class="team-tabs" role="tablist" aria-label="Categorías del directorio">
+          <button class="team-tab" type="button" data-category="coordinaciones" aria-selected="true">Coordinaciones</button>
+          <button class="team-tab" type="button" data-category="asesores" aria-selected="false">Mentores y asesores</button>
+          <button class="team-tab" type="button" data-category="integrantes" aria-selected="false">Integrantes</button>
+          <button class="team-tab" type="button" data-category="anteriores" aria-selected="false">Historial</button>
+        </div>
+      </div>
+      <p class="team-count" id="teamCount" aria-live="polite">Cargando directorio…</p>
+      <p class="team-status" id="teamLoadStatus" role="status" hidden></p>
+      <div class="team-grid" id="teamResults" aria-live="polite"></div>
+      <p class="team-note">Las investigaciones mostradas en cada perfil provienen del repositorio público. Los manuscritos en revisión y los registros internos no se exponen.</p>
+      <section class="history-admin" id="historyAdmin" hidden>
+        <h2>Administrar historial</h2>
+        <p>Agrega coordinadores o asesores anteriores, vinculándolos opcionalmente con un perfil registrado. También puedes retirar registros del historial en la lista.</p>
+        <form class="history-form" id="historyForm">
+          <div class="history-field">
+            <label for="historyName">Nombre</label>
+            <input id="historyName" name="nombre" required maxlength="160" autocomplete="name" placeholder="Nombre de la persona">
+          </div>
+          <div class="history-field">
+            <label for="historyProfile">Vincular a integrante registrado (opcional)</label>
+            <select id="historyProfile" name="profile_id"><option value="">Sin vincular · registro manual</option></select>
+          </div>
+          <div class="history-field">
+            <label for="historyCategory">Tipo de trayectoria anterior</label>
+            <select id="historyCategory" name="categoria" required>
+              <option value="coordinacion">Coordinación</option>
+              <option value="asesor">Asesoría / mentoría</option>
+            </select>
+          </div>
+          <div class="history-field">
+            <label for="historyRole">Cargo o función</label>
+            <input id="historyRole" name="cargo" required maxlength="160" placeholder="Ej. Coordinación de Cardiología">
+          </div>
+          <div class="history-field">
+            <label for="historyPeriod">Periodo (opcional)</label>
+            <input id="historyPeriod" name="periodo" maxlength="80" placeholder="Ej. 2024–2025">
+          </div>
+          <button class="btn" type="submit">Agregar al historial</button>
+        </form>
+        <p class="team-status" id="teamStatus" role="status" hidden></p>
+      </section>
+    </div>
+  </section>
+</main>
+
+<footer class="repo-footer">
+  <div class="wrap">
+    <div class="repo-foot-in">
+      <div class="repo-brand"><img class="logo-tile" src="emblema.png" alt=""><div><b>Synaptic Research League</b><span>Directorio del equipo</span></div></div>
+      <nav class="repo-links" aria-label="Pie de página"><a href="index.html">Inicio</a><a href="index.html#equipo">Equipo</a><a href="repositorio.html">Repositorio</a></nav>
+    </div>
+    <div class="repo-copy"><span>© <span id="year">2026</span> Synaptic Research League.</span></div>
+  </div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="site-auth.js"></script>
+<script>
+(function(){
+  'use strict';
+  var profiles=[],history=[],legacy=[];
+  var category=new URLSearchParams(location.search).get('categoria')==='anteriores'?'anteriores':'coordinaciones';
+  var results=document.getElementById('teamResults');
+  var search=document.getElementById('teamSearch');
+  var count=document.getElementById('teamCount');
+  var status=document.getElementById('teamStatus');
+  var loadStatus=document.getElementById('teamLoadStatus');
+  var admin=document.getElementById('historyAdmin');
+  var escapeHtml=function(value){
+    return String(value==null?'':value).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});
+  };
+  var norm=function(value){
+    return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+  };
+  var initials=function(name){
+    return String(name||'').split(/\s+/).filter(Boolean).slice(0,2).map(function(part){return part[0].toUpperCase();}).join('')||'SR';
+  };
+  var isCoordinator=function(profile){
+    return !!profile&&(!!profile.es_general||['admin','coordinador','especialidad'].indexOf(profile.rol)>=0);
+  };
+  var roleLabel=function(profile){
+    if(profile.es_general)return 'Coordinación general';
+    if(profile.rol==='mentor')return 'Mentor · '+(profile.especialidad||'Especialidad');
+    if(profile.rol==='especialidad')return 'Coordinador de subgrupo · '+(profile.especialidad||'Especialidad');
+    return profile.cargo||profile.especialidad||profile.rol||'Integrante';
+  };
+  function setStatus(message,isError){
+    if(!status)return;
+    status.textContent=message;
+    status.classList.toggle('error',!!isError);
+    status.hidden=!message;
+  }
+  function setLoadStatus(message,isError){
+    loadStatus.textContent=message;
+    loadStatus.classList.toggle('error',!!isError);
+    loadStatus.hidden=!message;
+  }
+  function personCard(name,label,detail,href,historyId){
+    var remove=historyId&&canManage()
+      ?'<button class="team-card-action" type="button" data-remove-history="'+escapeHtml(historyId)+'">Quitar del historial</button>'
+      :'';
+    return '<article class="team-card"><a class="team-card-link" href="'+escapeHtml(href)+'">'+
+      '<i class="team-avatar" aria-hidden="true">'+escapeHtml(initials(name))+'</i>'+
+      '<div class="team-card-info"><b>'+escapeHtml(name)+'</b><small>'+escapeHtml(label)+'</small>'+
+      (detail?'<p>'+escapeHtml(detail)+'</p>':'')+'</div></a>'+remove+'</article>';
+  }
+  function canManage(){
+    var user=window.SRL_SITE;
+    return !!(user&&user.rol==='admin'&&!user.esp);
+  }
+  function render(){
+    var term=norm(search.value);
+    var list=[];
+    if(category==='anteriores'){
+      list=history.map(function(entry){
+        var member=profiles.find(function(p){return p.id===entry.profile_id;});
+        return {
+          name:member&&member.nombre||entry.nombre,
+          label:(entry.categoria==='asesor'?'Asesoría anterior':'Coordinación anterior')+' · '+entry.cargo,
+          detail:[entry.periodo,member&&member.especialidad].filter(Boolean).join(' · '),
+          href:'miembro.html?history='+encodeURIComponent(entry.id),
+          historyId:entry.source==='legacy'?entry.id:entry.id
+        };
+      });
+    }else{
+      list=profiles.filter(function(profile){
+        if(category==='asesores')return profile.rol==='mentor';
+        if(category==='coordinaciones')return profile.rol!=='mentor'&&isCoordinator(profile);
+        return !isCoordinator(profile)&&profile.rol!=='mentor';
+      }).map(function(profile){
+        return {
+          name:profile.nombre,
+          label:roleLabel(profile),
+          detail:[profile.especialidad,profile.afiliacion].filter(Boolean).join(' · '),
+          href:'miembro.html?id='+encodeURIComponent(profile.id),
+          historyId:''
+        };
+      });
+    }
+    list=list.filter(function(item){
+      return !term||norm([item.name,item.label,item.detail].join(' ')).indexOf(term)>=0;
+    });
+    count.textContent=list.length+' '+(list.length===1?'persona':'personas')+' en esta categoría.';
+    results.innerHTML=list.length?list.map(function(item){
+      return personCard(item.name,item.label,item.detail,item.href,item.historyId);
+    }).join(''):'<div class="team-empty">No hay personas que coincidan con esta búsqueda.</div>';
+    document.querySelectorAll('[data-category]').forEach(function(tab){
+      tab.setAttribute('aria-selected',tab.getAttribute('data-category')===category?'true':'false');
+    });
+  }
+  function updateAccess(){
+    admin.hidden=!canManage();
+    render();
+  }
+  function populateProfiles(){
+    var select=document.getElementById('historyProfile');
+    select.innerHTML='<option value="">Sin vincular · registro manual</option>'+profiles.map(function(profile){
+      return '<option value="'+escapeHtml(profile.id)+'">'+escapeHtml(profile.nombre+' · '+roleLabel(profile))+'</option>';
+    }).join('');
+  }
+  async function loadData(){
+    var sb=window.SRL&&window.SRL.sb;
+    if(!sb){count.textContent='No se pudo iniciar la conexión con el directorio.';return;}
+    var profileResult=await sb.from('profiles').select('id,nombre,rol,cargo,especialidad,es_general,afiliacion,bio').order('nombre');
+    if(profileResult.error){
+      count.textContent='No se pudieron cargar los integrantes: '+profileResult.error.message;
+      return;
+    }
+    profiles=(profileResult.data||[]).filter(function(profile){return profile&&profile.nombre;});
+    populateProfiles();
+    var historyResult=await sb.from('team_history').select('*').order('created_at',{ascending:false});
+    if(historyResult.error){
+      setLoadStatus('No se pudo cargar el historial. Aplica la migración team_history de database_unificado.sql y vuelve a cargar. '+historyResult.error.message,true);
+      history=[];
+    }else{
+      history=(historyResult.data||[]).map(function(entry){entry.source='team';return entry;});
+    }
+    var legacyResult=await sb.from('site_content').select('key,value').in('key',['persona_member_ant-01','persona_member_ant-02']);
+    if(legacyResult.error){
+      setLoadStatus('No se pudieron leer los registros del archivo anterior: '+legacyResult.error.message,true);
+    }else{
+      legacy=(legacyResult.data||[]).filter(function(row){return row&&row.value&&row.value.trim();}).map(function(row){
+        var key=row.key.replace('persona_member_','');
+        return {id:'legacy-'+key,legacy_key:row.key,nombre:row.value.trim(),categoria:'coordinacion',cargo:'Cargo anterior · Año',periodo:'',source:'legacy'};
+      });
+      legacy.forEach(function(entry){
+        if(!history.some(function(saved){return saved.categoria===entry.categoria&&norm(saved.nombre)===norm(entry.nombre);}))history.push(entry);
+      });
+    }
+    render();
+  }
+  document.querySelectorAll('[data-category]').forEach(function(tab){
+    tab.addEventListener('click',function(){
+      category=tab.getAttribute('data-category');
+      render();
+    });
+  });
+  search.addEventListener('input',render);
+  document.getElementById('historyProfile').addEventListener('change',function(){
+    var profile=profiles.find(function(entry){return entry.id===this.value;},this);
+    document.getElementById('historyName').value=profile?profile.nombre:'';
+  });
+  document.getElementById('historyForm').addEventListener('submit',async function(event){
+    event.preventDefault();
+    if(!canManage()){setStatus('Solo coordinación general o administración puede modificar el historial.',true);return;}
+    var formElement=event.currentTarget;
+    var form=new FormData(formElement);
+    var profileId=String(form.get('profile_id')||'');
+    var profile=profiles.find(function(entry){return entry.id===profileId;});
+    var nombre=(profile?profile.nombre:String(form.get('nombre')||'')).trim();
+    var cargo=String(form.get('cargo')||'').trim();
+    var categoria=String(form.get('categoria')||'');
+    if(!nombre||!cargo||['coordinacion','asesor'].indexOf(categoria)<0){setStatus('Completa el nombre, la categoría y el cargo antes de guardar.',true);return;}
+    if(history.some(function(entry){return entry.categoria===categoria&&norm(entry.nombre)===norm(nombre)&&norm(entry.cargo)===norm(cargo);})){
+      setStatus('Ese registro ya aparece en el historial.',true);return;
+    }
+    var payload={nombre:nombre,categoria:categoria,cargo:cargo,periodo:String(form.get('periodo')||'').trim(),profile_id:profileId||null};
+    var saved=await window.SRL.sb.from('team_history').insert(payload).select('*').single();
+    if(saved.error){setStatus('No se pudo agregar el registro: '+saved.error.message,true);return;}
+    saved.data.source='team';
+    history.unshift(saved.data);
+    formElement.reset();
+    populateProfiles();
+    category='anteriores';
+    setStatus('Registro agregado al historial.',false);
+    render();
+  });
+  results.addEventListener('click',async function(event){
+    var button=event.target.closest('[data-remove-history]');
+    if(!button||!canManage())return;
+    var id=button.getAttribute('data-remove-history');
+    var entry=history.find(function(item){return item.id===id;});
+    if(!entry||!window.confirm('¿Quitar este registro del historial?'))return;
+    var result=entry.source==='legacy'
+      ?await window.SRL.sb.from('site_content').delete().eq('key',entry.legacy_key).select('key')
+      :await window.SRL.sb.from('team_history').delete().eq('id',id).select('id');
+    if(result.error){setStatus('No se pudo quitar el registro: '+result.error.message,true);return;}
+    if(!result.data||!result.data.length){setStatus('No se confirmó la eliminación. Revisa los permisos de la base de datos.',true);return;}
+    history=history.filter(function(item){return item.id!==id;});
+    setStatus('Registro quitado del historial.',false);
+    render();
+  });
+  document.addEventListener('srl:session',updateAccess);
+  document.getElementById('year').textContent=String(new Date().getFullYear());
+  updateAccess();
+  loadData().catch(function(error){
+    console.error(error);
+    count.textContent='No se pudo cargar el directorio: '+(error.message||'error de conexión');
+  });
+})();
+</script>
+</body>
+</html>

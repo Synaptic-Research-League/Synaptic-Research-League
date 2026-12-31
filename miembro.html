@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Integrante · Synaptic Research League</title>
+<meta name="description" content="Perfil breve de integrante y sus investigaciones públicas en Synaptic Research League.">
+<link rel="icon" type="image/png" href="emblema.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="srl.css">
+<style>
+.member-hero{padding:calc(var(--head) + 38px) 0 42px;background:radial-gradient(65% 80% at 92% 0%,color-mix(in srgb,var(--clay) 12%,transparent),transparent 60%),linear-gradient(180deg,var(--oat),var(--linen));border-bottom:1px solid var(--border)}
+.member-crumb{display:inline-flex;align-items:center;gap:8px;margin-bottom:28px;color:var(--clay-deep);font-size:13px;font-weight:700;text-decoration:none}
+.member-crumb:hover{color:var(--pine)}
+.member-head{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:22px}
+.member-avatar{display:grid;place-items:center;width:88px;height:88px;border:1px solid var(--border);border-radius:50%;background:var(--clay-soft);color:var(--clay-deep);font:600 26px var(--serif)}
+.member-head h1{margin-top:7px;font:600 clamp(34px,5vw,54px)/1.08 var(--serif);letter-spacing:-.025em;color:var(--pine);overflow-wrap:anywhere}
+.member-role{margin-top:8px;color:var(--clay-deep);font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.member-facts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.member-fact{padding:6px 11px;border:1px solid var(--border);border-radius:999px;background:var(--linen);color:var(--muted);font-size:12px}
+.member-bio{max-width:70ch;margin:22px 0 0 110px;color:var(--muted);font-size:14px;line-height:1.75}
+.member-research{padding:44px 0 76px}
+.member-research h2{font:600 clamp(23px,3vw,30px)/1.2 var(--serif)}
+.member-research-intro{margin-top:8px;color:var(--muted);font-size:13px;line-height:1.6}
+.research-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}
+.research-item{display:flex;flex-direction:column;gap:8px;min-height:142px;padding:18px;border:1px solid var(--border);border-radius:16px;background:var(--linen);color:var(--pine);text-decoration:none;transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease}
+.research-item:hover{transform:translateY(-2px);border-color:var(--clay);box-shadow:var(--shadow-soft)}
+.research-item small{color:var(--clay-deep);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.research-item b{font:600 18px/1.35 var(--serif)}
+.research-item span{margin-top:auto;color:var(--muted);font-size:12px}
+.research-empty{grid-column:1/-1;padding:22px;border:1px dashed var(--border-strong);border-radius:14px;color:var(--muted);font-size:13px}
+.member-error{margin-top:16px;padding:12px 14px;border:1px solid #e5b9b2;border-radius:12px;background:#fff1ee;color:#8e3028;font-size:13px}
+@media(max-width:640px){.member-head{grid-template-columns:1fr;gap:14px}.member-avatar{width:68px;height:68px;font-size:20px}.member-bio{margin-left:0}.research-list{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<header class="site solid">
+  <div class="wrap nav-wrap">
+    <a class="brand" href="index.html" aria-label="Synaptic Research League, inicio">
+      <img src="emblema.png" alt="">
+      <span class="brand-text"><b>Synaptic Research League</b></span>
+    </a>
+    <nav class="main-nav" aria-label="Navegación principal">
+      <a class="nav-link" href="index.html">Inicio</a>
+      <a class="nav-link" href="equipo.html">Directorio del equipo</a>
+      <a class="nav-link" href="especialidad.html">Líneas de investigación</a>
+      <a class="nav-link" href="repositorio.html">Repositorio</a>
+    </nav>
+    <div class="head-actions"><a class="btn sm ghost" href="portal.html">Área de miembros</a></div>
+  </div>
+</header>
+<main id="contenido">
+  <section class="member-hero">
+    <div class="wrap">
+      <a class="member-crumb" href="equipo.html">← Volver al directorio</a>
+      <div class="member-head">
+        <div class="member-avatar" id="memberAvatar" aria-hidden="true">SR</div>
+        <div>
+          <span class="eyebrow"><i></i>Perfil de integrante</span>
+          <h1 id="memberName">Cargando perfil…</h1>
+          <p class="member-role" id="memberRole"></p>
+          <div class="member-facts" id="memberFacts"></div>
+        </div>
+      </div>
+      <p class="member-bio" id="memberBio" hidden></p>
+      <p class="member-error" id="memberError" role="alert" hidden></p>
+    </div>
+  </section>
+  <section class="member-research">
+    <div class="wrap">
+      <h2>Investigaciones en las que ha participado</h2>
+      <p class="member-research-intro">Contribuciones registradas en el repositorio público de la liga.</p>
+      <div class="research-list" id="researchList" aria-live="polite"><div class="research-empty">Cargando investigaciones…</div></div>
+    </div>
+  </section>
+</main>
+<footer class="repo-footer">
+  <div class="wrap">
+    <div class="repo-foot-in">
+      <div class="repo-brand"><img class="logo-tile" src="emblema.png" alt=""><div><b>Synaptic Research League</b><span>Perfil de integrante</span></div></div>
+      <nav class="repo-links" aria-label="Pie de página"><a href="index.html">Inicio</a><a href="equipo.html">Equipo</a><a href="repositorio.html">Repositorio</a></nav>
+    </div>
+    <div class="repo-copy"><span>© <span id="year">2026</span> Synaptic Research League.</span></div>
+  </div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="site-auth.js"></script>
+<script>
+(function(){
+  'use strict';
+  var query=new URLSearchParams(location.search);
+  var memberId=(query.get('id')||'').trim();
+  var historyId=(query.get('history')||'').trim();
+  var nameNode=document.getElementById('memberName');
+  var roleNode=document.getElementById('memberRole');
+  var factsNode=document.getElementById('memberFacts');
+  var bioNode=document.getElementById('memberBio');
+  var errorNode=document.getElementById('memberError');
+  var researchNode=document.getElementById('researchList');
+  function esc(value){
+    return String(value==null?'':value).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});
+  }
+  function norm(value){
+    return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+  }
+  function initials(name){
+    return String(name||'').split(/\s+/).filter(Boolean).slice(0,2).map(function(part){return part[0].toUpperCase();}).join('')||'SR';
+  }
+  function showError(message){
+    errorNode.textContent=message;
+    errorNode.hidden=false;
+  }
+  function roleLabel(profile,historyEntry){
+    if(historyEntry)return (historyEntry.categoria==='asesor'?'Asesoría anterior':'Coordinación anterior')+' · '+historyEntry.cargo;
+    if(profile.es_general)return 'Coordinación general';
+    if(profile.rol==='mentor')return 'Mentor · '+(profile.especialidad||'Especialidad');
+    if(profile.rol==='especialidad')return 'Coordinador de subgrupo · '+(profile.especialidad||'Especialidad');
+    return profile.cargo||profile.especialidad||profile.rol||'Integrante de la liga';
+  }
+  function authorMatches(authors,name){
+    var target=norm(name);
+    if(!target)return false;
+    return String(authors||'').split(/[,;]+|\sy\s|\n/i).map(norm).some(function(author){return author===target;});
+  }
+  function showProfile(profile,historyEntry){
+    var name=(profile&&profile.nombre)||(historyEntry&&historyEntry.nombre)||'Integrante';
+    document.title=name+' · Equipo SRL';
+    nameNode.textContent=name;
+    roleNode.textContent=roleLabel(profile||{},historyEntry);
+    document.getElementById('memberAvatar').textContent=initials(name);
+    var facts=[];
+    if(profile&&profile.especialidad)facts.push(profile.especialidad);
+    if(profile&&profile.afiliacion)facts.push(profile.afiliacion);
+    if(historyEntry&&historyEntry.periodo)facts.push(historyEntry.periodo);
+    factsNode.innerHTML=facts.map(function(value){return '<span class="member-fact">'+esc(value)+'</span>';}).join('');
+    if(profile&&profile.bio){bioNode.textContent=profile.bio;bioNode.hidden=false;}
+  }
+  async function loadResearch(name,sb){
+    var response=await sb.from('publicaciones').select('t,a,v,y,st,line').order('y',{ascending:false}).order('created_at',{ascending:false});
+    if(response.error){
+      researchNode.innerHTML='<div class="research-empty">No se pudieron cargar las investigaciones: '+esc(response.error.message)+'</div>';
+      return;
+    }
+    var rows=(response.data||[]).filter(function(item){return authorMatches(item.a,name);});
+    if(!rows.length){
+      researchNode.innerHTML='<div class="research-empty">Aún no hay investigaciones públicas vinculadas a este integrante.</div>';
+      return;
+    }
+    var status={publicado:'Publicado',aceptado:'Aceptado',congreso:'Presentado en congreso'};
+    researchNode.innerHTML=rows.map(function(item){
+      return '<a class="research-item" href="repositorio.html">'+
+        '<small>'+esc(status[item.st]||'Trabajo registrado')+'</small>'+
+        '<b>'+esc(item.t)+'</b>'+
+        '<span>'+esc([item.line,item.v,item.y].filter(Boolean).join(' · '))+'</span>'+
+      '</a>';
+    }).join('');
+  }
+  async function load(){
+    var sb=window.SRL&&window.SRL.sb;
+    if(!sb)throw new Error('No se pudo iniciar la conexión con el directorio.');
+    var profile=null,historyEntry=null;
+    if(historyId){
+      if(/^legacy-ant-(01|02)$/.test(historyId)){
+        var legacyKey='persona_member_'+historyId.replace('legacy-','');
+        var legacy=await sb.from('site_content').select('value').eq('key',legacyKey).maybeSingle();
+        if(legacy.error)throw new Error('No se pudo cargar el registro anterior: '+legacy.error.message);
+        if(!legacy.data||!legacy.data.value)throw new Error('Este registro histórico ya no existe.');
+        historyEntry={nombre:legacy.data.value,categoria:'coordinacion',cargo:'Cargo anterior · Año',periodo:''};
+        var legacyProfile=await sb.from('profiles').select('id,nombre,rol,cargo,especialidad,es_general,afiliacion,bio').eq('nombre',legacy.data.value).maybeSingle();
+        if(!legacyProfile.error)profile=legacyProfile.data;
+      }else{
+        if(!/^[0-9a-f-]{36}$/i.test(historyId))throw new Error('El enlace al historial no es válido.');
+        var historyResult=await sb.from('team_history').select('*').eq('id',historyId).maybeSingle();
+        if(historyResult.error)throw new Error('No se pudo cargar el historial: '+historyResult.error.message);
+        if(!historyResult.data)throw new Error('Este registro histórico ya no existe.');
+        historyEntry=historyResult.data;
+        if(historyEntry.profile_id){
+          var linked=await sb.from('profiles').select('id,nombre,rol,cargo,especialidad,es_general,afiliacion,bio').eq('id',historyEntry.profile_id).maybeSingle();
+          if(linked.error)throw new Error('No se pudo cargar el perfil vinculado: '+linked.error.message);
+          profile=linked.data;
+        }
+      }
+    }else{
+      if(!/^[0-9a-f-]{36}$/i.test(memberId))throw new Error('El enlace al perfil no es válido.');
+      var member=await sb.from('profiles').select('id,nombre,rol,cargo,especialidad,es_general,afiliacion,bio').eq('id',memberId).maybeSingle();
+      if(member.error)throw new Error('No se pudo cargar el perfil: '+member.error.message);
+      if(!member.data)throw new Error('No se encontró este integrante.');
+      profile=member.data;
+    }
+    if(!profile&&!historyEntry)throw new Error('No se encontró este integrante.');
+    showProfile(profile,historyEntry);
+    await loadResearch((profile&&profile.nombre)||historyEntry.nombre,sb);
+  }
+  document.getElementById('year').textContent=String(new Date().getFullYear());
+  load().catch(function(error){
+    console.error(error);
+    nameNode.textContent='Perfil no disponible';
+    showError(error.message||'No se pudo cargar el perfil.');
+    researchNode.innerHTML='<div class="research-empty">No se pudieron consultar las investigaciones.</div>';
+  });
+})();
+</script>
+</body>
+</html>

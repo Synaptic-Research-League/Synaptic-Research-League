@@ -276,6 +276,8 @@ img.fallback{opacity:0}
   .foot-grid{grid-template-columns:1fr 1fr;gap:30px}
   .foot-brand{grid-column:1/-1}
   .foot-legal{font-size:11px}
+  .foot-statement p{font-size:clamp(22px,6.4vw,32px);line-height:1.15}
+  .foot-statement .btn{margin-top:clamp(16px,4vw,24px)}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
@@ -476,25 +478,11 @@ img.fallback{opacity:0}
 /* P\e1 gina de equipo */
 .team-cta{display:flex;align-items:center;justify-content:space-between;gap:20px 32px;flex-wrap:wrap;margin-top:40px;padding:26px 30px;border:1px solid var(--border);border-radius:20px;background:var(--linen)}
 .team-cta p{margin:0;max-width:38ch;font-family:var(--serif);font-size:clamp(18px,2vw,21px);line-height:1.35;color:var(--pine)}
-.team-browser{display:grid;grid-template-columns:minmax(0,.8fr) minmax(280px,1.2fr);align-items:start}
+.team-browser{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
 .team-browser-head{max-width:38ch}
 .team-browser-head p{font-family:var(--serif)}
 .team-browser-head small{display:block;margin-top:8px;color:var(--muted);line-height:1.55}
-.team-directory{min-width:0}
-.team-directory-tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
-.team-directory-tab{min-height:36px;padding:0 12px;border:1px solid var(--border-strong);border-radius:999px;background:transparent;color:var(--pine);font-size:12px;font-weight:700;cursor:pointer;transition:background-color .18s ease,border-color .18s ease,color .18s ease,transform .18s ease}
-.team-directory-tab:hover{border-color:var(--clay);transform:translateY(-1px)}
-.team-directory-tab[aria-selected="true"]{background:var(--pine);border-color:var(--pine);color:var(--oat)}
-.team-directory-search{display:flex;align-items:center;gap:8px;min-height:42px;padding:0 12px;border:1px solid var(--border-strong);border-radius:12px;background:#fff}
-.team-directory-search input{width:100%;border:0;outline:0;background:transparent;color:var(--pine);font:500 13px var(--sans)}
-.team-directory-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:8px;margin-top:10px;height:168px;max-height:168px;overflow-y:auto;padding-right:4px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--clay) transparent}
-.team-directory-result{display:flex;align-items:center;gap:9px;width:100%;min-width:0;min-height:58px;padding:9px 10px;border:1px solid var(--border);border-radius:12px;background:var(--oat);color:var(--pine);text-decoration:none;text-align:left;cursor:pointer;transition:border-color .18s ease,background-color .18s ease,transform .18s ease,box-shadow .18s ease}
-.team-directory-result:hover{border-color:var(--clay);background:var(--linen);transform:translateY(-1px);box-shadow:0 8px 18px rgba(14,40,58,.08)}
-.team-directory-result i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--clay);color:#fff;font-size:10px;font-style:normal;font-weight:700;flex:none}
-.team-directory-result b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px}
-.team-directory-result small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px;color:var(--muted);font-size:10.5px}
-.team-directory-empty{grid-column:1/-1;padding:14px;border:1px dashed var(--border);border-radius:12px;color:var(--muted);font-size:12.5px;text-align:center}
-@media (max-width:760px){.team-browser{grid-template-columns:1fr}.team-directory-results{grid-template-columns:1fr}}
+@media (max-width:760px){.team-browser{grid-template-columns:1fr}}
 .team-page{padding-top:calc(var(--head) + clamp(24px,4vw,52px));padding-bottom:clamp(72px,9vw,118px)}
 .back-link{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:14px;font-weight:600;color:var(--pine);text-decoration:none}
 .back-link:hover{color:var(--clay-deep)}
@@ -516,7 +504,26 @@ img.fallback{opacity:0}
 .f-photo{aspect-ratio:3/4;display:grid;place-items:center;background:linear-gradient(150deg,var(--oat-deep),var(--sage-soft));font-family:var(--serif);font-size:46px;color:rgba(14,40,58,.38);background-size:cover;background-position:center}
 .f-info{padding:16px 18px 18px}
 .founder b{font-size:20px}
+.coord-carousel-controls{display:none}
+.founder-carousel-tabs{display:none}
 @media (max-width:640px){.team-grid>*,.founder-grid>*{flex-basis:100%;max-width:340px}}
+@media (max-width:680px){
+  .coord-carousel{width:calc(100% + 40px);margin-left:-20px}
+  #coordinaciones.team-grid::-webkit-scrollbar{display:none}
+  #coordinaciones.team-grid{width:100%;max-width:none;flex-wrap:nowrap;justify-content:flex-start;gap:14px;margin:8px 0 0;padding:0 20px 14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:20px;scrollbar-width:none;overscroll-behavior-x:contain}
+  #coordinaciones.team-grid>.person{flex:0 0 min(84vw,360px);max-width:none;scroll-snap-align:center}
+  .coord-carousel-controls{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:4px}
+  .coord-carousel-btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid var(--border-strong);border-radius:999px;background:var(--linen);color:var(--pine);font-size:11.5px;font-weight:700;cursor:pointer}
+  .coord-carousel-btn:disabled{opacity:.42;cursor:default}
+  #coordCarouselStatus{min-width:44px;color:var(--muted);font-size:11px;font-weight:700;text-align:center}
+  .founder-carousel{width:calc(100% + 40px);margin-left:-20px}
+  .founder-carousel-tabs{display:flex;gap:7px;overflow-x:auto;padding:4px 20px 8px;scrollbar-width:none;overscroll-behavior-x:contain}
+  .founder-carousel-tabs::-webkit-scrollbar,#founders.founder-grid::-webkit-scrollbar{display:none}
+  .founder-carousel-tab{flex:none;min-height:36px;padding:0 13px;border:1px solid var(--border-strong);border-radius:999px;background:var(--linen);color:var(--pine);font-size:11.5px;font-weight:700;white-space:nowrap;cursor:pointer}
+  .founder-carousel-tab[aria-current="true"]{border-color:var(--pine);background:var(--pine);color:var(--linen)}
+  #founders.founder-grid{width:100%;max-width:none;flex-wrap:nowrap;justify-content:flex-start;gap:14px;margin:8px 0 0;padding:0 20px 14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:20px;scrollbar-width:none;overscroll-behavior-x:contain}
+  #founders.founder-grid>.founder{flex:0 0 min(84vw,360px);max-width:none;scroll-snap-align:center}
+}
 
 /* Hero: imagen de fondo estilizada */
 .hero-bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity .5s ease,filter .4s ease}
@@ -601,16 +608,17 @@ img.fallback{opacity:0}
 .doc p{margin:8px 0 18px;font-size:13.5px;line-height:1.55;color:var(--muted)}
 .doc{background:var(--oat);padding-top:30px}
 .doc-carousel{position:relative;margin-top:44px}
-.doc-carousel .doc-grid{margin:-16px -8px -34px;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;padding:16px 8px 34px}
+.doc-carousel .doc-grid{margin:-16px -8px 0;display:flex;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:16px 8px 34px}
 .doc-carousel .doc-grid::-webkit-scrollbar{display:none}
 .doc-carousel .doc{flex:0 0 calc((100% - 54px)/4);min-width:230px;scroll-snap-align:start}
 .doc-dl{margin-top:auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:8px 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--linen);color:var(--pine);font-size:12.5px;font-weight:700;text-decoration:none;transition:background .16s ease,border-color .16s ease}
 .doc-dl:hover{background:var(--clay-soft);border-color:var(--clay)}
 .doc-dl svg{width:15px;height:15px}
 .doc-state{margin-top:auto;display:inline-flex;align-items:center;align-self:flex-start;min-height:26px;padding:0 10px;border:1px dashed var(--border-strong);border-radius:999px;color:var(--muted);font-size:11.5px;font-weight:600}
-.doc-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:40px;height:40px;border:1px solid var(--border-strong);border-radius:99px;background:rgba(251,252,253,.96);color:var(--pine);cursor:pointer;display:grid;place-items:center;box-shadow:0 8px 20px rgba(14,40,58,.12);transition:transform .18s ease,background .18s ease}
-.doc-nav:hover{background:var(--clay-soft);transform:translateY(-50%) scale(1.05)}
-.doc-nav.prev{left:-14px}.doc-nav.next{right:-14px}
+.doc-carousel-controls{display:flex;justify-content:flex-end;gap:4px;margin:10px 0 0}
+.doc-nav{position:static;transform:none;width:40px;height:40px;border:1px solid transparent;border-radius:99px;background:transparent;color:var(--pine);cursor:pointer;display:grid;place-items:center;box-shadow:none;transition:background .18s ease}
+.doc-nav:hover{background:rgba(8,148,173,.1)}
+.doc-nav:focus-visible{outline:2px solid var(--clay);outline-offset:2px}
 .doc-nav svg{width:18px;height:18px}
 .doc::after{content:"";position:absolute;top:0;right:0;width:34px;height:34px;border-radius:0 22px 0 14px;background:linear-gradient(225deg,var(--linen) 50%,var(--border-strong) 50%)}
 .m-cta{padding:clamp(40px,5vw,64px) 0 clamp(64px,8vw,96px);background:var(--linen)}
@@ -628,7 +636,7 @@ img.fallback{opacity:0}
 @media (max-width:560px){
   .topic-grid{grid-template-columns:1fr}
   .doc-carousel .doc{flex:0 0 86%}
-  .doc-nav.prev{left:-6px}.doc-nav.next{right:-6px}
+  .doc-carousel-controls{display:none}
   .n2{margin-left:4%}.n3{margin-left:8%}.l2{margin-left:calc(4% + 30px)}
   .m-cta-btns .btn{width:100%}
 }
@@ -1418,12 +1426,13 @@ body.editing .hero .hero-card{pointer-events:auto}
       </div>
 
       <div class="team-sub"><h2>Coordinaciones</h2><p>Cada &#225;rea responde por una parte del camino hacia la publicaci&#243;n.</p></div>
-      <div class="team-grid" id="coordinaciones">
+      <div class="coord-carousel" id="coordCarousel">
+        <div class="team-grid" id="coordinaciones" tabindex="0" aria-label="Coordinaciones; desliza horizontalmente en pantallas pequeñas">
         <article class="person slot" data-person-href="persona.html?id=coord-general" tabindex="0" role="link" aria-label="Ver perfil de Coordinación General">
           <div class="person-photo">
             <span class="initials" aria-hidden="true">CG</span>
             <span class="person-badge">Direcci&#243;n</span>
-          </div>
+            </div>
           <div class="person-body">
             <h3>Coordinaci&#243;n General</h3>
             <p class="person-role">Por asignar</p>
@@ -1504,9 +1513,17 @@ body.editing .hero .hero-card{pointer-events:auto}
           </div>
         </article>
       </div>
+      <div class="coord-carousel-controls">
+        <button class="coord-carousel-btn" type="button" data-coord-dir="-1" aria-label="Ver coordinación anterior">← Anterior</button>
+        <span id="coordCarouselStatus" aria-live="polite">1 / 7</span>
+        <button class="coord-carousel-btn" type="button" data-coord-dir="1" aria-label="Ver coordinación siguiente">Siguiente →</button>
+      </div>
+      </div>
 
       <div class="team-sub"><h2>Fundadores</h2><p>Los cuatro lugares que sostienen la liga desde su primera cohorte.</p></div>
-      <div class="founder-grid">
+      <div class="founder-carousel" id="founderCarousel">
+        <div class="founder-carousel-tabs" id="founderCarouselTabs" role="group" aria-label="Seleccionar fundador"></div>
+        <div class="founder-grid" id="founders">
         <article class="founder" data-person-href="persona.html?id=fundador-01" tabindex="0" role="link" aria-label="Ver perfil de Fundador/a 01">
             <div class="f-photo" aria-hidden="true"><span>01</span></div>
             <div class="f-info"><b>Fundador/a 01</b><small>Por anunciar</small></div>
@@ -1523,25 +1540,15 @@ body.editing .hero .hero-card{pointer-events:auto}
             <div class="f-photo" aria-hidden="true"><span>04</span></div>
             <div class="f-info"><b>Fundador/a 04</b><small>Por anunciar</small></div>
           </article>
+          </div>
       </div>
 
       <div class="team-cta team-browser" style="margin-top:34px">
         <div class="team-browser-head">
           <p>Directorio del equipo</p>
-          <small>Busca coordinaciones y asesores registrados en la liga.</small>
+          <small>Explora perfiles de integrantes, coordinadores y mentores, consulta sus investigaciones y revisa el historial del equipo.</small>
         </div>
-        <div class="team-directory" id="teamDirectory">
-          <div class="team-directory-tabs" role="tablist" aria-label="Tipo de integrante">
-            <button class="team-directory-tab" type="button" data-team-filter="coordinaciones" aria-selected="true">Coordinaciones</button>
-            <button class="team-directory-tab" type="button" data-team-filter="asesores" aria-selected="false">Asesores</button>
-            <button class="team-directory-tab" type="button" data-team-filter="miembros-anteriores" aria-selected="false">Miembros anteriores</button>
-          </div>
-          <label class="team-directory-search">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input id="teamDirectorySearch" type="search" autocomplete="off" placeholder="Buscar miembro registrado">
-          </label>
-          <div class="team-directory-results" id="teamDirectoryResults" aria-live="polite"></div>
-        </div>
+        <a class="btn" href="equipo.html">Abrir directorio del equipo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
       </div>
     </div>
   </section>
@@ -1553,35 +1560,12 @@ body.editing .hero .hero-card{pointer-events:auto}
       <a class="back-link" href="#equipo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="16" height="16"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>Equipo actual</a>
       <div class="team-head">
         <span class="eyebrow"><i></i>Archivo de coordinaci&#243;n</span>
-        <h1>Miembros anteriores de la coordinaci&#243;n</h1>
-        <p>Personas que ocuparon cargos de coordinaci&#243;n en cohortes anteriores y dejaron su aporte en la liga.</p>
+        <h1>Historial del equipo</h1>
+        <p>El archivo de coordinadores y asesores anteriores ahora se gestiona desde el directorio independiente del equipo.</p>
       </div>
-
-      <div class="team-grid" id="coordinaciones-anteriores">
-        <article class="person slot" data-person-href="persona.html?id=ant-01" tabindex="0" role="link" aria-label="Ver perfil de miembro anterior 01">
-          <div class="person-photo">
-            <span class="initials" aria-hidden="true">01</span>
-            <span class="person-badge">Cohorte anterior</span>
-          </div>
-          <div class="person-body">
-            <h3>Por registrar</h3>
-            <p class="person-role">Cargo anterior &#183; A&#241;o</p>
-            <p class="person-bio">Espacio reservado para reconocer a quienes coordinaron &#225;reas de la liga en ciclos previos.</p>
-            <ul class="person-tags"><li>Coordinaci&#243;n</li><li>Historial</li></ul>
-          </div>
-        </article>
-        <article class="person slot" data-person-href="persona.html?id=ant-02" tabindex="0" role="link" aria-label="Ver perfil de miembro anterior 02">
-          <div class="person-photo">
-            <span class="initials" aria-hidden="true">02</span>
-            <span class="person-badge">Cohorte anterior</span>
-          </div>
-          <div class="person-body">
-            <h3>Por registrar</h3>
-            <p class="person-role">Cargo anterior &#183; A&#241;o</p>
-            <p class="person-bio">Espacio reservado para reconocer a quienes coordinaron &#225;reas de la liga en ciclos previos.</p>
-            <ul class="person-tags"><li>Coordinaci&#243;n</li><li>Historial</li></ul>
-          </div>
-        </article>
+      <div class="team-cta" style="max-width:760px;margin:32px auto 0">
+        <p>Busca en el historial o agrega y quita registros desde el panel de administración.</p>
+        <a class="btn" href="equipo.html?categoria=anteriores">Abrir historial del equipo</a>
       </div>
     </div>
   </section>
@@ -1659,8 +1643,10 @@ body.editing .hero .hero-card{pointer-events:auto}
           <article class="doc" data-reveal style="--delay:210ms"><span class="doc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span><small>Plantilla</small><h3>Reporte de caso cl&#237;nico</h3><p>Formato para reportes de casos cl&#237;nicos de la liga.</p><a class="doc-dl" href="docs/planilla-reporte-caso-clinico.docx" download>Descargar plantilla <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></a></article>
           <article class="doc" data-reveal style="--delay:280ms"><span class="doc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></svg></span><small>Plantilla</small><h3>P&#243;ster para congreso</h3><p>En preparaci&#243;n.</p><span class="doc-state">Pr&#243;ximamente</span></article>
         </div>
-        <button class="doc-nav prev" type="button" aria-label="Ver plantillas anteriores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
-        <button class="doc-nav next" type="button" aria-label="Ver m&#225;s plantillas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+        <div class="doc-carousel-controls">
+          <button class="doc-nav prev" type="button" aria-label="Ver plantillas anteriores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+          <button class="doc-nav next" type="button" aria-label="Ver más plantillas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
       </div>
     </div>
   </section>
@@ -2645,9 +2631,6 @@ document.addEventListener('srl:session',srlToggleTools);
   function norm(s){
     return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
   }
-  function initials(name){
-    return String(name||'').split(/\s+/).filter(Boolean).slice(0,2).map(function(w){return String(w[0]||'').toUpperCase();}).join('')||'SR';
-  }
   function coordSlugFor(profile){
     if(!profile) return '';
     if(profile.es_general) return 'coord-general';
@@ -2684,84 +2667,11 @@ document.addEventListener('srl:session',srlToggleTools);
       if(profile&&name) name.textContent=profile.nombre;
       if(profile&&role) role.textContent=profile.cargo||profile.especialidad||profile.rol||'Miembro';
     });
-    [['ant-01','ant-01'],['ant-02','ant-02']].forEach(function(pair,index){
-      var card=document.querySelector('#coordinaciones-anteriores .person:nth-child('+((index)+1)+')');
-      if(!card) return;
-      var mapped=mappings['persona_member_'+pair[0]];
-      var profile=members.find(function(p){return p&&p.nombre&&norm(p.nombre)===(norm(mapped||''));});
-      var name=card.querySelector('h3');
-      var role=card.querySelector('.person-role');
-      if(profile&&name) name.textContent=profile.nombre;
-      if(profile&&role) role.textContent=profile.cargo||profile.especialidad||'Cargo anterior · Año';
+    document.querySelectorAll('#coordinaciones .person,.founder-grid .founder').forEach(function(card){
+      var label=card.querySelector('.person-role')||card.querySelector('.f-info b');
+      var profile=members.find(function(p){return p&&p.nombre&&norm(p.nombre)===norm(label&&label.textContent||'');});
+      if(profile) card.setAttribute('data-person-href','miembro.html?id='+encodeURIComponent(profile.id));
     });
-  }
-
-  function personaHref(profile,coordSlug){
-    var slug=coordSlug||coordSlugFor(profile);
-    if(slug) return 'persona.html?id='+slug+'&member='+encodeURIComponent(profile.id);
-    return 'persona.html?id='+encodeURIComponent(String(profile.nombre||'miembro').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''))+'&member='+encodeURIComponent(profile.id);
-  }
-
-  var teamFilter='coordinaciones';
-  function renderDirectory(){
-    var box=document.getElementById('teamDirectoryResults');
-    var input=document.getElementById('teamDirectorySearch');
-    if(!box||!input) return;
-    var term=norm(input.value);
-    var list;
-    if(teamFilter==='asesores'){
-      list=members.filter(function(p){
-        return p.rol==='mentor';
-      });
-    }else if(teamFilter==='miembros-anteriores'){
-      var previousNames=['persona_member_ant-01','persona_member_ant-02'].map(function(k){
-        return norm(mappings[k]||'');
-      }).filter(Boolean);
-      list=members.filter(function(p){
-        return previousNames.indexOf(norm(p.nombre))>=0;
-      });
-    }else{
-      list=members.filter(function(p){
-        return p.rol!=='mentor' &&
-          !!(p.rol==='especialidad'||p.es_general||p.rol==='coordinador'||p.rol==='admin'||coordSlugFor(p));
-      });
-    }
-    list=list.filter(function(p){
-      var hay=norm([p.nombre,p.cargo,p.especialidad,p.rol].filter(Boolean).join(' '));
-      return !term||hay.indexOf(term)>=0;
-    }).slice(0,30);
-    if(!list.length){
-      box.innerHTML='<div class="team-directory-empty">No hay integrantes registrados en esta categoría.</div>';
-      return;
-    }
-    box.innerHTML=list.map(function(p){
-      var previousSlug='';
-      ['ant-01','ant-02'].forEach(function(slug){
-        if(norm(mappings['persona_member_'+slug]||'')===norm(p.nombre)) previousSlug=slug;
-      });
-      var label=teamFilter==='asesores'
-        ? ('Mentor · '+(p.especialidad||'Especialidad'))
-        : teamFilter==='miembros-anteriores'
-          ? ('Miembro anterior · '+(p.cargo||p.especialidad||'Coordinación'))
-          : p.rol==='especialidad'
-            ? ('Coordinador de subgrupo · '+(p.especialidad||'Especialidad'))
-            : (p.cargo||p.especialidad||p.rol||'Miembro');
-      var slug=previousSlug||coordSlugFor(p);
-      return '<a class="team-directory-result" href="'+personaHref(p,slug)+'"><i>'+initials(p.nombre)+'</i><span><b>'+String(p.nombre||'Miembro').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];})+'</b><small>'+String(label).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];})+'</small></span></a>';
-    }).join('');
-  }
-
-  function bindDirectory(){
-    var tabs=document.querySelectorAll('[data-team-filter]');
-    tabs.forEach(function(tab){
-      tab.addEventListener('click',function(){
-        teamFilter=tab.getAttribute('data-team-filter')||'coordinaciones';
-        tabs.forEach(function(x){x.setAttribute('aria-selected',x===tab?'true':'false');});
-        renderDirectory();
-      });
-    });
-    var input=document.getElementById('teamDirectorySearch');
-    if(input) input.addEventListener('input',renderDirectory);
   }
 
   async function loadTeamData(tries){
@@ -2774,19 +2684,16 @@ document.addEventListener('srl:session',srlToggleTools);
       var pr=await sb.from('profiles').select('*').order('nombre');
       if(!pr.error&&Array.isArray(pr.data)) members=pr.data.filter(function(p){return p&&p.nombre;});
       applyTeamAssignments();
-      renderDirectory();
-      var keys=coordSlugs.concat(['fundador-01','fundador-02','fundador-03','fundador-04','ant-01','ant-02']).map(function(slug){return 'persona_member_'+slug;});
+      var keys=coordSlugs.concat(['fundador-01','fundador-02','fundador-03','fundador-04']).map(function(slug){return 'persona_member_'+slug;});
       var mr=await sb.from('site_content').select('key,value').in('key',keys);
       if(!mr.error&&Array.isArray(mr.data)){
         mr.data.forEach(function(row){if(row&&row.key)mappings[row.key]=row.value||'';});
       }
       window._SRL_TEAM_SYNC={members:members,mappings:mappings,apply:applyTeamAssignments};
       applyTeamAssignments();
-      renderDirectory();
     }catch(e){}
   }
 
-  bindDirectory();
   loadTeamData(0);
   window.addEventListener('storage',function(ev){
     if(ev.key&&ev.key.indexOf('persona_member_')===0) loadTeamData(0);
@@ -2798,6 +2705,121 @@ document.addEventListener('srl:session',srlToggleTools);
     var channel=new BroadcastChannel('srl-profile-sync');
     channel.addEventListener('message',function(){loadTeamData(0);});
   }
+})();
+(function(){
+  var track=document.getElementById('coordinaciones');
+  var status=document.getElementById('coordCarouselStatus');
+  if(!track||!status)return;
+  var cards=[],active=0,frame=false;
+  var prev=document.querySelector('[data-coord-dir="-1"]');
+  var next=document.querySelector('[data-coord-dir="1"]');
+  function setActive(index){
+    if(!cards.length){
+      status.textContent='0 / 0';
+      if(prev)prev.disabled=true;
+      if(next)next.disabled=true;
+      return;
+    }
+    active=Math.max(0,Math.min(index,cards.length-1));
+    status.textContent=(active+1)+' / '+cards.length;
+    if(prev)prev.disabled=active===0;
+    if(next)next.disabled=active===cards.length-1;
+  }
+  function syncCards(){
+    cards=Array.prototype.slice.call(track.querySelectorAll(':scope > .person'));
+    setActive(Math.min(active,cards.length-1));
+  }
+  function nearestCard(){
+    if(!cards.length)return 0;
+    var center=track.getBoundingClientRect().left+track.clientWidth/2;
+    return cards.reduce(function(best,card,index){
+      var rect=card.getBoundingClientRect();
+      return Math.abs(rect.left+rect.width/2-center)<Math.abs(cards[best].getBoundingClientRect().left+cards[best].getBoundingClientRect().width/2-center)?index:best;
+    },0);
+  }
+  function move(direction){
+    var index=Math.max(0,Math.min(active+direction,cards.length-1));
+    var rect=cards[index]&&cards[index].getBoundingClientRect();
+    if(!rect)return;
+    var trackRect=track.getBoundingClientRect();
+    track.scrollTo({left:track.scrollLeft+rect.left-trackRect.left-(track.clientWidth-rect.width)/2,behavior:'smooth'});
+    setActive(index);
+  }
+  if(prev)prev.addEventListener('click',function(){move(-1);});
+  if(next)next.addEventListener('click',function(){move(1);});
+  track.addEventListener('scroll',function(){
+    if(frame)return;
+    frame=true;
+    requestAnimationFrame(function(){frame=false;setActive(nearestCard());});
+  });
+  track.addEventListener('keydown',function(event){
+    if(event.target!==track)return;
+    if(event.key==='ArrowRight'){event.preventDefault();move(1);}
+    if(event.key==='ArrowLeft'){event.preventDefault();move(-1);}
+  });
+  syncCards();
+  if(window.MutationObserver)new MutationObserver(syncCards).observe(track,{childList:true});
+})();
+(function(){
+  var track=document.getElementById('founders');
+  var tabs=document.getElementById('founderCarouselTabs');
+  if(!track||!tabs)return;
+  var cards=[],active=-1,frame=false;
+  function setActive(index){
+    if(!cards.length)return;
+    index=Math.max(0,Math.min(index,cards.length-1));
+    var changed=index!==active;
+    active=index;
+    Array.prototype.forEach.call(tabs.children,function(button,i){
+      if(i===active)button.setAttribute('aria-current','true');
+      else button.removeAttribute('aria-current');
+    });
+    if(changed){
+      var button=tabs.children[active];
+      if(button){
+        var buttonRect=button.getBoundingClientRect();
+        var tabsRect=tabs.getBoundingClientRect();
+        tabs.scrollTo({left:tabs.scrollLeft+buttonRect.left-tabsRect.left-(tabs.clientWidth-buttonRect.width)/2,behavior:'smooth'});
+      }
+    }
+  }
+  function syncTabs(){
+    cards=Array.prototype.slice.call(track.querySelectorAll(':scope > .founder'));
+    tabs.innerHTML='';
+    cards.forEach(function(card,index){
+      var name=card.querySelector('.f-info b');
+      var title=String(name&&name.textContent||'Fundador/a '+(index+1)).trim();
+      var button=document.createElement('button');
+      button.type='button';
+      button.className='founder-carousel-tab';
+      button.textContent=title;
+      button.setAttribute('aria-label','Mostrar perfil de '+title);
+      button.addEventListener('click',function(){
+        var cardRect=cards[index].getBoundingClientRect();
+        var trackRect=track.getBoundingClientRect();
+        track.scrollTo({left:track.scrollLeft+cardRect.left-trackRect.left-(track.clientWidth-cardRect.width)/2,behavior:'smooth'});
+        setActive(index);
+      });
+      tabs.appendChild(button);
+    });
+    setActive(Math.min(Math.max(active,0),cards.length-1));
+  }
+  function nearestCard(){
+    if(!cards.length)return 0;
+    var center=track.getBoundingClientRect().left+track.clientWidth/2;
+    return cards.reduce(function(best,card,index){
+      var rect=card.getBoundingClientRect();
+      var bestRect=cards[best].getBoundingClientRect();
+      return Math.abs(rect.left+rect.width/2-center)<Math.abs(bestRect.left+bestRect.width/2-center)?index:best;
+    },0);
+  }
+  track.addEventListener('scroll',function(){
+    if(frame)return;
+    frame=true;
+    requestAnimationFrame(function(){frame=false;setActive(nearestCard());});
+  });
+  syncTabs();
+  if(window.MutationObserver)new MutationObserver(syncTabs).observe(track,{childList:true,subtree:true,characterData:true});
 })();
 </script>
 </body>
