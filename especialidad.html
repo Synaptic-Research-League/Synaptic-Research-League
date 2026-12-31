@@ -412,6 +412,27 @@ const defaultMentor=()=>({
   foto:''
 });
 const fotoSegura=v=>/^data:image\/(jpeg|png|webp);base64,[a-z0-9+\/=]+$/i.test(v||'')?v:'';
+async function vincularMentorAsignado(){
+  try{
+    const r=await sb.from('profiles')
+      .select('id,nombre,bio,especialidad,rol')
+      .eq('rol','especialidad')
+      .eq('especialidad',E)
+      .maybeSingle();
+    if(r.error||!r.data)return;
+    const p=r.data;
+    if(p.nombre){
+      $('mNombre').textContent=p.nombre;
+      if(pagina.mentor) pagina.mentor.nombre=p.nombre;
+    }
+    if(p.bio){
+      $('mBio').textContent=p.bio;
+      if(pagina.mentor) pagina.mentor.bio=p.bio;
+    }
+    $('mBtn').href='persona.html?id='+mentorSlug()+'&member='+encodeURIComponent(p.id);
+    $('mBtnTxt').textContent='Ver perfil de '+(p.nombre||'la persona asignada');
+  }catch(e){}
+}
 function pintarMentor(){
   const color=document.querySelector('.top').style.getPropertyValue('--c');
   $('mentor').style.setProperty('--c',color);
@@ -430,6 +451,7 @@ function pintarMentor(){
   if(f){mm.style.backgroundImage=`url("${f}")`;mm.classList.add('has-img');}
   else{mm.style.backgroundImage='';mm.classList.remove('has-img');$('mPh').textContent=E;}
   $('mImgBtn').hidden=!editando;
+  vincularMentorAsignado();
 }
 $('mImgBtn').onclick=()=>{if(editando)$('mImgInput').click();};
 $('mImgInput').onchange=async()=>{

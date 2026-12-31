@@ -481,14 +481,15 @@ img.fallback{opacity:0}
 .team-browser-head p{font-family:var(--serif)}
 .team-browser-head small{display:block;margin-top:8px;color:var(--muted);line-height:1.55}
 .team-directory{min-width:0}
-.team-directory-tabs{display:flex;gap:6px;margin-bottom:10px}
-.team-directory-tab{min-height:36px;padding:0 12px;border:1px solid var(--border-strong);border-radius:999px;background:transparent;color:var(--pine);font-size:12px;font-weight:700;cursor:pointer}
+.team-directory-tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.team-directory-tab{min-height:36px;padding:0 12px;border:1px solid var(--border-strong);border-radius:999px;background:transparent;color:var(--pine);font-size:12px;font-weight:700;cursor:pointer;transition:background-color .18s ease,border-color .18s ease,color .18s ease,transform .18s ease}
+.team-directory-tab:hover{border-color:var(--clay);transform:translateY(-1px)}
 .team-directory-tab[aria-selected="true"]{background:var(--pine);border-color:var(--pine);color:var(--oat)}
 .team-directory-search{display:flex;align-items:center;gap:8px;min-height:42px;padding:0 12px;border:1px solid var(--border-strong);border-radius:12px;background:#fff}
 .team-directory-search input{width:100%;border:0;outline:0;background:transparent;color:var(--pine);font:500 13px var(--sans)}
-.team-directory-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px;max-height:168px;overflow:auto}
-.team-directory-result{display:flex;align-items:center;gap:9px;width:100%;min-width:0;padding:9px;border:1px solid var(--border);border-radius:12px;background:var(--oat);color:var(--pine);text-decoration:none;text-align:left;cursor:pointer}
-.team-directory-result:hover{border-color:var(--clay)}
+.team-directory-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:8px;margin-top:10px;height:168px;max-height:168px;overflow-y:auto;padding-right:4px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--clay) transparent}
+.team-directory-result{display:flex;align-items:center;gap:9px;width:100%;min-width:0;min-height:58px;padding:9px 10px;border:1px solid var(--border);border-radius:12px;background:var(--oat);color:var(--pine);text-decoration:none;text-align:left;cursor:pointer;transition:border-color .18s ease,background-color .18s ease,transform .18s ease,box-shadow .18s ease}
+.team-directory-result:hover{border-color:var(--clay);background:var(--linen);transform:translateY(-1px);box-shadow:0 8px 18px rgba(14,40,58,.08)}
 .team-directory-result i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--clay);color:#fff;font-size:10px;font-style:normal;font-weight:700;flex:none}
 .team-directory-result b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px}
 .team-directory-result small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px;color:var(--muted);font-size:10.5px}
@@ -689,7 +690,7 @@ body.has-member [data-join]{display:none!important}
 body.has-member .m-menu-join{display:none!important}
 
 /* Editor del sitio (solo administradores) */
-.edit-bar{position:fixed;left:50%;bottom:18px;z-index:120;display:none;align-items:center;gap:12px;padding:12px 16px;border:1px solid var(--border-strong);border-radius:16px;background:var(--linen);box-shadow:0 18px 50px rgba(14,40,58,.22);transform:translateX(-50%);max-width:min(920px,calc(100vw - 32px));flex-wrap:wrap}
+.edit-bar{position:fixed;left:50%;bottom:18px;z-index:120;display:none;align-items:center;align-content:flex-start;gap:12px;width:min(920px,calc(100vw - 32px));min-width:min(320px,calc(100vw - 32px));min-height:96px;max-height:calc(100vh - 36px);padding:12px 16px;border:1px solid var(--border-strong);border-radius:16px;background:var(--linen);box-shadow:0 18px 50px rgba(14,40,58,.22);transform:translateX(-50%);resize:both;overflow:auto;flex-wrap:wrap}
 .edit-bar.on{display:flex}
 .edit-bar b{font-size:12.5px;color:var(--pine);margin-right:4px}
 .edit-bar small{font-size:11.5px;color:var(--muted);margin-right:6px}
@@ -1524,6 +1525,7 @@ body.editing .hero .hero-card{pointer-events:auto}
           <div class="team-directory-tabs" role="tablist" aria-label="Tipo de integrante">
             <button class="team-directory-tab" type="button" data-team-filter="coordinaciones" aria-selected="true">Coordinaciones</button>
             <button class="team-directory-tab" type="button" data-team-filter="asesores" aria-selected="false">Asesores</button>
+            <button class="team-directory-tab" type="button" data-team-filter="miembros-anteriores" aria-selected="false">Miembros anteriores</button>
           </div>
           <label class="team-directory-search">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -2696,21 +2698,43 @@ document.addEventListener('srl:session',srlToggleTools);
     var input=document.getElementById('teamDirectorySearch');
     if(!box||!input) return;
     var term=norm(input.value);
-    var list=members.filter(function(p){
-      var role=norm((p.cargo||'')+' '+(p.especialidad||'')+' '+(p.rol||''));
-      var category=teamFilter==='asesores'
-        ? (p.rol==='especialidad'||role.indexOf('mentor')>=0||role.indexOf('asesor')>=0)
-        : !!(p.es_general||p.rol==='coordinador'||p.rol==='admin'||coordSlugFor(p));
+    var list;
+    if(teamFilter==='asesores'){
+      list=members.filter(function(p){
+        return p.rol==='especialidad';
+      });
+    }else if(teamFilter==='miembros-anteriores'){
+      var previousNames=['persona_member_ant-01','persona_member_ant-02'].map(function(k){
+        return norm(mappings[k]||'');
+      }).filter(Boolean);
+      list=members.filter(function(p){
+        return previousNames.indexOf(norm(p.nombre))>=0;
+      });
+    }else{
+      list=members.filter(function(p){
+        return p.rol!== 'especialidad' &&
+          !!(p.es_general||p.rol==='coordinador'||p.rol==='admin'||coordSlugFor(p));
+      });
+    }
+    list=list.filter(function(p){
       var hay=norm([p.nombre,p.cargo,p.especialidad,p.rol].filter(Boolean).join(' '));
-      return category&&(!term||hay.indexOf(term)>=0);
+      return !term||hay.indexOf(term)>=0;
     }).slice(0,30);
     if(!list.length){
       box.innerHTML='<div class="team-directory-empty">No hay integrantes registrados en esta categoría.</div>';
       return;
     }
     box.innerHTML=list.map(function(p){
-      var label=p.cargo||p.especialidad||p.rol||'Miembro';
-      var slug=coordSlugFor(p);
+      var previousSlug='';
+      ['ant-01','ant-02'].forEach(function(slug){
+        if(norm(mappings['persona_member_'+slug]||'')===norm(p.nombre)) previousSlug=slug;
+      });
+      var label=teamFilter==='asesores'
+        ? (p.especialidad||'Asesor por especialidad')
+        : teamFilter==='miembros-anteriores'
+          ? ('Miembro anterior · '+(p.cargo||p.especialidad||'Coordinación'))
+          : (p.cargo||p.especialidad||p.rol||'Miembro');
+      var slug=previousSlug||coordSlugFor(p);
       return '<a class="team-directory-result" href="'+personaHref(p,slug)+'"><i>'+initials(p.nombre)+'</i><span><b>'+String(p.nombre||'Miembro').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];})+'</b><small>'+String(label).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];})+'</small></span></a>';
     }).join('');
   }

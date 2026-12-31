@@ -34,11 +34,12 @@
 .p-meta-item small{display:block;font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--clay);margin-bottom:6px}
 .p-meta-item p{margin:0;font-size:14.5px;line-height:1.55;color:var(--pine)}
 .p-sec{padding:48px 0 76px}
-.p-sec-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
-.p-box{padding:24px;border:1px solid var(--border);border-radius:20px;background:var(--linen)}
+.p-sec-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:20px}
+.p-box{display:flex;flex-direction:column;min-height:280px;height:448px;max-height:448px;padding:24px;border:1px solid var(--border);border-radius:20px;background:var(--linen);overflow:hidden}
 .p-box h2{font-family:var(--serif);font-size:22px;font-weight:600;color:var(--pine);margin:0 0 10px}
 .p-box p{margin:0;font-size:14.5px;line-height:1.7;color:var(--muted)}
-.p-pubs-list{display:grid;gap:10px;margin-top:14px}
+#pInterests{min-height:0;overflow-y:auto;padding-right:6px;overscroll-behavior:contain}
+.p-pubs-list{display:grid;flex:1;align-content:start;gap:10px;margin-top:14px;min-height:0;overflow-y:auto;padding-right:6px;overscroll-behavior:contain}
 .p-pub-item{display:block;padding:12px 14px;border:1px solid var(--border);border-radius:14px;background:var(--oat);text-decoration:none;color:var(--pine);transition:border-color .18s ease,transform .18s ease}
 .p-pub-item:hover{border-color:var(--clay);transform:translateY(-1px)}
 .p-pub-item b{display:block;font-size:14px;font-weight:700;line-height:1.35;margin-top:4px}
@@ -51,7 +52,7 @@ body.editing .p-link-box{display:flex}
 .p-member-browser{display:grid;gap:8px;margin-top:10px}
 .p-member-search{display:flex;align-items:center;gap:8px;min-height:42px;padding:0 12px;border:1px solid var(--border-strong);border-radius:12px;background:#fff}
 .p-member-search input{width:100%;border:0;outline:0;background:transparent;font:500 13px var(--sans);color:var(--pine)}
-.p-member-results{display:grid;gap:6px;max-height:180px;overflow:auto}
+.p-member-results{display:grid;align-content:start;gap:6px;height:120px;max-height:120px;overflow-y:auto;padding-right:4px;overscroll-behavior:contain}
 .p-member-result{display:flex;align-items:center;gap:9px;width:100%;padding:9px;border:1px solid var(--border);border-radius:12px;background:var(--oat);text-align:left;color:var(--pine);cursor:pointer}
 .p-member-result:hover,.p-member-result.selected{border-color:var(--clay);background:var(--clay-soft)}
 .p-member-result i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--clay);color:#fff;font-size:10px;font-style:normal;font-weight:700;flex:none}
@@ -65,7 +66,7 @@ body.editing .p-link-box{display:flex}
 .p-contact-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 @media (max-width:860px){.p-contact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.p-contact-grid{grid-template-columns:1fr}}
-.edit-bar{position:fixed;left:50%;bottom:18px;z-index:120;display:none;align-items:center;gap:12px;padding:12px 16px;border:1px solid var(--border-strong);border-radius:16px;background:var(--linen);box-shadow:0 18px 50px rgba(14,40,58,.22);transform:translateX(-50%);max-width:min(920px,calc(100vw - 32px));flex-wrap:wrap}
+.edit-bar{position:fixed;left:50%;bottom:18px;z-index:120;display:none;align-items:center;align-content:flex-start;gap:12px;width:min(920px,calc(100vw - 32px));min-width:min(320px,calc(100vw - 32px));min-height:96px;max-height:calc(100vh - 36px);padding:12px 16px;border:1px solid var(--border-strong);border-radius:16px;background:var(--linen);box-shadow:0 18px 50px rgba(14,40,58,.22);transform:translateX(-50%);resize:both;overflow:auto;flex-wrap:wrap}
 .edit-bar.on{display:flex}
 .edit-bar b{font-size:12.5px;color:var(--pine);margin-right:4px}
 .edit-bar small{font-size:11.5px;color:var(--muted);margin-right:6px}
@@ -77,6 +78,7 @@ body.editing img[data-editable-img]{outline:3px dashed rgba(10,123,148,.6);outli
 @media (max-width:860px){
   .p-grid,.p-meta,.p-sec-grid{grid-template-columns:1fr}
   .p-photo{aspect-ratio:16/10}
+  .p-box{height:auto;max-height:448px}
 }
 @media (max-width:640px){
   .main-nav{display:none}
