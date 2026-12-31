@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Certificado de participación · Synaptic Research League</title>
+<meta name="description" content="Certificado de participación en una investigación publicada de Synaptic Research League.">
+<meta name="theme-color" content="#f4f8fa">
+<link rel="icon" href="emblema.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="srl.css">
+<style>
+[hidden]{display:none!important}
+body{min-height:100vh;background:var(--linen)}
+.certificate-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0}
+.certificate-head .brand{display:flex;align-items:center;gap:10px;color:var(--pine);text-decoration:none;font-weight:700}
+.certificate-head .brand img{width:38px;height:38px;object-fit:contain}
+.certificate-actions{display:flex;gap:8px;flex-wrap:wrap}
+.certificate-wrap{width:min(1100px,calc(100% - 40px));margin:clamp(24px,5vh,54px) auto}
+.certificate{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:650px;padding:64px 9%;overflow:hidden;border:1px solid var(--border-strong);background:#fff;text-align:center;box-shadow:var(--shadow-soft)}
+.certificate::before{position:absolute;inset:16px;border:2px solid var(--clay);content:"";pointer-events:none}
+.certificate::after{position:absolute;inset:23px;border:1px solid var(--border);content:"";pointer-events:none}
+.certificate>*{position:relative;z-index:1}
+.certificate-logo{width:74px;height:74px;object-fit:contain;margin-bottom:12px}
+.certificate-org{font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--clay-deep)}
+.certificate h1{margin:20px 0 8px;font-family:var(--serif);font-size:clamp(34px,5vw,52px);font-weight:600;color:var(--pine)}
+.certificate-intro{margin-top:12px;font-size:15px;color:var(--muted)}
+.certificate-name{margin:12px 0;padding:0 8px 8px;border-bottom:1px solid var(--clay);font-family:var(--serif);font-size:clamp(26px,4vw,40px);font-weight:600;color:var(--pine)}
+.certificate-copy{max-width:62ch;margin-top:15px;font-size:15px;line-height:1.8;color:var(--muted)}
+.certificate-title{max-width:62ch;margin-top:12px;font-family:var(--serif);font-size:clamp(19px,2.5vw,27px);line-height:1.4;color:var(--pine)}
+.certificate-details{display:grid;gap:5px;margin-top:18px;font-size:12px;color:var(--muted)}
+.certificate-folio{margin-top:32px;font-size:10px;letter-spacing:.12em;color:var(--muted)}
+.certificate-state{padding:32px;border:1px solid var(--border);border-radius:16px;background:#fff;color:var(--muted);text-align:center}
+.certificate-state b{display:block;margin-bottom:6px;color:var(--pine)}
+@media(max-width:600px){
+  .certificate-wrap{width:calc(100% - 24px);margin:18px auto}
+  .certificate{min-height:570px;padding:48px 10%}
+  .certificate::before{inset:12px}
+  .certificate::after{inset:18px}
+  .certificate-head{align-items:flex-start;flex-direction:column}
+}
+@page{size:A4 landscape;margin:0}
+@media print{
+  body{min-height:0;background:#fff}
+  .no-print{display:none!important}
+  .certificate-wrap{width:100%;margin:0}
+  .certificate{min-height:100vh;border:0;box-shadow:none;break-inside:avoid}
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="auth.js" data-require="member"></script>
+</head>
+<body>
+<header class="certificate-head wrap no-print">
+  <a class="brand" href="portal.html#certificados">
+    <img src="emblema.png" alt="">
+    <span>Synaptic Research League</span>
+  </a>
+  <div class="certificate-actions">
+    <button class="btn sm" id="printCertificate" type="button" hidden>Imprimir / guardar como PDF</button>
+    <a class="btn sm ghost" href="portal.html#certificados">Volver al portal</a>
+    <button class="btn sm ghost" type="button" data-logout>Salir</button>
+  </div>
+</header>
+<div class="certificate-wrap">
+  <div class="certificate-state" id="certificateState" role="status" aria-live="polite">
+    <b>Cargando certificado…</b>
+    Verificando que este certificado pertenece a tu cuenta.
+  </div>
+  <main class="certificate" id="certificate" hidden>
+    <img class="certificate-logo" src="emblema.png" alt="">
+    <span class="certificate-org">Synaptic Research League</span>
+    <h1>Certificado de participación</h1>
+    <p class="certificate-intro">Se certifica que</p>
+    <p class="certificate-name" id="participantName"></p>
+    <p class="certificate-copy">participó como integrante de la investigación</p>
+    <h2 class="certificate-title" id="articleTitle"></h2>
+    <div class="certificate-details">
+      <span id="projectLine"></span>
+      <span id="journalLine"></span>
+      <span id="doiLine"></span>
+      <span id="publicationLine"></span>
+      <span id="issueLine"></span>
+    </div>
+    <p class="certificate-folio">FOLIO DIGITAL · <span id="certificateFolio"></span></p>
+  </main>
+</div>
+<script type="text/plain" id="srl-main">
+'use strict';
+const certificateId=new URLSearchParams(location.search).get('id');
+const certificateState=document.getElementById('certificateState');
+const dateLabel=value=>{
+  if(!value)return '';
+  const date=new Date(value.length===10?value+'T12:00:00Z':value);
+  return isNaN(date.getTime())?'':date.toLocaleDateString('es-DO',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'});
+};
+async function loadCertificate(){
+  if(!certificateId){
+    certificateState.innerHTML='<b>Enlace de certificado no válido.</b>Vuelve a la sección de certificados del portal.';
+    return;
+  }
+  try{
+    const {data,error}=await window.SRL.sb.rpc('portal_member_certificates');
+    if(error)throw error;
+    const certificate=(Array.isArray(data)?data:[]).find(row=>row.certificate_id===certificateId);
+    if(!certificate){
+      certificateState.innerHTML='<b>Certificado no disponible.</b>No encontramos este certificado asociado a tu cuenta.';
+      return;
+    }
+    document.getElementById('participantName').textContent=certificate.participant_name||'';
+    document.getElementById('articleTitle').textContent=certificate.article_title||'';
+    document.getElementById('projectLine').textContent=certificate.project?'Proyecto: '+certificate.project:'';
+    document.getElementById('journalLine').textContent=certificate.journal?'Publicado en: '+certificate.journal:'';
+    document.getElementById('doiLine').textContent=certificate.doi?'DOI: '+certificate.doi:'';
+    document.getElementById('publicationLine').textContent=certificate.publication_date?'Fecha de publicación: '+dateLabel(certificate.publication_date):'';
+    document.getElementById('issueLine').textContent=certificate.issued_at?'Emitido el '+dateLabel(certificate.issued_at):'';
+    document.getElementById('certificateFolio').textContent=String(certificate.certificate_id).toUpperCase();
+    document.getElementById('certificate').hidden=false;
+    certificateState.hidden=true;
+    document.getElementById('printCertificate').hidden=false;
+    document.title='Certificado de participación · '+(certificate.participant_name||'Synaptic Research League');
+  }catch(error){
+    console.error(error);
+    certificateState.innerHTML='<b>No se pudo cargar el certificado.</b>Comprueba que la migración de certificados esté instalada e inténtalo de nuevo.';
+  }
+}
+document.getElementById('printCertificate').addEventListener('click',()=>window.print());
+loadCertificate();
+</script>
+</body>
+</html>

@@ -157,6 +157,15 @@
 .proj-foot .live i{width:6px;height:6px;border-radius:50%;background:var(--clay);animation:blip 2.6s ease-out infinite}
 @keyframes blip{0%{box-shadow:0 0 0 0 rgba(10,123,148,.4)}70%{box-shadow:0 0 0 6px rgba(10,123,148,0)}100%{box-shadow:0 0 0 0 rgba(10,123,148,0)}}
 
+/* Certificados de participación */
+.certificate-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;margin-top:26px}
+.certificate-card{display:flex;flex-direction:column;gap:8px;padding:22px;border:1px solid var(--border);border-radius:18px;background:var(--linen)}
+.certificate-card .eyebrow{margin:0}
+.certificate-card h3{font-family:var(--serif);font-size:19px;line-height:1.35;color:var(--pine)}
+.certificate-card p,.certificate-card small{font-size:12px;line-height:1.5;color:var(--muted)}
+.certificate-card small{display:block}
+.certificate-card .btn{align-self:flex-start;margin-top:5px}
+
 /* Calendario de fechas límite asignadas a proyectos */
 .member-calendar{margin-top:30px;padding:22px;border:1px solid var(--border);border-radius:20px;background:var(--linen)}
 .member-cal-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
@@ -284,6 +293,7 @@
     <nav class="main-nav portal-nav" aria-label="Área de miembros">
       <a class="nav-link" href="#publicaciones">Publicaciones</a>
       <a class="nav-link" href="#proyectos">Proyectos activos</a>
+      <a class="nav-link" href="#certificados">Certificados</a>
       <a class="nav-link" href="#calendario">Calendario</a>
     </nav>
 
@@ -489,6 +499,25 @@
       </div>
     </div>
   </section>
+  <section class="portal-sec" id="certificados">
+    <div class="wrap">
+      <div class="portal-head" data-reveal>
+        <div>
+          <span class="eyebrow">Reconocimientos</span>
+          <h2>Certificados de participación.</h2>
+          <p class="sec-intro">Aquí aparecen los certificados que el equipo emite para tus investigaciones publicadas. Puedes abrirlos e imprimirlos o guardarlos como PDF.</p>
+        </div>
+        <span class="count"><b id="memberCertificateCount">0</b> certificados</span>
+      </div>
+      <div class="certificate-grid" id="memberCertificateGrid" aria-live="polite">
+        <article class="empty-state" role="status">
+          <b>Cargando certificados…</b>
+          <p>Consultando los certificados asociados a tu cuenta.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
   <!-- ===== Administradores (solo admins) ===== -->
   
 </main>
@@ -503,6 +532,7 @@
       <nav class="pf-links" aria-label="Pie del portal">
         <a href="#publicaciones">Publicaciones</a>
         <a href="#proyectos">Proyectos activos</a>
+        <a href="#certificados">Certificados</a>
         <a href="investigacion.html" data-admin-only hidden>Panel de Administrador</a>
         <a href="index.html">Volver al sitio</a>
       </nav>
@@ -530,6 +560,7 @@
   /* Datos: solo publicado, aceptado o congreso */
   var PUBS = [];
   var MEMBER_DEADLINES = [];
+  var MEMBER_CERTIFICATES = [];
   var memberCalMonth = localIsoDate(new Date()).slice(0,7);
 
   var STATUS = {
@@ -845,6 +876,67 @@
       renderMemberProjects(null,'No se pudo conectar con el calendario de proyectos. Inténtalo de nuevo más tarde.');
     });
   }
+  function renderMemberCertificates(certificates,errorMessage){
+    var grid=document.getElementById('memberCertificateGrid');
+    var countEl=document.getElementById('memberCertificateCount');
+    if(errorMessage){
+      countEl.textContent='—';
+      grid.innerHTML='<article class="empty-state" role="status"><b>No se pudieron cargar tus certificados.</b><p>'+esc(errorMessage)+'</p></article>';
+      return;
+    }
+    countEl.textContent=String(certificates.length);
+    if(!certificates.length){
+      grid.innerHTML='<article class="empty-state" role="status"><b>Aún no tienes certificados.</b><p>Cuando se emita uno para una investigación publicada en la que participaste, aparecerá aquí.</p></article>';
+      return;
+    }
+    grid.innerHTML=certificates.map(function(certificate){
+      var published=certificate.publication_date
+        ?memberDateLabel(certificate.publication_date,{day:'numeric',month:'long',year:'numeric'})
+        :'Fecha de publicación no registrada';
+      var issuedDate=certificate.issued_at?new Date(certificate.issued_at):null;
+      var issued=issuedDate&&!isNaN(issuedDate.getTime())
+        ?issuedDate.toLocaleDateString('es-DO',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'})
+        :'';
+      return '<article class="certificate-card">'+
+        '<span class="eyebrow">Participación certificada</span>'+
+        '<h3>'+esc(certificate.article_title)+'</h3>'+
+        '<p>'+esc(certificate.project)+(certificate.journal?' · '+esc(certificate.journal):'')+'</p>'+
+        '<small>Publicado: '+esc(published)+'</small>'+
+        (issued?'<small>Certificado emitido: '+esc(issued)+'</small>':'')+
+        '<a class="btn sm" href="certificado.html?id='+encodeURIComponent(certificate.certificate_id)+'">Abrir / guardar como PDF</a>'+
+      '</article>';
+    }).join('');
+  }
+  function loadMemberCertificates(tries){
+    if(!window.SRL||!window.SRL.sb){
+      if((tries||0)<40){setTimeout(function(){loadMemberCertificates((tries||0)+1);},250);return;}
+      renderMemberCertificates(null,'No se pudo verificar tu sesión. Recarga la página.');
+      return;
+    }
+    window.SRL.sb.rpc('portal_member_certificates').then(function(r){
+      if(r.error){
+        console.error(r.error);
+        renderMemberCertificates(null,'Comprueba que la migración de certificados esté instalada e inténtalo de nuevo.');
+        return;
+      }
+      MEMBER_CERTIFICATES=(Array.isArray(r.data)?r.data:[]).map(function(row){
+        return {
+          certificate_id:String(row.certificate_id||''),
+          participant_name:String(row.participant_name||''),
+          article_title:String(row.article_title||'Investigación publicada'),
+          project:String(row.project||''),
+          journal:String(row.journal||''),
+          doi:String(row.doi||''),
+          publication_date:String(row.publication_date||''),
+          issued_at:String(row.issued_at||'')
+        };
+      }).filter(function(certificate){return certificate.certificate_id&&certificate.article_title;});
+      renderMemberCertificates(MEMBER_CERTIFICATES);
+    }).catch(function(err){
+      console.error(err);
+      renderMemberCertificates(null,'No se pudo conectar con el servicio de certificados. Inténtalo de nuevo más tarde.');
+    });
+  }
   function memberDeadlineListHtml(items,emptyText){
     if(!items.length) return '<li class="member-deadline-empty">'+esc(emptyText)+'</li>';
     return items.map(function(item){
@@ -982,6 +1074,7 @@
   loadPublicaciones(0);
   loadMemberDeadlines(0);
   loadMemberProjects(0);
+  loadMemberCertificates(0);
 })();
 </script>
 </body>

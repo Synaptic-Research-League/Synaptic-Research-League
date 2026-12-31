@@ -297,6 +297,10 @@ td a:hover{text-decoration:underline}
 .proj-ms a{display:flex;align-items:center;gap:7px;min-width:0;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:#fff;text-decoration:none;font-size:11.5px;color:var(--ink);transition:background .15s,border-color .15s,box-shadow .15s}
 .proj-ms a:hover{background:var(--soft);border-color:var(--blue);box-shadow:0 2px 7px rgba(14,40,58,.08)}
 .proj-ms a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.proj-ms-item{display:flex;align-items:stretch;gap:6px;min-width:0}
+.proj-ms-item>a{flex:1}
+.proj-cert-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:none;padding:6px 8px;font-size:10.5px}
+.proj-cert-btn .ic{width:14px;height:14px}
 .proj-ms-copy{display:grid;gap:2px;min-width:0}
 .proj-ms-copy>span,.proj-ms-copy small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .proj-ms-copy small{font-size:9.5px;color:var(--mut)}
@@ -306,6 +310,7 @@ td a:hover{text-decoration:underline}
 .cal-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:15px}
 .cal-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .cal-nav b{min-width:150px;text-align:center;font:600 16px var(--serif);color:var(--navy)}
+.cal-nav [data-cal="-1"] .ic{transform:rotate(180deg)}
 .lg{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--mut);margin:0 0 11px}
 .lg span{display:inline-flex;align-items:center;gap:6px}
 .lg i{width:10px;height:10px;border-radius:2px}
@@ -391,6 +396,8 @@ td a:hover{text-decoration:underline}
 .dr-meta dd{margin:0;font-weight:500;overflow-wrap:anywhere}
 .dr-sec{margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
 .dr-sec h3{margin-bottom:8px}
+.certificate-issue{padding:14px;border:1px solid var(--line);border-radius:var(--r);background:#fbfcfd}
+.certificate-issue p{max-width:62ch;line-height:1.6}
 .dr-form{display:grid;gap:12px;margin-top:14px}
 .dr-form .row2{display:flex;gap:8px;flex-wrap:wrap}
 .dr-form select,.dr-form input{flex:1;min-width:150px}
@@ -1283,7 +1290,7 @@ function vProyectos(){
         <div><b>${st.sent}</b><span>en revisión</span></div>
         <div><b>${st.acc + st.prep}</b><span>activos / prep.</span></div>
       </div>
-      <div class="proj-ms">${recent.length?recent.map(a=>`<a href="#" data-open="${a.id}">${badge(a.st,true)}<span class="proj-ms-copy"><span>${esc(short(a.t,62))}</span><small>${esc(researchTypeLabel(a))} · ${esc(researchStageLabel(a))}</small></span></a>`).join(''):'<span class="sm mut">Sin manuscritos registrados.</span>'}</div>
+      <div class="proj-ms">${recent.length?recent.map(a=>`<div class="proj-ms-item"><a href="#" data-open="${a.id}">${badge(a.st,true)}<span class="proj-ms-copy"><span>${esc(short(a.t,62))}</span><small>${esc(researchTypeLabel(a))} · ${esc(researchStageLabel(a))}</small></span></a>${a.st==='publ'&&canAdmin()?`<button class="btn l sm proj-cert-btn" type="button" data-cert-issue="${a.id}" aria-label="Generar certificados para ${esc(a.t)}">${ic('file')}Generar certificado</button>`:''}</div>`).join(''):'<span class="sm mut">Sin manuscritos registrados.</span>'}</div>
     </article>`;
   }).join('');
   const activas=list.filter(([,i])=>projStats(i).total>0).length;
@@ -1419,6 +1426,7 @@ function vAnalitica(){
   <section class="chart-card">
     <div class="sec-head"><div><p class="eyebrow">Estado editorial</p><h2>Manuscritos por etapa</h2></div><span class="sm mut">Distribución actual</span></div>
     ${statusRows.length?svgHBars(statusRows):'<div class="empty"><b>Aún no hay datos</b>Registra el primer manuscrito para ver su etapa editorial.</div>'}
+    ${statusRows.length?`<div class="mini-legend" aria-label="Leyenda de colores por estado editorial">${statusRows.map(row=>`<span><i style="background:${row.c}"></i>${esc(row.l)}</span>`).join('')}</div>`:''}
   </section>
   <div class="two">
     <section class="chart-card">
@@ -1833,6 +1841,11 @@ function drawerHtml(a){
     <dt>DOI</dt><dd>${a.doi?`<a class="linkish" href="https://doi.org/${encodeURI(a.doi)}" target="_blank" rel="noopener">${esc(a.doi)}</a>`:'Pendiente'}</dd>
     <dt>Última actualización</dt><dd>${fmt(last(a).d)} · ${rel(last(a).d)}</dd>
   </dl>
+  ${a.st==='publ'&&canAdmin()?`<section class="dr-sec certificate-issue">
+    <h3>Certificados de participación</h3>
+    <p class="sm mut">Emite un certificado para cada autor o colaborador con una cuenta aprobada en el portal de miembros.</p>
+    <button class="btn l sm" type="button" data-cert-issue="${a.id}">${ic('file')}Generar certificados</button>
+  </section>`:''}
   <form class="dr-form" id="drawerForm">
     <div class="dr-sec">
       <h3>Tipo y avance de investigación</h3>
@@ -1919,6 +1932,31 @@ async function downloadDoc(i){
   const {data,error}=await SRL.sb.storage.from(BUCKET).createSignedUrl(f.path,60,{download:f.n});
   if(error){toast('No se pudo descargar el archivo.');return;}
   location.assign(data.signedUrl);
+}
+async function issueParticipationCertificates(id,button){
+  if(!requireAdmin('Solo administradores y responsables de la especialidad pueden emitir certificados.'))return;
+  const article=byId(id);
+  if(!article||article.st!=='publ'){toast('Solo se pueden emitir certificados para manuscritos publicados.');return;}
+  if(!confirm('Se emitirán certificados para los autores y colaboradores con una cuenta aprobada en el portal. ¿Continuar?'))return;
+  if(button)button.disabled=true;
+  try{
+    const {data,error}=await SRL.sb.rpc('issue_participation_certificates',{target_article_id:id});
+    if(error)throw error;
+    const issued=Number(data&&data.issued)||0;
+    const already=Number(data&&data.already_issued)||0;
+    const unmatched=Array.isArray(data&&data.unmatched_names)?data.unmatched_names:[];
+    let message=issued
+      ?`${issued} certificado${issued===1?'':'s'} enviado${issued===1?'':'s'} al portal.`
+      :already?'Los certificados ya estaban emitidos para los miembros participantes.':'No se emitieron certificados: no se encontraron cuentas aprobadas para los participantes.';
+    if(already&&issued)message+=` ${already} ya existían.`;
+    if(unmatched.length)message+=` Sin cuenta aprobada única: ${unmatched.join(', ')}.`;
+    toast(message);
+  }catch(error){
+    console.error(error);
+    toast('No se pudieron emitir los certificados: '+(error.message||'revisa la migración y los permisos.'));
+  }finally{
+    if(button)button.disabled=false;
+  }
 }
 async function addFiles(a,files){
   let n=0;const fail=[];
@@ -2063,6 +2101,8 @@ function go(hash){
 
 /* ===== Interacción ===== */
 document.addEventListener('click',e=>{
+  const cert=e.target.closest('[data-cert-issue]');
+  if(cert){e.preventDefault();issueParticipationCertificates(+cert.dataset.certIssue,cert);return;}
   const deadlineAdd=e.target.closest('[data-deadline-add]');
   if(deadlineAdd){
     e.preventDefault();
@@ -2249,7 +2289,7 @@ document.addEventListener('submit',async e=>{
     }
     a.researchProgress=researchCompletion(a);
     const auVal=String(fd.get('au')||'').split(',').map(s=>s.trim()).filter(Boolean);
-    if(auVal.length)a.au=auVal;
+    a.au=auVal;
     a.j=String(fd.get('j')||'').trim()||'Por definir';
     a.doi=String(fd.get('doi')||'').trim();
     if(!a.doi&&ACC.includes(st))a.doi='10.5555/srl.2026.'+(100+a.id);
