@@ -476,6 +476,24 @@ img.fallback{opacity:0}
 /* P\e1 gina de equipo */
 .team-cta{display:flex;align-items:center;justify-content:space-between;gap:20px 32px;flex-wrap:wrap;margin-top:40px;padding:26px 30px;border:1px solid var(--border);border-radius:20px;background:var(--linen)}
 .team-cta p{margin:0;max-width:38ch;font-family:var(--serif);font-size:clamp(18px,2vw,21px);line-height:1.35;color:var(--pine)}
+.team-browser{display:grid;grid-template-columns:minmax(0,.8fr) minmax(280px,1.2fr);align-items:start}
+.team-browser-head{max-width:38ch}
+.team-browser-head p{font-family:var(--serif)}
+.team-browser-head small{display:block;margin-top:8px;color:var(--muted);line-height:1.55}
+.team-directory{min-width:0}
+.team-directory-tabs{display:flex;gap:6px;margin-bottom:10px}
+.team-directory-tab{min-height:36px;padding:0 12px;border:1px solid var(--border-strong);border-radius:999px;background:transparent;color:var(--pine);font-size:12px;font-weight:700;cursor:pointer}
+.team-directory-tab[aria-selected="true"]{background:var(--pine);border-color:var(--pine);color:var(--oat)}
+.team-directory-search{display:flex;align-items:center;gap:8px;min-height:42px;padding:0 12px;border:1px solid var(--border-strong);border-radius:12px;background:#fff}
+.team-directory-search input{width:100%;border:0;outline:0;background:transparent;color:var(--pine);font:500 13px var(--sans)}
+.team-directory-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px;max-height:168px;overflow:auto}
+.team-directory-result{display:flex;align-items:center;gap:9px;width:100%;min-width:0;padding:9px;border:1px solid var(--border);border-radius:12px;background:var(--oat);color:var(--pine);text-decoration:none;text-align:left;cursor:pointer}
+.team-directory-result:hover{border-color:var(--clay)}
+.team-directory-result i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--clay);color:#fff;font-size:10px;font-style:normal;font-weight:700;flex:none}
+.team-directory-result b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px}
+.team-directory-result small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px;color:var(--muted);font-size:10.5px}
+.team-directory-empty{grid-column:1/-1;padding:14px;border:1px dashed var(--border);border-radius:12px;color:var(--muted);font-size:12.5px;text-align:center}
+@media (max-width:760px){.team-browser{grid-template-columns:1fr}.team-directory-results{grid-template-columns:1fr}}
 .team-page{padding-top:calc(var(--head) + clamp(24px,4vw,52px));padding-bottom:clamp(72px,9vw,118px)}
 .back-link{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:14px;font-weight:600;color:var(--pine);text-decoration:none}
 .back-link:hover{color:var(--clay-deep)}
@@ -1497,9 +1515,22 @@ body.editing .hero .hero-card{pointer-events:auto}
           </article>
       </div>
 
-      <div class="team-cta" style="margin-top:34px">
-        <p>&#191;Buscas el historial de quienes formaron parte de las coordinaciones?</p>
-        <a class="btn ghost" href="#equipo-anterior">Ver miembros anteriores de la coordinaci&#243;n <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+      <div class="team-cta team-browser" style="margin-top:34px">
+        <div class="team-browser-head">
+          <p>Directorio del equipo</p>
+          <small>Busca coordinaciones y asesores registrados en la liga.</small>
+        </div>
+        <div class="team-directory" id="teamDirectory">
+          <div class="team-directory-tabs" role="tablist" aria-label="Tipo de integrante">
+            <button class="team-directory-tab" type="button" data-team-filter="coordinaciones" aria-selected="true">Coordinaciones</button>
+            <button class="team-directory-tab" type="button" data-team-filter="asesores" aria-selected="false">Asesores</button>
+          </div>
+          <label class="team-directory-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="teamDirectorySearch" type="search" autocomplete="off" placeholder="Buscar miembro registrado">
+          </label>
+          <div class="team-directory-results" id="teamDirectoryResults" aria-live="polite"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -2592,5 +2623,146 @@ document.addEventListener('srl:session',srlToggleTools);
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script src="site-auth.js"></script>
 <script src="site-edit.js?v=12"></script>
+<script>
+(function(){
+  'use strict';
+  var coordSlugs=['coord-general','coord-finanzas','coord-relaciones','coord-formacion','coord-documentacion','coord-comunicacion','coord-mentoria'];
+  var members=[];
+  var mappings={};
+
+  function norm(s){
+    return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+  }
+  function initials(name){
+    return String(name||'').split(/\s+/).filter(Boolean).slice(0,2).map(function(w){return String(w[0]||'').toUpperCase();}).join('')||'SR';
+  }
+  function coordSlugFor(profile){
+    if(!profile) return '';
+    if(profile.es_general) return 'coord-general';
+    var role=norm(profile.cargo||profile.especialidad||'');
+    if(role.indexOf('general')>=0) return 'coord-general';
+    if(role.indexOf('finanz')>=0) return 'coord-finanzas';
+    if(role.indexOf('academ')>=0||role.indexOf('relacion')>=0) return 'coord-relaciones';
+    if(role.indexOf('formacion')>=0||role.indexOf('subgrupo')>=0) return 'coord-formacion';
+    if(role.indexOf('document')>=0||role.indexOf('redaccion')>=0) return 'coord-documentacion';
+    if(role.indexOf('publica')>=0||role.indexOf('comunicacion')>=0) return 'coord-comunicacion';
+    if(role.indexOf('mentor')>=0) return 'coord-mentoria';
+    return '';
+  }
+  function applyTeamAssignments(){
+    coordSlugs.forEach(function(slug,index){
+      var cards=document.querySelectorAll('#coordinaciones .person');
+      var card=cards[index];
+      if(!card) return;
+      var mapped=mappings['persona_member_'+slug];
+      var profile=members.find(function(p){return p&&p.nombre&&norm(p.nombre)===(norm(mapped||''));});
+      if(!profile&&!mapped) profile=members.find(function(p){return coordSlugFor(p)===slug;});
+      var role=card.querySelector('.person-role');
+      if(role) role.textContent=(profile&&profile.nombre)?profile.nombre:'Por asignar';
+      var heading=card.querySelector('h3');
+      card.setAttribute('aria-label','Ver perfil de '+((profile&&profile.nombre)||(heading&&heading.textContent)||'Coordinación'));
+    });
+    [['fundador-01','fundador-01'],['fundador-02','fundador-02'],['fundador-03','fundador-03'],['fundador-04','fundador-04']].forEach(function(pair,index){
+      var card=document.querySelector('.founder-grid .founder:nth-child('+((index)+1)+')');
+      if(!card) return;
+      var mapped=mappings['persona_member_'+pair[0]];
+      var profile=members.find(function(p){return p&&p.nombre&&norm(p.nombre)===(norm(mapped||''));});
+      var name=card.querySelector('b');
+      var role=card.querySelector('small');
+      if(profile&&name) name.textContent=profile.nombre;
+      if(profile&&role) role.textContent=profile.cargo||profile.especialidad||profile.rol||'Miembro';
+    });
+    [['ant-01','ant-01'],['ant-02','ant-02']].forEach(function(pair,index){
+      var card=document.querySelector('#coordinaciones-anteriores .person:nth-child('+((index)+1)+')');
+      if(!card) return;
+      var mapped=mappings['persona_member_'+pair[0]];
+      var profile=members.find(function(p){return p&&p.nombre&&norm(p.nombre)===(norm(mapped||''));});
+      var name=card.querySelector('h3');
+      var role=card.querySelector('.person-role');
+      if(profile&&name) name.textContent=profile.nombre;
+      if(profile&&role) role.textContent=profile.cargo||profile.especialidad||'Cargo anterior · Año';
+    });
+  }
+
+  function personaHref(profile,coordSlug){
+    var slug=coordSlug||coordSlugFor(profile);
+    if(slug) return 'persona.html?id='+slug+'&member='+encodeURIComponent(profile.id);
+    return 'persona.html?id='+encodeURIComponent(String(profile.nombre||'miembro').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''))+'&member='+encodeURIComponent(profile.id);
+  }
+
+  var teamFilter='coordinaciones';
+  function renderDirectory(){
+    var box=document.getElementById('teamDirectoryResults');
+    var input=document.getElementById('teamDirectorySearch');
+    if(!box||!input) return;
+    var term=norm(input.value);
+    var list=members.filter(function(p){
+      var role=norm((p.cargo||'')+' '+(p.especialidad||'')+' '+(p.rol||''));
+      var category=teamFilter==='asesores'
+        ? (p.rol==='especialidad'||role.indexOf('mentor')>=0||role.indexOf('asesor')>=0)
+        : !!(p.es_general||p.rol==='coordinador'||p.rol==='admin'||coordSlugFor(p));
+      var hay=norm([p.nombre,p.cargo,p.especialidad,p.rol].filter(Boolean).join(' '));
+      return category&&(!term||hay.indexOf(term)>=0);
+    }).slice(0,30);
+    if(!list.length){
+      box.innerHTML='<div class="team-directory-empty">No hay integrantes registrados en esta categoría.</div>';
+      return;
+    }
+    box.innerHTML=list.map(function(p){
+      var label=p.cargo||p.especialidad||p.rol||'Miembro';
+      var slug=coordSlugFor(p);
+      return '<a class="team-directory-result" href="'+personaHref(p,slug)+'"><i>'+initials(p.nombre)+'</i><span><b>'+String(p.nombre||'Miembro').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];})+'</b><small>'+String(label).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];})+'</small></span></a>';
+    }).join('');
+  }
+
+  function bindDirectory(){
+    var tabs=document.querySelectorAll('[data-team-filter]');
+    tabs.forEach(function(tab){
+      tab.addEventListener('click',function(){
+        teamFilter=tab.getAttribute('data-team-filter')||'coordinaciones';
+        tabs.forEach(function(x){x.setAttribute('aria-selected',x===tab?'true':'false');});
+        renderDirectory();
+      });
+    });
+    var input=document.getElementById('teamDirectorySearch');
+    if(input) input.addEventListener('input',renderDirectory);
+  }
+
+  async function loadTeamData(tries){
+    var sb=window.SRL&&window.SRL.sb;
+    if(!sb){
+      if((tries||0)<40) setTimeout(function(){loadTeamData((tries||0)+1);},200);
+      return;
+    }
+    try{
+      var pr=await sb.from('profiles').select('*').order('nombre');
+      if(!pr.error&&Array.isArray(pr.data)) members=pr.data.filter(function(p){return p&&p.nombre;});
+      applyTeamAssignments();
+      renderDirectory();
+      var keys=coordSlugs.concat(['fundador-01','fundador-02','fundador-03','fundador-04','ant-01','ant-02']).map(function(slug){return 'persona_member_'+slug;});
+      var mr=await sb.from('site_content').select('key,value').in('key',keys);
+      if(!mr.error&&Array.isArray(mr.data)){
+        mr.data.forEach(function(row){if(row&&row.key)mappings[row.key]=row.value||'';});
+      }
+      window._SRL_TEAM_SYNC={members:members,mappings:mappings,apply:applyTeamAssignments};
+      applyTeamAssignments();
+      renderDirectory();
+    }catch(e){}
+  }
+
+  bindDirectory();
+  loadTeamData(0);
+  window.addEventListener('storage',function(ev){
+    if(ev.key&&ev.key.indexOf('persona_member_')===0) loadTeamData(0);
+  });
+  document.addEventListener('visibilitychange',function(){
+    if(!document.hidden) loadTeamData(0);
+  });
+  if(window.BroadcastChannel){
+    var channel=new BroadcastChannel('srl-profile-sync');
+    channel.addEventListener('message',function(){loadTeamData(0);});
+  }
+})();
+</script>
 </body>
 </html>

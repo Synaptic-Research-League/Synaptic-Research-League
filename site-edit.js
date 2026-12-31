@@ -103,7 +103,7 @@
   }
   var TEXT_SEL=[
     'main h1','main h2','main h3','main .eyebrow','main .hero-lead','main .sec-intro',
-    'main .lead','main .person-badge','main .person-role','main .person-bio','main .person-tags li',
+    'main .lead','main .person-badge','main .person-bio','main .person-tags li',
     'main .f-info b','main .f-info small','main .cascade-tag','main .c-node b','main .c-node small',
     'main .step h3','main .step p','main .route h3','main .route>p','main .route li','main .route-note',
     'main .result-kicker','main .result-who','main .metric-label','main .result-foot',

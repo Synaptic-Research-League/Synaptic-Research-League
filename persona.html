@@ -48,6 +48,16 @@
 body.editing .p-link-box{display:flex}
 .p-link-box label{font-size:11.5px;font-weight:700;color:var(--pine)}
 .p-link-box select{flex:1;min-width:180px;padding:7px 10px;border:1px solid var(--border-strong);border-radius:999px;background:#fff;font:500 12.5px var(--sans);color:var(--pine)}
+.p-member-browser{display:grid;gap:8px;margin-top:10px}
+.p-member-search{display:flex;align-items:center;gap:8px;min-height:42px;padding:0 12px;border:1px solid var(--border-strong);border-radius:12px;background:#fff}
+.p-member-search input{width:100%;border:0;outline:0;background:transparent;font:500 13px var(--sans);color:var(--pine)}
+.p-member-results{display:grid;gap:6px;max-height:180px;overflow:auto}
+.p-member-result{display:flex;align-items:center;gap:9px;width:100%;padding:9px;border:1px solid var(--border);border-radius:12px;background:var(--oat);text-align:left;color:var(--pine);cursor:pointer}
+.p-member-result:hover,.p-member-result.selected{border-color:var(--clay);background:var(--clay-soft)}
+.p-member-result i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--clay);color:#fff;font-size:10px;font-style:normal;font-weight:700;flex:none}
+.p-member-result b{display:block;font-size:12.5px}
+.p-member-result small{display:block;margin-top:1px;color:var(--muted);font-size:10.5px}
+.p-member-empty{padding:12px;border:1px dashed var(--border);border-radius:12px;color:var(--muted);font-size:12px;text-align:center}
 .p-contact{padding:0 0 76px}
 .p-contact-head{margin-bottom:18px}
 .p-contact-head h2{font-family:var(--serif);font-size:26px;font-weight:600;color:var(--pine);margin:0 0 6px}
@@ -157,7 +167,14 @@ body.editing img[data-editable-img]{outline:3px dashed rgba(10,123,148,.6);outli
         <p id="pPubs">A medida que se registren manuscritos y mentorías en la liga, esta sección resumirá sus contribuciones verificadas.</p>
         <div class="p-link-box" id="pMemberLinkBox">
           <label for="pMemberSelect">Vincular usuario de la liga:</label>
-          <select id="pMemberSelect"><option value="">Detectar por nombre del perfil</option></select>
+          <select id="pMemberSelect" style="display:none"><option value="">Detectar por nombre del perfil</option></select>
+          <div class="p-member-browser" id="pMemberBrowser">
+            <label class="p-member-search" for="pMemberSearch">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input id="pMemberSearch" type="search" autocomplete="off" placeholder="Buscar integrante por nombre o cargo">
+            </label>
+            <div class="p-member-results" id="pMemberResults" aria-live="polite"></div>
+          </div>
           <span class="p-link-status" id="pLinkStatus" style="margin-left:12px;font-size:11px;color:var(--muted);display:none;"></span>
         </div>
         <div class="p-pubs-list" id="pPubsList"></div>
@@ -226,6 +243,7 @@ body.editing img[data-editable-img]{outline:3px dashed rgba(10,123,148,.6);outli
 (function(){
   var q = new URLSearchParams(location.search);
   var rawId = (q.get('id') || 'fundador-01').toLowerCase().replace(/[^a-z0-9_-]/g,'');
+  var memberId=(q.get('member')||'').trim();
   var DEFAULTS = {
     'fundador-01': { num:'01', name:'Fundador/a 01', role:'Por anunciar', badge:'Fundación' },
     'fundador-02': { num:'02', name:'Fundador/a 02', role:'Por anunciar', badge:'Fundación' },
@@ -265,6 +283,7 @@ body.editing img[data-editable-img]{outline:3px dashed rgba(10,123,148,.6);outli
 (function(){
   var q = new URLSearchParams(location.search);
   var rawId = (q.get('id') || 'fundador-01').toLowerCase().replace(/[^a-z0-9_-]/g,'');
+  var memberId=(q.get('member')||'').trim();
   var LINK_KEY = 'persona_member_' + rawId;
   var linkedMember = '';
   var allPubs = [];
@@ -345,7 +364,7 @@ body.editing img[data-editable-img]{outline:3px dashed rgba(10,123,148,.6);outli
       }
     }).catch(function(){});
 
-    sb.from('profiles').select('nombre,cargo,rol,especialidad').order('nombre').then(function(r){
+    sb.from('profiles').select('id,nombre,cargo,rol,especialidad,afiliacion').order('nombre').then(function(r){
       var sel = document.getElementById('pMemberSelect');
       if(!sel || r.error || !Array.isArray(r.data)) return;
       var cur = linkedMember || sel.value;
@@ -354,7 +373,64 @@ body.editing img[data-editable-img]{outline:3px dashed rgba(10,123,148,.6);outli
           return '<option value="'+esc(m.nombre)+'">'+esc(m.nombre)+'</option>';
         }).join('');
       if(cur) sel.value = cur;
+      window._SRL_MEMBERS=r.data;
+      renderMemberBrowser();
     }).catch(function(){});
+  }
+
+  function renderMemberBrowser(){
+    var input=document.getElementById('pMemberSearch');
+    var box=document.getElementById('pMemberResults');
+    if(!input||!box) return;
+    var term=norm(input.value||'');
+    var list=(window._SRL_MEMBERS||[]).filter(function(m){
+      var hay=norm([m.nombre,m.cargo,m.especialidad,m.afiliacion].filter(Boolean).join(' '));
+      return !term||hay.indexOf(term)>=0;
+    }).slice(0,30);
+    if(!list.length){
+      box.innerHTML='<div class="p-member-empty">No hay integrantes que coincidan con la búsqueda.</div>';
+      return;
+    }
+    box.innerHTML=list.map(function(m){
+      var label=[m.cargo,m.especialidad].filter(Boolean).join(' · ')||m.rol||'Miembro';
+      var letters=String(m.nombre||'').split(/\s+/).filter(Boolean).slice(0,2).map(function(w){return w[0].toUpperCase();}).join('');
+      var selected=norm(linkedMember)===norm(m.nombre);
+      return '<button type="button" class="p-member-result'+(selected?' selected':'')+'" data-member-name="'+esc(m.nombre)+'">'+
+        '<i>'+esc(letters||'SR')+'</i><span><b>'+esc(m.nombre||'Miembro')+'</b><small>'+esc(label)+'</small></span></button>';
+    }).join('');
+  }
+
+  var memberSearch=document.getElementById('pMemberSearch');
+  if(memberSearch) memberSearch.addEventListener('input',renderMemberBrowser);
+  var memberResults=document.getElementById('pMemberResults');
+  if(memberResults){
+    memberResults.addEventListener('click',function(ev){
+      var btn=ev.target.closest('[data-member-name]');
+      if(!btn) return;
+      var name=btn.getAttribute('data-member-name')||'';
+      var sel=document.getElementById('pMemberSelect');
+      if(sel) sel.value=name;
+      linkedMember=name;
+      var status=document.getElementById('pLinkStatus');
+      var note=document.getElementById('pLinkNote');
+      if(status){status.textContent='Vinculado a '+name;status.style.display='inline';}
+      if(note) note.style.display='none';
+      renderMemberBrowser();
+      renderLinkedPubs();
+      loadPerfilDe(name,0);
+      var sb=window.SRL&&window.SRL.sb;
+      if(sb){
+        sb.from('site_content').upsert({key:LINK_KEY,value:name},{onConflict:'key'}).catch(function(){});
+      }
+      try{
+        localStorage.setItem('persona_member_sync',JSON.stringify({key:LINK_KEY,value:name,ts:Date.now()}));
+        if(window.BroadcastChannel){
+          var ch=new BroadcastChannel('srl-profile-sync');
+          ch.postMessage({key:LINK_KEY,value:name,ts:Date.now()});
+          ch.close();
+        }
+      }catch(e){}
+    });
   }
 
   var sel = document.getElementById('pMemberSelect');
@@ -381,6 +457,14 @@ body.editing img[data-editable-img]{outline:3px dashed rgba(10,123,148,.6);outli
         if(linkedMember) sb.from('site_content').upsert({key:LINK_KEY, value:linkedMember}, {onConflict:'key'}).catch(function(){});
         else sb.from('site_content').delete().eq('key', LINK_KEY).catch(function(){});
       }
+      try{
+        localStorage.setItem('persona_member_sync',JSON.stringify({key:LINK_KEY,value:linkedMember,ts:Date.now()}));
+        if(window.BroadcastChannel){
+          var ch=new BroadcastChannel('srl-profile-sync');
+          ch.postMessage({key:LINK_KEY,value:linkedMember,ts:Date.now()});
+          ch.close();
+        }
+      }catch(e){}
     });
   }
   var pNameEl = document.getElementById('pName');
@@ -434,7 +518,7 @@ body.editing img[data-editable-img]{outline:3px dashed rgba(10,123,148,.6);outli
   }
   function personaProfileMatch(p){
     if(!p) return false;
-    if(rawId==='coord-general') return !!p.es_general;
+    if(rawId==='coord-general') return !!p.es_general||norm(p.cargo||p.especialidad||'').indexOf('general')>=0;
     var role=norm(p.cargo || p.especialidad || '');
     var tests={
       'coord-finanzas':['finanz'],
@@ -465,6 +549,8 @@ body.editing img[data-editable-img]{outline:3px dashed rgba(10,123,148,.6);outli
         return;
       }
       var assigned=r.data.find(personaProfileMatch);
+      var byId=memberId?r.data.find(function(x){return x&&x.id===memberId;}):null;
+      if(byId){ applyPerfil(byId); return; }
       if(assigned){ applyPerfil(assigned); return; }
       var t=(target||'').trim().toLowerCase();
       var p=r.data.find(function(x){return x && norm(x.nombre) && norm(x.nombre)===t;});
