@@ -333,6 +333,7 @@ body.editing img[data-editable-img]{outline:3px dashed rgba(10,123,148,.6);outli
         linkedMember = r.data.value.trim();
         var sel = document.getElementById('pMemberSelect');
         if(sel) sel.value = linkedMember;
+        if(linkedMember) loadPerfilDe(linkedMember,0);
       }
       renderLinkedPubs();
     }).catch(function(){});
@@ -373,6 +374,8 @@ body.editing img[data-editable-img]{outline:3px dashed rgba(10,123,148,.6);outli
         note.style.display = 'inline';
       }
       renderLinkedPubs();
+      if(linkedMember) loadPerfilDe(linkedMember,0);
+      else loadPerfilDe(perfilTarget(),0);
       var sb = window.SRL && window.SRL.sb;
       if(sb){
         if(linkedMember) sb.from('site_content').upsert({key:LINK_KEY, value:linkedMember}, {onConflict:'key'}).catch(function(){});
@@ -407,9 +410,10 @@ body.editing img[data-editable-img]{outline:3px dashed rgba(10,123,148,.6);outli
   }
   function applyPerfil(p){
     if(!p) return;
+    var roleText=p.cargo || p.especialidad || ((window._SRL_DEFAULTS||{})[rawId]||{}).role;
     setPerfilEl('pName', p.nombre);
-    setPerfilEl('pRole', p.cargo || p.rol);
-    setPerfilEl('pBadge', p.cargo);
+    setPerfilEl('pRole', roleText);
+    setPerfilEl('pBadge', p.cargo || p.especialidad || ((window._SRL_DEFAULTS||{})[rawId]||{}).badge);
     setPerfilEl('pBio', p.bio);
     setPerfilEl('pArea', p.especialidad || p.afiliacion);
     setPerfilEl('pLeagueRole', p.cargo || p.rol);
@@ -423,6 +427,25 @@ body.editing img[data-editable-img]{outline:3px dashed rgba(10,123,148,.6);outli
     setPerfilEl('pSocial', p.social);
     addTagIfMissing(p.especialidad);
     addTagIfMissing(p.afiliacion);
+    if(p.bio) {
+      var interests=document.getElementById('pInterests');
+      if(interests) interests.textContent=p.bio;
+    }
+  }
+  function personaProfileMatch(p){
+    if(!p) return false;
+    if(rawId==='coord-general') return !!p.es_general;
+    var role=norm(p.cargo || p.especialidad || '');
+    var tests={
+      'coord-finanzas':['finanz'],
+      'coord-relaciones':['academ','relacion'],
+      'coord-formacion':['formacion','subgrupo'],
+      'coord-documentacion':['document','redaccion'],
+      'coord-comunicacion':['publica','comunicacion'],
+      'coord-mentoria':['mentor']
+    };
+    var keys=tests[rawId]||[];
+    return keys.length>0 && keys.some(function(k){ return role.indexOf(k)>=0; });
   }
   function perfilTarget(){
     if(linkedMember) return linkedMember;
@@ -441,6 +464,8 @@ body.editing img[data-editable-img]{outline:3px dashed rgba(10,123,148,.6);outli
         if((tries||0)<40) return setTimeout(function(){ loadPerfilDe(target,tries+1); },200);
         return;
       }
+      var assigned=r.data.find(personaProfileMatch);
+      if(assigned){ applyPerfil(assigned); return; }
       var t=(target||'').trim().toLowerCase();
       var p=r.data.find(function(x){return x && norm(x.nombre) && norm(x.nombre)===t;});
       if(p) applyPerfil(p);
@@ -453,6 +478,27 @@ body.editing img[data-editable-img]{outline:3px dashed rgba(10,123,148,.6);outli
   togglePersonaEdit();
   loadMemberLinkAndPubs(0);
   document.addEventListener('srl:session', function(){ togglePersonaEdit(); loadMemberLinkAndPubs(0); });
+  function refreshPerfilFromConfiguration(){
+    loadPerfilDe(perfilTarget(),0);
+  }
+  window.addEventListener('storage',function(ev){
+    if(ev.key==='srl_profile_sync') refreshPerfilFromConfiguration();
+  });
+  if(window.BroadcastChannel){
+    var profileChannel=new BroadcastChannel('srl-profile-sync');
+    profileChannel.addEventListener('message',refreshPerfilFromConfiguration);
+  }
+  document.addEventListener('visibilitychange',function(){
+    if(!document.hidden) refreshPerfilFromConfiguration();
+  });
+  var sbSync=window.SRL&&window.SRL.sb;
+  if(sbSync&&sbSync.channel){
+    try{
+      sbSync.channel('perfil-publico-'+rawId)
+        .on('postgres_changes',{event:'*',schema:'public',table:'profiles'},refreshPerfilFromConfiguration)
+        .subscribe();
+    }catch(e){}
+  }
 })();
 </script>
 </body>

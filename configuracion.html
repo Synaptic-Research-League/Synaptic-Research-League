@@ -225,6 +225,68 @@
   }).catch(function(){});
 
   var PREVIEW='persona.html';
+  var previewSlugs={
+    'coordinacion general':'coord-general',
+    'coordinador general':'coord-general',
+    'coordinacion de finanzas':'coord-finanzas',
+    'coordinadora de finanzas':'coord-finanzas',
+    'coordinacion de relaciones academicas':'coord-relaciones',
+    'coordinadora academica':'coord-relaciones',
+    'coordinacion de formacion y cohortes':'coord-formacion',
+    'coordinadora de subgrupos':'coord-formacion',
+    'coordinacion de documentacion y produccion cientifica':'coord-documentacion',
+    'coordinadora de documentacion y redaccion cientifica':'coord-documentacion',
+    'coordinacion de relaciones publicas':'coord-comunicacion',
+    'coordinadora de relaciones publicas':'coord-comunicacion',
+    'coordinacion de mentoria clinica':'coord-mentoria'
+  };
+  function normText(s){
+    return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+  }
+  function previewSlug(p){
+    if(p && p.es_general) return 'coord-general';
+    var roleText=normText(p && (p.cargo || p.especialidad));
+    if(previewSlugs[roleText]) return previewSlugs[roleText];
+    if(roleText.indexOf('finanz')>=0) return 'coord-finanzas';
+    if(roleText.indexOf('academ')>=0 || roleText.indexOf('relacion')>=0) return 'coord-relaciones';
+    if(roleText.indexOf('formacion')>=0 || roleText.indexOf('subgrupo')>=0) return 'coord-formacion';
+    if(roleText.indexOf('document')>=0 || roleText.indexOf('redaccion')>=0) return 'coord-documentacion';
+    if(roleText.indexOf('publica')>=0 || roleText.indexOf('comunicacion')>=0) return 'coord-comunicacion';
+    if(roleText.indexOf('mentor')>=0) return 'coord-mentoria';
+    return '';
+  }
+  async function setPreviewTarget(){
+    if(!u || !u.id) return;
+    try{
+      var r=await sb.from('profiles').select('*').eq('id',u.id).maybeSingle();
+      var slug=!r.error&&r.data?previewSlug(r.data):'';
+      if(slug) PREVIEW='persona.html?id='+slug;
+    }catch(e){}
+  }
+  function announceProfileSync(){
+    try{
+      var payload={
+        id:u.id,
+        nombre:(fNom.value||'').trim(),
+        afiliacion:(fAf.value||'').trim(),
+        orcid:(fOr.value||'').trim(),
+        linkedin:(fLinkedin.value||'').trim(),
+        scholar:(fScholar.value||'').trim(),
+        researchgate:(fResearchGate.value||'').trim(),
+        social:(fSocial.value||'').trim(),
+        email_publico:(fEmailPublico.value||'').trim(),
+        bio:(fBio.value||'').trim(),
+        ts:Date.now()
+      };
+      localStorage.setItem('srl_profile_sync',JSON.stringify(payload));
+      if(window.BroadcastChannel){
+        var ch=new BroadcastChannel('srl-profile-sync');
+        ch.postMessage(payload);
+        ch.close();
+      }
+    }catch(e){}
+  }
+  setPreviewTarget();
 
   document.getElementById('cfgPreviewBtn').addEventListener('click',function(ev){
     ev.preventDefault();
@@ -263,12 +325,17 @@
         u.nombre = nombre;
         document.querySelectorAll('[data-user-name]').forEach(function(e){ e.textContent = nombre; });
         msg.textContent = 'Perfil actualizado.';
+        actualizarEstadoPerfil();
+        announceProfileSync();
+        setPreviewTarget();
         return;
       }
       u.nombre = nombre;
       document.querySelectorAll('[data-user-name]').forEach(function(e){ e.textContent = nombre; });
       msg.textContent = 'Perfil actualizado.';
       actualizarEstadoPerfil();
+      announceProfileSync();
+      setPreviewTarget();
     }catch(e){
       msg.textContent = 'Error al guardar el perfil: ' + e.message;
     }
