@@ -784,21 +784,53 @@ A.forEach(a=>{if(!Array.isArray(a.au))a.au=[];if(!Array.isArray(a.h))a.h=[];if(!
 const ME=SRL.user.nombre; /* nombre y rol reales, leídos de Supabase tras iniciar sesión */
 try{localStorage.removeItem('srl_mode_v1');}catch(e){}
 let TEAM=[{id:SRL.user.id,nombre:ME,rol:SRL.user.rol}];
+let PENDING_TEAM=[];
 const roleOf=nombre=>{const t=TEAM.find(x=>x.nombre===nombre);return t&&t.rol==='admin'?'admin':'member';};
+let teamLoadPromise=null,teamLoadFailed=false;
 async function loadTeam(){
-  try{
-    let list=null;
-    const rRpc=await SRL.sb.rpc('miembros_liga');
-    if(!rRpc.error&&Array.isArray(rRpc.data)&&rRpc.data.length) list=rRpc.data;
-    else{
-      const rProf=await SRL.sb.from('profiles').select('*').order('nombre');
-      if(!rProf.error&&Array.isArray(rProf.data)&&rProf.data.length) list=rProf.data;
+  if(teamLoadPromise)return teamLoadPromise;
+  teamLoadPromise=(async()=>{
+    const result=await SRL.sb.from('profiles')
+      .select('id,nombre,rol,cargo,especialidad,es_general,aprobado')
+      .order('nombre');
+    let list=result.data;
+    if(result.error){
+      const fallback=await SRL.sb.rpc('miembros_liga');
+      if(fallback.error)throw new Error(result.error.message+'; '+fallback.error.message);
+      list=fallback.data;
+    }else if(Array.isArray(list)&&!list.length){
+      const fallback=await SRL.sb.rpc('miembros_liga');
+      if(!fallback.error&&Array.isArray(fallback.data)&&fallback.data.length)list=fallback.data;
     }
-    if(!list)return;
-    TEAM=list.map(p=>({id:p.id,nombre:p.nombre||p.id.slice(0,8),rol:p.es_general||p.rol==='admin'||p.rol==='coordinador'?'admin':'member',tipo:p.rol,cargo:p.cargo,esp:p.especialidad,general:p.es_general}));
-    if(!TEAM.some(t=>t.id===SRL.user.id))TEAM.unshift({id:SRL.user.id,nombre:ME,rol:SRL.user.rol});
-    render();
-  }catch(e){}
+    if(!Array.isArray(list))throw new Error('La respuesta de miembros no tiene un formato válido.');
+    const pendingResult=(SRL.user.rol==='admin'||SRL.user.esp)
+      ?await SRL.sb.rpc('pendientes')
+      :{data:[],error:null};
+    if(pendingResult.error)throw new Error('No se pudieron cargar las cuentas pendientes: '+pendingResult.error.message);
+    if(!Array.isArray(pendingResult.data))throw new Error('La respuesta de cuentas pendientes no tiene un formato válido.');
+    const knownIds=new Set(list.map(p=>String(p.id)));
+    const pending=pendingResult.data.filter(p=>!knownIds.has(String(p.id))).map(p=>({
+      id:p.id,nombre:p.nombre||String(p.id).slice(0,8),rol:'member',tipo:'estudiante',aprobado:false
+    }));
+    const next=list.map(p=>({id:p.id,nombre:p.nombre||p.id.slice(0,8),rol:p.es_general||p.rol==='admin'||p.rol==='coordinador'?'admin':'member',tipo:p.rol,cargo:p.cargo,esp:p.especialidad,general:p.es_general,aprobado:p.aprobado!==false}));
+    if(!next.some(t=>t.id===SRL.user.id))next.unshift({id:SRL.user.id,nombre:ME,rol:SRL.user.rol,tipo:SRL.user.profileRole,esp:SRL.user.esp,aprobado:true});
+    const changed=JSON.stringify(next)!==JSON.stringify(TEAM);
+    const pendingChanged=JSON.stringify(pending)!==JSON.stringify(PENDING_TEAM);
+    TEAM=next;
+    PENDING_TEAM=pending;
+    teamLoadFailed=false;
+    if(changed||pendingChanged)refreshAuthorPickers();
+    if(changed&&currentView()==='equipo')render();
+  })();
+  try{
+    await teamLoadPromise;
+  }catch(error){
+    console.error(error);
+    if(!teamLoadFailed)toast('No se pudo actualizar la lista de miembros: '+(error.message||'revisa los permisos de profiles.'));
+    teamLoadFailed=true;
+  }finally{
+    teamLoadPromise=null;
+  }
 }
 const SUB=SRL.user.esp; /* coordinador de subgrupo: solo su especialidad */
 const PRE='Coordinador de subgrupo · ';
@@ -1670,19 +1702,21 @@ async function saveMaestro(url,nombre){
 function authorChipsHtml(inputId, val, q){
   const cur=String(val||'').split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);
   const query=String(q||'').trim().toLowerCase();
-  const members=TEAM.filter(t=>t.nombre).filter(t=>!query||t.nombre.toLowerCase().includes(query)||cur.includes(t.nombre.toLowerCase()));
+  const members=TEAM.concat(PENDING_TEAM).filter(t=>t.nombre).filter(t=>!query||t.nombre.toLowerCase().includes(query)||cur.includes(t.nombre.toLowerCase()));
   if(!members.length)return '<span class="sm mut">No hay miembros que coincidan.</span>';
   return members.map(t=>{
     const n=t.nombre;
     const on=cur.includes(n.toLowerCase());
-    const role=t.tipo==='mentor'?'<span class="au-role">Mentor/a</span>':'';
+    const role=t.aprobado===false
+      ?'<span class="au-role">Pendiente</span>'
+      :t.tipo==='mentor'?'<span class="au-role">Mentor/a</span>':'';
     return `<button type="button" class="au-chip${on?' on':''}" data-au-name="${esc(n)}">${on?'✓ ':'+ '}${esc(n)}${role}</button>`;
   }).join('');
 }
 function authorPickerHtml(targetId, val){
   if(!TEAM.length)return '';
   const hint=targetId==='mau'||targetId==='nau'
-    ?'<small class="au-hint">Incluye al mentor/a responsable entre los autores y colaboradores para vincular automáticamente su firma al certificado.</small>'
+    ?'<small class="au-hint">Incluye al mentor/a responsable para vincular su firma. Las cuentas pendientes pueden asignarse, pero no recibirán certificado hasta que se aprueben.</small>'
     :'';
   return `<div class="au-picker" data-au-picker="${esc(targetId)}" aria-label="Miembros de la liga">`+
     `<input type="search" class="au-search" data-au-search="${esc(targetId)}" placeholder="Buscar miembro de la liga...">`+
@@ -1699,6 +1733,9 @@ function syncAuthorPicker(inputId){
   const search=box.querySelector('.au-search');
   const chips=box.querySelector('.au-chips');
   if(chips)chips.innerHTML=authorChipsHtml(inputId, inp?inp.value:'', search?search.value:'');
+}
+function refreshAuthorPickers(){
+  document.querySelectorAll('.au-picker[data-au-picker]').forEach(box=>syncAuthorPicker(box.dataset.auPicker));
 }
 function pubForm(p){
   const d=p||{t:'',a:'',v:'',y:Number(HOY.slice(0,4)),st:'publicado',line:'',abs:'',doi:''};
@@ -2213,6 +2250,9 @@ document.addEventListener('input',e=>{
   if(e.target.matches('[data-au-search]')){syncAuthorPicker(e.target.dataset.auSearch);return;}
   if(e.target.id==='nau'||e.target.id==='mau'||e.target.id==='pub-a'){syncAuthorPicker(e.target.id);}
 });
+document.addEventListener('focusin',e=>{
+  if(e.target.matches('[data-au-search]'))loadTeam();
+});
 document.addEventListener('change',e=>{
   if(e.target.id==='researchType'||e.target.id==='nrt'){
     const type=e.target.value,stageSelect=$('#'+(e.target.id==='researchType'?'ss':'nrs'));
@@ -2399,7 +2439,10 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('hashchange',()=>{
   closeDrawer();render();
   window.scrollTo({top:0,behavior:'auto'});
+  loadTeam();
 });
+window.addEventListener('focus',()=>loadTeam());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadTeam();});
 
 /* ===== Arranque ===== */
 applyMode();
