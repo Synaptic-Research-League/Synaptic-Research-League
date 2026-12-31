@@ -66,13 +66,22 @@ body.editing .p-link-box{display:flex}
 .p-contact-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 @media (max-width:860px){.p-contact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.p-contact-grid{grid-template-columns:1fr}}
-.edit-bar{position:fixed;left:50%;bottom:18px;z-index:120;display:none;align-items:center;align-content:flex-start;gap:12px;width:min(920px,calc(100vw - 32px));min-width:min(320px,calc(100vw - 32px));min-height:96px;max-height:calc(100vh - 36px);padding:12px 16px;border:1px solid var(--border-strong);border-radius:16px;background:var(--linen);box-shadow:0 18px 50px rgba(14,40,58,.22);transform:translateX(-50%);resize:both;overflow:auto;flex-wrap:wrap}
+.edit-bar{position:fixed;left:50%;bottom:18px;z-index:120;display:none;align-items:center;align-content:flex-start;gap:8px;width:min(920px,calc(100vw - 32px));min-width:min(320px,calc(100vw - 32px));min-height:96px;max-height:calc(100vh - 36px);padding:10px 12px;border:1px solid var(--border-strong);border-radius:16px;background:var(--linen);box-shadow:0 18px 50px rgba(14,40,58,.22);transform:translateX(-50%);resize:both;overflow:auto;flex-wrap:wrap}
 .edit-bar.on{display:flex}
-.edit-bar b{font-size:12.5px;color:var(--pine);margin-right:4px}
-.edit-bar small{font-size:11.5px;color:var(--muted);margin-right:6px}
-.edit-bar .btn{min-height:38px;padding:8px 14px;font-size:12px;margin:2px 0;box-shadow:none}
+body.editing #srlEditBar{left:auto;right:12px;transform:none;width:min(920px,calc(100vw - 272px));min-width:min(320px,calc(100vw - 272px));max-width:calc(100vw - 272px)}
+.edit-bar b{font-size:12px;color:var(--pine);margin-right:2px}
+.edit-bar small{flex:1 1 220px;font-size:11px;line-height:1.4;color:var(--muted);margin-right:4px}
+.edit-bar .btn{flex:0 1 auto;min-height:34px;padding:7px 11px;font-size:11px;line-height:1.15;margin:0;box-shadow:none;white-space:normal}
 .edit-bar .btn.l{background:transparent;color:var(--pine);border-color:var(--border-strong)}
 .edit-bar .btn.l:hover{background:var(--oat-deep);border-color:var(--pine)}
+@media (max-width:760px){
+  body.editing #srlEditBar{left:50%;right:auto;transform:translateX(-50%);width:calc(100vw - 24px);min-width:0;max-width:calc(100vw - 24px);bottom:12px}
+  body.editing #srlColores{top:calc(var(--head) + 10px)!important;bottom:auto!important;left:10px!important;max-height:max(120px,calc(100vh - var(--head) - 300px));overflow:auto}
+  .edit-bar{gap:6px;padding:9px}
+  .edit-bar small{flex-basis:100%;font-size:10.5px}
+  .edit-bar .btn{flex:1 1 calc(50% - 6px);min-height:32px;padding:6px 8px;font-size:10.5px}
+}
+@media (max-width:420px){.edit-bar .btn{flex-basis:100%}}
 body.editing [contenteditable="true"]{outline:2px dashed rgba(10,123,148,.55);outline-offset:3px;border-radius:4px;cursor:text}
 body.editing img[data-editable-img]{outline:3px dashed rgba(10,123,148,.6);outline-offset:4px;cursor:pointer}
 @media (max-width:860px){
@@ -496,13 +505,14 @@ body.editing img[data-editable-img]{outline:3px dashed rgba(10,123,148,.6);outli
   }
   function applyPerfil(p){
     if(!p) return;
-    var roleText=p.cargo || p.especialidad || ((window._SRL_DEFAULTS||{})[rawId]||{}).role;
+    var mentorText=p.rol==='mentor'?'Mentor de '+(p.especialidad||'especialidad'):'';
+    var roleText=mentorText || p.cargo || p.especialidad || ((window._SRL_DEFAULTS||{})[rawId]||{}).role;
     setPerfilEl('pName', p.nombre);
     setPerfilEl('pRole', roleText);
-    setPerfilEl('pBadge', p.cargo || p.especialidad || ((window._SRL_DEFAULTS||{})[rawId]||{}).badge);
+    setPerfilEl('pBadge', mentorText || p.cargo || p.especialidad || ((window._SRL_DEFAULTS||{})[rawId]||{}).badge);
     setPerfilEl('pBio', p.bio);
     setPerfilEl('pArea', p.especialidad || p.afiliacion);
-    setPerfilEl('pLeagueRole', p.cargo || p.rol);
+    setPerfilEl('pLeagueRole', mentorText || p.cargo || p.rol);
     setPerfilEl('pAffil', p.afiliacion);
     setPerfilEl('pContact', p.email_publico);
     setPerfilEl('pEmail', p.email_publico);

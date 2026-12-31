@@ -43,8 +43,9 @@
       var etiqueta=general?'Coordinador General'
         :rol==='coordinador'?(p.cargo||'Coordinador')
         :rol==='especialidad'?'Coordinador de subgrupo'+(p.especialidad?' · '+p.especialidad:'')
+        :rol==='mentor'?'Mentor'+(p.especialidad?' · '+p.especialidad:'')
         :rol==='admin'?(p.cargo||'Administrador'):'Miembro';
-      announce({id:session.user.id,email:session.user.email,nombre:nombre,rol:admin?'admin':'miembro',etiqueta:etiqueta,esp:!admin&&rol==='especialidad'?p.especialidad:null});
+      announce({id:session.user.id,email:session.user.email,nombre:nombre,rol:admin?'admin':'miembro',etiqueta:etiqueta,esp:!admin&&(rol==='especialidad'||rol==='mentor')?p.especialidad:null});
     }catch(e){
       announce(null);
     }finally{ busy=false; }

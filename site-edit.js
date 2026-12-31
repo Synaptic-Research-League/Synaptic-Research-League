@@ -1155,10 +1155,10 @@
     loadRemote();
     subscribeRemote();
     watchHome();
-    document.addEventListener('click',function(ev){
-      var t=ev.target&&ev.target.closest?ev.target.closest('.line-tab,.node'):null;
-      if(!t) return;
-      setTimeout(function(){ applyBlocks(); syncLineDetail(); },0);
+    document.addEventListener('srl:line-detail-render',function(){
+      if(!editing) return;
+      applyBlocks();
+      syncLineDetail();
     });
 
     if(!document.getElementById('srlEditBar')){

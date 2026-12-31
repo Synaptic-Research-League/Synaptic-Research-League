@@ -130,7 +130,7 @@ main li{margin:6px 0}
 <main class="wrap">
 <div class="cols" id="linea"><article class="box"><h2>Temas</h2><ul id="temas"></ul></article><article class="box"><h2>Método</h2><ul id="metodo"></ul></article><article class="box"><h2>Fases</h2><ul id="fases"></ul></article></div>
 <section class="box" id="sobre"><p id="yo" class="muted"></p><div id="txt"></div>
-<div id="ed" hidden><textarea id="ta" aria-label="Contenido de la página"></textarea><button id="save">Guardar contenido</button></div>
+<div id="ed" hidden><textarea id="ta" aria-label="Contenido de la página"></textarea><button id="save">Guardar contenido</button><button id="cancelarContenido" type="button">Cancelar</button></div>
 </section>
 <section class="box"><h2 id="hc"></h2><ul id="list"></ul>
 <form id="fc" hidden><input type="date" name="fecha" required> <input name="nombre" placeholder="Congreso" required> <input name="lugar" placeholder="Lugar"> <button>Añadir congreso</button></form>
@@ -159,7 +159,7 @@ main li{margin:6px 0}
 </section>
 <section class="box" id="coord" style="margin-top:34px"><div class="coord-head"><span class="pestana">Coordinación</span><button type="button" id="addCardTop" hidden>+ Añadir tarjeta</button></div><div id="cards"></div></section>
 <div id="histEsp" hidden></div>
-<div id="barra" hidden><button id="modo">Modo editor</button><span id="acciones" hidden> <button id="nueva">Añadir tarjeta</button> <button id="guardar">Guardar y publicar</button> <button id="historial">Historial (24h)</button> <button id="restablecer">Restablecer página</button></span></div>
+<div id="barra" hidden><button id="modo">Modo editor</button><span id="acciones" hidden> <button id="editarContenido">Editar contenido</button> <button id="nueva">Añadir tarjeta</button> <button id="guardar">Guardar y publicar</button> <button id="historial">Historial (24h)</button> <button id="restablecer">Restablecer página</button></span></div>
 <section class="box" id="cg" hidden><h2>Subcoordinadores de esta especialidad</h2><ul id="subs"></ul><select id="who"></select> <button id="add">Nombrar</button></section>
 <div class="box" id="priv" hidden>
 <h2>Publicaciones</h2><ul id="pubs"></ul><form id="fp"><input name="t" placeholder="Título" required> <input name="a" placeholder="Autores"> <input name="v" placeholder="Revista o congreso"> <button>Publicar</button></form>
@@ -386,11 +386,12 @@ function cabecera(){
   const {data:{session}}=await sb.auth.getSession();
   if(session){
     const me=(await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle()).data||{};
-    level=me.es_general?4:me.rol==='admin'?3:me.rol==='coordinador'?2:me.rol==='especialidad'?1:0;
+    level=me.es_general?4:me.rol==='admin'?3:me.rol==='coordinador'?2:(me.rol==='especialidad'||me.rol==='mentor')?1:0;
     if(!q&&ESP.includes(me.especialidad)){E=me.especialidad;$('sel').value=E;}
-    $('yo').textContent=level===4?'Coordinador General':(level===1?'Coordinador de subgrupo · '+me.especialidad:me.cargo||'');
+    $('yo').textContent=level===4?'Coordinador General':me.rol==='mentor'?'Mentor · '+me.especialidad:(level===1?'Coordinador de subgrupo · '+me.especialidad:me.cargo||'');
     const r=await sb.rpc('edita_especialidad',{s:E}); edit=level>=1&&!r.error&&r.data===true;
-    $('ed').hidden=$('fc').hidden=!edit;
+    $('ed').hidden=true;
+    $('fc').hidden=!edit;
     if(!edit){$('barra').hidden=true;$('addCardTop').hidden=true;}
     if(level){cargos();panel();}
   }
@@ -416,7 +417,7 @@ async function vincularMentorAsignado(){
   try{
     const r=await sb.from('profiles')
       .select('id,nombre,bio,especialidad,rol')
-      .eq('rol','especialidad')
+      .eq('rol','mentor')
       .eq('especialidad',E)
       .maybeSingle();
     if(r.error||!r.data)return;
@@ -580,7 +581,9 @@ function renderHistEsp(){
   });
   box.append(wrap);
 }
-function modo(v){if(v&&!(edit&&level>=1))return;if(v&&!readHistEsp().length)pushHistEsp('Estado al abrir',pagina);editando=v;$('acciones').hidden=!v;if(!v)$('histEsp').hidden=true;$('modo').textContent=v?'Salir del editor':'Modo editor';pintar();}
+function modo(v){if(v&&!(edit&&level>=1))return;if(v&&!readHistEsp().length)pushHistEsp('Estado al abrir',pagina);editando=v;$('acciones').hidden=!v;if(!v){$('histEsp').hidden=true;$('ed').hidden=true;}$('modo').textContent=v?'Salir del editor':'Modo editor';pintar();}
+$('editarContenido').onclick=()=>{if(editando&&edit&&level>=1){$('ed').hidden=false;$('ta').focus();}};
+$('cancelarContenido').onclick=()=>{$('ta').value=$('txt').textContent;$('ed').hidden=true;};
 $('modo').onclick=async()=>{if(!editando)return modo(true);editando=false;await tarjetas();modo(false);};
 $('nueva').onclick=()=>{pagina.cards.push(nuevaTarjeta());pintar();};
 $('addCardTop').onclick=()=>{if(!(edit&&level>=1))return;if(!editando)modo(true);pagina.cards.push(nuevaTarjeta());pintar();};
@@ -601,6 +604,6 @@ $('guardar').onclick=async()=>{
   pushHistEsp('Guardado',pagina);
   if(check(await sb.from('especialidad_paginas').upsert({slug:E,pagina}))){modo(false);say('Publicado para todos los visitantes (copia en Historial 24h).');}
 };
-$('save').onclick=async()=>{if(check(await sb.from('especialidad_paginas').upsert({slug:E,contenido:$('ta').value})))load();};
+$('save').onclick=async()=>{if(!editando||!edit||level<1)return;if(check(await sb.from('especialidad_paginas').upsert({slug:E,contenido:$('ta').value}))){$('txt').textContent=$('ta').value;$('ed').hidden=true;}};
 $('fc').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));if(check(await sb.from('congresos').insert({...f,slug:E}))){e.target.reset();load();}};
 </script></body></html>

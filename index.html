@@ -392,7 +392,7 @@ img.fallback{opacity:0}
 .map .node{min-height:30px;padding:0 8px;font-size:10.5px;gap:5px;white-space:nowrap}
 .map .node::before{width:6px;height:6px}
 @keyframes node-pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb, var(--clay-soft) 35%, transparent)}70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
-.line-card{background:var(--linen);color:var(--pine);border-radius:26px;padding:clamp(24px,3.4vw,38px);box-shadow:0 30px 80px -40px rgba(0,0,0,.6);min-height:430px}
+.line-card{background:var(--linen);color:var(--pine);font-family:var(--sans);border-radius:26px;padding:clamp(24px,3.4vw,38px);box-shadow:0 30px 80px -40px rgba(0,0,0,.6);min-height:430px}
 .line-card.swap{animation:card-in .38s var(--ease)}
 @keyframes card-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .lc-top h3{margin-top:12px;font-family:var(--serif);font-size:clamp(28px,3vw,36px);font-weight:600;line-height:1.1;letter-spacing:-.02em}
@@ -690,11 +690,20 @@ body.has-member [data-join]{display:none!important}
 body.has-member .m-menu-join{display:none!important}
 
 /* Editor del sitio (solo administradores) */
-.edit-bar{position:fixed;left:50%;bottom:18px;z-index:120;display:none;align-items:center;align-content:flex-start;gap:12px;width:min(920px,calc(100vw - 32px));min-width:min(320px,calc(100vw - 32px));min-height:96px;max-height:calc(100vh - 36px);padding:12px 16px;border:1px solid var(--border-strong);border-radius:16px;background:var(--linen);box-shadow:0 18px 50px rgba(14,40,58,.22);transform:translateX(-50%);resize:both;overflow:auto;flex-wrap:wrap}
+.edit-bar{position:fixed;left:50%;bottom:18px;z-index:120;display:none;align-items:center;align-content:flex-start;gap:8px;width:min(920px,calc(100vw - 32px));min-width:min(320px,calc(100vw - 32px));min-height:96px;max-height:calc(100vh - 36px);padding:10px 12px;border:1px solid var(--border-strong);border-radius:16px;background:var(--linen);box-shadow:0 18px 50px rgba(14,40,58,.22);transform:translateX(-50%);resize:both;overflow:auto;flex-wrap:wrap}
 .edit-bar.on{display:flex}
-.edit-bar b{font-size:12.5px;color:var(--pine);margin-right:4px}
-.edit-bar small{font-size:11.5px;color:var(--muted);margin-right:6px}
-.edit-bar .btn{padding:10px 16px;font-size:12px;margin:2px 0}
+body.editing #srlEditBar{left:auto;right:12px;transform:none;width:min(920px,calc(100vw - 272px));min-width:min(320px,calc(100vw - 272px));max-width:calc(100vw - 272px)}
+.edit-bar b{font-size:12px;color:var(--pine);margin-right:2px}
+.edit-bar small{flex:1 1 220px;font-size:11px;line-height:1.4;color:var(--muted);margin-right:4px}
+.edit-bar .btn{flex:0 1 auto;min-height:34px;padding:7px 11px;font-size:11px;line-height:1.15;margin:0;white-space:normal}
+@media (max-width:760px){
+  body.editing #srlEditBar{left:50%;right:auto;transform:translateX(-50%);width:calc(100vw - 24px);min-width:0;max-width:calc(100vw - 24px);bottom:12px}
+  body.editing #srlColores{top:calc(var(--head) + 10px)!important;bottom:auto!important;left:10px!important;max-height:max(120px,calc(100vh - var(--head) - 300px));overflow:auto}
+  .edit-bar{gap:6px;padding:9px}
+  .edit-bar small{flex-basis:100%;font-size:10.5px}
+  .edit-bar .btn{flex:1 1 calc(50% - 6px);min-height:32px;padding:6px 8px;font-size:10.5px}
+}
+@media (max-width:420px){.edit-bar .btn{flex-basis:100%}}
 body.editing [data-editable-img]{cursor:pointer;outline:2px dashed rgba(10,123,148,.45);outline-offset:3px}
 body.editing .person-photo,body.editing .f-photo{position:relative}
 body.editing .person-photo::after,body.editing .f-photo::after{content:"Cambiar imagen";position:absolute;left:50%;bottom:10px;transform:translateX(-50%);padding:6px 10px;border-radius:999px;background:rgba(14,40,58,.72);color:#fff;font-size:10px;font-weight:700;letter-spacing:.04em;opacity:0;transition:opacity .18s ease;pointer-events:none;white-space:nowrap}
@@ -2080,6 +2089,7 @@ body.editing .hero .hero-card{pointer-events:auto}
     detail.classList.remove('swap');
     void detail.offsetWidth;
     detail.classList.add('swap');
+    document.dispatchEvent(new CustomEvent('srl:line-detail-render'));
   }
 
   function selectLine(key){
@@ -2701,7 +2711,7 @@ document.addEventListener('srl:session',srlToggleTools);
     var list;
     if(teamFilter==='asesores'){
       list=members.filter(function(p){
-        return p.rol==='especialidad';
+        return p.rol==='mentor';
       });
     }else if(teamFilter==='miembros-anteriores'){
       var previousNames=['persona_member_ant-01','persona_member_ant-02'].map(function(k){
@@ -2712,8 +2722,8 @@ document.addEventListener('srl:session',srlToggleTools);
       });
     }else{
       list=members.filter(function(p){
-        return p.rol!== 'especialidad' &&
-          !!(p.es_general||p.rol==='coordinador'||p.rol==='admin'||coordSlugFor(p));
+        return p.rol!=='mentor' &&
+          !!(p.rol==='especialidad'||p.es_general||p.rol==='coordinador'||p.rol==='admin'||coordSlugFor(p));
       });
     }
     list=list.filter(function(p){
@@ -2730,10 +2740,12 @@ document.addEventListener('srl:session',srlToggleTools);
         if(norm(mappings['persona_member_'+slug]||'')===norm(p.nombre)) previousSlug=slug;
       });
       var label=teamFilter==='asesores'
-        ? (p.especialidad||'Asesor por especialidad')
+        ? ('Mentor · '+(p.especialidad||'Especialidad'))
         : teamFilter==='miembros-anteriores'
           ? ('Miembro anterior · '+(p.cargo||p.especialidad||'Coordinación'))
-          : (p.cargo||p.especialidad||p.rol||'Miembro');
+          : p.rol==='especialidad'
+            ? ('Coordinador de subgrupo · '+(p.especialidad||'Especialidad'))
+            : (p.cargo||p.especialidad||p.rol||'Miembro');
       var slug=previousSlug||coordSlugFor(p);
       return '<a class="team-directory-result" href="'+personaHref(p,slug)+'"><i>'+initials(p.nombre)+'</i><span><b>'+String(p.nombre||'Miembro').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];})+'</b><small>'+String(label).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];})+'</small></span></a>';
     }).join('');

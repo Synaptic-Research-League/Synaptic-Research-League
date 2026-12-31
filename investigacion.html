@@ -1366,8 +1366,14 @@ function initials(n){
 }
 const CARGOS=['Coordinador de Finanzas','Coordinadora Académica','Coordinadora de Subgrupos','Coordinadora de Documentación y Redacción Científica','Coordinadora de Relaciones Públicas'];
 const soyGeneral=()=>!!TEAM.find(x=>x.id===SRL.user.id&&x.general);
-const cargoDe=t=>t.general?'Coordinador General':(t.tipo==='especialidad'?'Coordinador de subgrupo · '+t.esp:t.rol==='admin'?t.cargo||(t.tipo==='coordinador'?'Coordinador':'Administrador'):'Miembro');
-const opcionesCargo=t=>{const actual=cargoDe(t);const lista=soyGeneral()?['Miembro','Administrador',...CARGOS]:['Miembro'];return [...new Set([actual,...lista,...ESPS.map(e=>PRE+e)])].map(c=>`<option ${c===actual?'selected':''}>${esc(c)}</option>`).join('');};
+const MENTOR='Mentor · ';
+const cargoDe=t=>t.general?'Coordinador General':(t.tipo==='especialidad'?'Coordinador de subgrupo · '+t.esp:t.tipo==='mentor'?MENTOR+t.esp:t.rol==='admin'?t.cargo||(t.tipo==='coordinador'?'Coordinador':'Administrador'):'Miembro');
+const opcionesCargo=t=>{
+  const actual=cargoDe(t);
+  const lista=soyGeneral()?['Miembro','Administrador',...CARGOS]:['Miembro'];
+  const mentoresDisponibles=ESPS.filter(e=>!TEAM.some(x=>x.tipo==='mentor'&&x.esp===e&&x.id!==t.id)).map(e=>MENTOR+e);
+  return [...new Set([actual,...lista,...ESPS.map(e=>PRE+e),...mentoresDisponibles])].map(c=>`<option ${c===actual?'selected':''}>${esc(c)}</option>`).join('');
+};
 function vEquipo(){
   const admins=TEAM.filter(t=>t.rol==='admin').length;
   return `
@@ -1389,7 +1395,7 @@ function vEquipo(){
         const admin=t.rol==='admin';
         const me=t.nombre===ME;
         return `<tr>
-          <td><div class="person-cell"><span class="avatar">${initials(t.nombre)}</span><div><b>${esc(t.nombre)}</b>${me?' <span class="you-tag">Tú</span>':''}<small>${admin?'Acceso completo al panel':t.tipo==='especialidad'?'Edita su subgrupo':'Miembro · solo lectura'}</small></div></div></td>
+          <td><div class="person-cell"><span class="avatar">${initials(t.nombre)}</span><div><b>${esc(t.nombre)}</b>${me?' <span class="you-tag">Tú</span>':''}<small>${admin?'Acceso completo al panel':t.tipo==='especialidad'||t.tipo==='mentor'?'Edita su especialidad':'Miembro · solo lectura'}</small></div></div></td>
           <td><span class="role-pill ${admin?'admin':''}">${esc(cargoDe(t))}</span></td>
           <td class="n"><div class="role-actions">${me||t.general?'<span class="sm mut">No se puede cambiar</span>':!soyGeneral()&&admin?'<span class="sm mut">Solo el Coordinador General</span>':`<select data-cargo data-user="${esc(t.id)}" aria-label="Cargo de ${esc(t.nombre)}">${opcionesCargo(t)}</select>`}</div></td>
         </tr>`;
@@ -1847,10 +1853,11 @@ async function setRole(id,valor){
   const t=TEAM.find(x=>x.id===id);
   if(!t||!requireAdmin('Solo administradores pueden cambiar roles.'))return;
   const deSub=valor.startsWith(PRE);
-  const rol=deSub?'especialidad':valor==='Administrador'?'admin':valor==='Miembro'?'estudiante':CARGOS.includes(valor)?'coordinador':null;
+  const deMentor=valor.startsWith(MENTOR);
+  const rol=deSub?'especialidad':deMentor?'mentor':valor==='Administrador'?'admin':valor==='Miembro'?'estudiante':CARGOS.includes(valor)?'coordinador':null;
   if(!rol)return;
   if(!confirm('¿Cambiar el cargo de '+t.nombre+' a '+valor+'?')){render();return;}
-  const {error}=await SRL.sb.rpc('admin_set_cargo',{target:id,nuevo_rol:rol,esp:deSub?valor.slice(PRE.length):rol==='coordinador'?valor:null});
+  const {error}=await SRL.sb.rpc('admin_set_cargo',{target:id,nuevo_rol:rol,esp:deSub?valor.slice(PRE.length):deMentor?valor.slice(MENTOR.length):rol==='coordinador'?valor:null});
   if(error){toast('No se pudo guardar: '+error.message);render();return;}
   await loadTeam();toast(t.nombre+' ahora es '+valor);
 }
