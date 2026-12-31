@@ -237,6 +237,11 @@ select,input[type=text],input[type=date],input[type=search]{font:inherit;padding
 .man-side{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:8px;text-align:right}
 .man-side small{font-size:11px;color:var(--mut)}
 .tl{display:grid;grid-template-columns:repeat(7,1fr);margin-top:10px}
+.progress-stack{min-width:0}
+.progress-track+.progress-track{margin-top:12px}
+.progress-caption{display:block;font-size:10px;font-weight:600;letter-spacing:.04em;color:var(--mut);margin-top:8px}
+.tl-scroll{overflow-x:auto;padding-bottom:3px}
+.research-tl{margin-top:7px}
 .tl-step{position:relative;padding-top:16px;text-align:center;font-size:10px;line-height:1.2;color:var(--mut)}
 .tl-step::before{content:"";position:absolute;top:5px;left:0;width:100%;height:2px;background:var(--line)}
 .tl-step:first-child::before{left:50%;width:50%}
@@ -248,6 +253,7 @@ select,input[type=text],input[type=date],input[type=search]{font:inherit;padding
 .tl-step.cur.stop i{background:#a92e2e;border-color:#a92e2e;box-shadow:0 0 0 3px #f3d6d6}
 .tl-step.cur b{color:var(--navy);font-weight:600}
 .tl-step b{font-weight:500}
+.research-tl .tl-step{font-size:9.5px}
 
 /* Tablas */
 .table-wrap{overflow-x:auto}
@@ -283,7 +289,9 @@ td a:hover{text-decoration:underline}
 .proj-ms a{display:flex;align-items:center;gap:7px;min-width:0;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:#fff;text-decoration:none;font-size:11.5px;color:var(--ink);transition:background .15s,border-color .15s,box-shadow .15s}
 .proj-ms a:hover{background:var(--soft);border-color:var(--blue);box-shadow:0 2px 7px rgba(14,40,58,.08)}
 .proj-ms a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.proj-ms a>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.proj-ms-copy{display:grid;gap:2px;min-width:0}
+.proj-ms-copy>span,.proj-ms-copy small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.proj-ms-copy small{font-size:9.5px;color:var(--mut)}
 .proj-ms .badge{flex:none}
 
 /* Calendario */
@@ -525,6 +533,10 @@ dialog::backdrop{background:rgba(14,40,58,.45)}
       <div><label class="fld" for="np">Proyecto</label><select id="np"></select></div>
       <div><label class="fld" for="nst">Estado</label><select id="nst"></select></div>
     </div>
+    <div class="dlg-grid">
+      <div><label class="fld" for="nrt">Tipo de investigación</label><select id="nrt"></select></div>
+      <div><label class="fld" for="nrs">Etapa metodológica</label><select id="nrs"></select></div>
+    </div>
     <div id="nespBox"><label class="fld" for="nesp">Especialidad</label><select id="nesp"></select></div>
     <label class="fld" for="nau">Autores y colaboradores</label>
     <input id="nau" type="text" placeholder="Separa los nombres con comas o selecciona miembros abajo">
@@ -600,6 +612,71 @@ const ST={
 const KEYS=Object.keys(ST);
 const PROG=['prep','borr','revint'],SENT=['env','pares','rmen','rmay','reenv'],ACC=['acep','prensa'],CLOSED=['publ','rech','ret'];
 const FASES=['Preparación','Borrador','Rev. interna','Enviado','Pares','Aceptado','Publicado'];
+const RESEARCH_TYPES={
+  systematic_review:{n:'Revisión sistemática',steps:[
+    ['topic','Pregunta y tema','prep'],['prospero','Registro en PROSPERO','prep'],['protocol','Protocolo','prep'],
+    ['search','Estrategia y búsqueda','prep'],['screening','Selección (screening)','prep'],['extraction','Extracción de datos','prep'],
+    ['risk_of_bias','Evaluación del riesgo de sesgo','prep'],['synthesis','Síntesis de resultados','prep'],
+    ['manuscript','Redacción del manuscrito','borr'],['internal_review','Revisión interna final','revint']
+  ]},
+  case_report:{n:'Reporte de caso',steps:[
+    ['case_selection','Selección del caso','prep'],['consent','Consentimiento informado','prep'],['clinical_data','Revisión de datos clínicos','prep'],
+    ['images','Preparación de imágenes y resultados','prep'],['manuscript','Redacción del manuscrito','borr'],['internal_review','Revisión interna final','revint']
+  ]},
+  retrospective_cohort:{n:'Cohorte retrospectiva',steps:[
+    ['question','Pregunta de investigación','prep'],['protocol','Protocolo','prep'],['ethics','Aprobación o exención ética','prep'],
+    ['cohort','Identificación de la cohorte','prep'],['extraction','Extracción de datos','prep'],['cleaning','Limpieza de datos','prep'],
+    ['analysis','Análisis estadístico','prep'],['manuscript','Redacción del manuscrito','borr'],['internal_review','Revisión interna final','revint']
+  ]},
+  prospective_cohort:{n:'Cohorte prospectiva',steps:[
+    ['question','Pregunta de investigación','prep'],['protocol','Protocolo','prep'],['ethics','Aprobación ética','prep'],
+    ['registration','Registro del estudio','prep'],['recruitment','Reclutamiento','prep'],['followup','Seguimiento','prep'],
+    ['analysis','Análisis de datos','prep'],['manuscript','Redacción del manuscrito','borr'],['internal_review','Revisión interna final','revint']
+  ]},
+  cross_sectional:{n:'Estudio transversal',steps:[
+    ['question','Pregunta de investigación','prep'],['protocol','Protocolo','prep'],['ethics','Aprobación ética','prep'],
+    ['instrument','Diseño del instrumento','prep'],['collection','Recolección de datos','prep'],['analysis','Análisis de datos','prep'],
+    ['manuscript','Redacción del manuscrito','borr'],['internal_review','Revisión interna final','revint']
+  ]},
+  case_control:{n:'Estudio de casos y controles',steps:[
+    ['question','Pregunta y protocolo','prep'],['ethics','Aprobación ética','prep'],['selection','Selección de casos y controles','prep'],
+    ['extraction','Extracción de datos','prep'],['analysis','Análisis de datos','prep'],['manuscript','Redacción del manuscrito','borr'],
+    ['internal_review','Revisión interna final','revint']
+  ]},
+  clinical_trial:{n:'Ensayo clínico',steps:[
+    ['protocol','Protocolo','prep'],['ethics','Aprobación ética','prep'],['registration','Registro del ensayo','prep'],
+    ['recruitment','Reclutamiento','prep'],['intervention','Intervención y seguimiento','prep'],['analysis','Análisis de datos','prep'],
+    ['manuscript','Redacción del manuscrito','borr'],['internal_review','Revisión interna final','revint']
+  ]},
+  other:{n:'Otro tipo de estudio',steps:[
+    ['question','Pregunta o tema','prep'],['protocol','Protocolo','prep'],['data_collection','Recolección de datos','prep'],
+    ['analysis','Análisis de resultados','prep'],['manuscript','Redacción del manuscrito','borr'],['internal_review','Revisión interna final','revint']
+  ]}
+};
+const researchTypeLabel=a=>(RESEARCH_TYPES[a.researchType]||RESEARCH_TYPES.other).n;
+const researchSteps=a=>(RESEARCH_TYPES[a.researchType]||RESEARCH_TYPES.other).steps;
+const researchStageLabel=a=>{const step=researchSteps(a).find(s=>s[0]===a.researchStage);return step?step[1]:researchSteps(a)[0][1];};
+const researchEditorialStage=(type,stage)=>{
+  const steps=(RESEARCH_TYPES[type]||RESEARCH_TYPES.other).steps;
+  const step=steps.find(s=>s[0]===stage);
+  return step?step[2]:'prep';
+};
+const researchStageForEditorial=(type,status,current)=>{
+  const steps=(RESEARCH_TYPES[type]||RESEARCH_TYPES.other).steps;
+  if(SENT.includes(status)||ACC.includes(status)||status==='publ')return steps[steps.length-1][0];
+  const match=steps.find(s=>s[2]===status);
+  return match?match[0]:current;
+};
+function normalizeResearch(a){
+  if(!RESEARCH_TYPES[a.researchType])a.researchType='other';
+  const steps=researchSteps(a);
+  if(!steps.some(s=>s[0]===a.researchStage)){
+    const progressed=SENT.includes(a.st)||ACC.includes(a.st)||a.st==='publ';
+    const inferred=a.st==='borr'?steps.find(s=>s[2]==='borr'):a.st==='revint'?steps.find(s=>s[2]==='revint'):null;
+    a.researchStage=progressed?steps[steps.length-1][0]:inferred?inferred[0]:steps[0][0];
+  }
+  return a;
+}
 
 /* ===== Datos del repositorio ===== */
 const AU=[];
@@ -652,7 +729,7 @@ async function syncCloud(){
     SNAP.delete(id);
   }
 }
-const normalize=a=>{if(!Array.isArray(a.au))a.au=[];if(!Array.isArray(a.h))a.h=[];if(!Array.isArray(a.x))a.x=[];if(!Array.isArray(a.deadlines))a.deadlines=[];if(!a.esp&&P[Number(a.p)])a.esp=P[Number(a.p)][0];if(!a.doi)a.doi='';return a;};
+const normalize=a=>{if(!Array.isArray(a.au))a.au=[];if(!Array.isArray(a.h))a.h=[];if(!Array.isArray(a.x))a.x=[];if(!Array.isArray(a.deadlines))a.deadlines=[];if(!a.esp&&P[Number(a.p)])a.esp=P[Number(a.p)][0];if(!a.doi)a.doi='';normalizeResearch(a);return a;};
 async function loadCloud(){
   try{
     const {data,error}=await SRL.sb.from('panel_articulos').select('id,data').order('id');
@@ -672,7 +749,7 @@ async function loadCloud(){
   render();
   await syncAllPubs();
 }
-let A=load()||[];
+let A=(load()||[]).map(normalize);
 A.forEach(a=>{if(!Array.isArray(a.au))a.au=[];if(!Array.isArray(a.h))a.h=[];if(!Array.isArray(a.x))a.x=[];if(!Array.isArray(a.deadlines))a.deadlines=[];if(!a.esp&&P[Number(a.p)])a.esp=P[Number(a.p)][0];if(!a.doi)a.doi='';});
 
 /* ===== Cuenta, roles y modo de trabajo ===== */
@@ -739,7 +816,11 @@ const isGoogleForm=u=>/^https?:\/\//i.test(u)&&/docs\.google\.com\/forms|forms\.
 const badge=(s,small)=>`<span class="badge${small?' sm':''}" style="--c:${ST[s].c}"><i aria-hidden="true"></i>${ST[s].n}</span>`;
 function tl(a){
   const ph=ST[a.st].ph,stop=['rech','ret'].includes(a.st);
-  return `<div class="tl" role="img" aria-label="Fase ${ph+1} de 7: ${FASES[ph]}">${FASES.map((f,i)=>{ const done=i<ph || (i===ph && a.st==='publ'); const cur=i===ph && !done && !stop; const curStop=i===ph && stop; return `<span class="tl-step ${done?'done':''} ${cur||curStop?'cur':''} ${curStop?'stop':''}"><i aria-hidden="true"></i><b>${f}</b></span>`; }).join('')}</div>`;
+  const editorial=`<div class="progress-track"><span class="progress-caption">Seguimiento editorial</span><div class="tl" role="img" aria-label="Fase editorial ${ph+1} de 7: ${FASES[ph]}">${FASES.map((f,i)=>{ const done=i<ph || (i===ph && a.st==='publ'); const cur=i===ph && !done && !stop; const curStop=i===ph && stop; return `<span class="tl-step ${done?'done':''} ${cur||curStop?'cur':''} ${curStop?'stop':''}"><i aria-hidden="true"></i><b>${f}</b></span>`; }).join('')}</div></div>`;
+  const steps=researchSteps(a),current=steps.findIndex(s=>s[0]===a.researchStage),complete=SENT.includes(a.st)||ACC.includes(a.st)||a.st==='publ';
+  const minWidth=Math.max(560,steps.length*68);
+  const research=`<div class="progress-track"><span class="progress-caption">Avance metodológico · ${esc(researchTypeLabel(a))}</span><div class="tl-scroll"><div class="tl research-tl" role="img" aria-label="Etapa metodológica: ${esc(researchStageLabel(a))}" style="grid-template-columns:repeat(${steps.length},minmax(0,1fr));min-width:${minWidth}px">${steps.map((s,i)=>{const done=complete||i<current,cur=!complete&&i===current;return `<span class="tl-step ${done?'done':''} ${cur?'cur':''}"><i aria-hidden="true"></i><b>${esc(s[1])}</b></span>`;}).join('')}</div></div></div>`;
+  return `<div class="progress-stack" data-progress-stack>${editorial}${research}</div>`;
 }
 function ring(parts,total){
   const R=68,C=2*Math.PI*R;let off=0;
@@ -793,6 +874,20 @@ const short=(s,n)=>{s=String(s==null?'':s);return s.length>n?s.slice(0,n-1)+'…
 const pct=(a,b)=>b>0?Math.round(a/b*100):0;
 const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):0;
 const opts=(arr,sel)=>arr.map(o=>`<option value="${esc(o[0])}"${String(o[0])===String(sel)?' selected':''}>${esc(o[1])}</option>`).join('');
+const researchTypeOptions=selected=>opts(Object.entries(RESEARCH_TYPES).map(([key,type])=>[key,type.n]),selected);
+function setResearchStageOptions(select,type,stage){
+  if(!select)return;
+  const steps=(RESEARCH_TYPES[type]||RESEARCH_TYPES.other).steps;
+  const selected=steps.some(s=>s[0]===stage)?stage:steps[0][0];
+  select.innerHTML=opts(steps.map(s=>[s[0],s[1]]),selected);
+}
+function updateDrawerProgress(){
+  const form=$('#drawerForm'),article=byId(openId);
+  if(!form||!article)return;
+  const preview={...article,researchType:form.elements.researchType.value,researchStage:form.elements.researchStage.value,st:form.elements.st.value};
+  const current=$('#drawer').querySelector('[data-progress-stack]');
+  if(current)current.outerHTML=tl(preview);
+}
 const pbar=(v,c,cls)=>`<span class="pbar${cls?' '+cls:''}"><i style="width:${Math.max(0,Math.min(100,v)).toFixed(1)}%;background:${c}"></i></span>`;
 const totalDocs=()=>A.reduce((n,a)=>n+a.x.length,0);
 const cnt=keys=>A.filter(a=>keys.includes(a.st)).length;
@@ -1176,7 +1271,7 @@ function vProyectos(){
         <div><b>${st.sent}</b><span>en revisión</span></div>
         <div><b>${st.acc + st.prep}</b><span>activos / prep.</span></div>
       </div>
-      <div class="proj-ms">${recent.length?recent.map(a=>`<a href="#" data-open="${a.id}">${badge(a.st,true)}<span>${esc(short(a.t,62))}</span></a>`).join(''):'<span class="sm mut">Sin manuscritos registrados.</span>'}</div>
+      <div class="proj-ms">${recent.length?recent.map(a=>`<a href="#" data-open="${a.id}">${badge(a.st,true)}<span class="proj-ms-copy"><span>${esc(short(a.t,62))}</span><small>${esc(researchTypeLabel(a))} · ${esc(researchStageLabel(a))}</small></span></a>`).join(''):'<span class="sm mut">Sin manuscritos registrados.</span>'}</div>
     </article>`;
   }).join('');
   const activas=list.filter(([,i])=>projStats(i).total>0).length;
@@ -1726,10 +1821,17 @@ function drawerHtml(a){
   </dl>
   <form class="dr-form" id="drawerForm">
     <div class="dr-sec">
-      <h3>Actualizar estado</h3>
-      <p class="sm mut" style="margin-top:4px">El cambio se añade al historial y conserva los documentos ya cargados.</p>
-      <label class="fld" for="ss">Nuevo estado</label>
-      <select id="ss" name="st">${opts(KEYS.map(k=>[k,ST[k].n]),a.st)}</select>
+      <h3>Tipo y avance de investigación</h3>
+      <label class="fld" for="researchType">Tipo de investigación</label>
+      <select id="researchType" name="researchType">${researchTypeOptions(a.researchType)}</select>
+      <label class="fld" for="ss">Etapa metodológica</label>
+      <select id="ss" name="researchStage">${opts(researchSteps(a).map(s=>[s[0],s[1]]),a.researchStage)}</select>
+    </div>
+    <div class="dr-sec">
+      <h3>Seguimiento editorial</h3>
+      <p class="sm mut" style="margin-top:4px">El estado editorial conserva su historial. Las etapas metodológicas actualizan automáticamente la fase previa al envío.</p>
+      <label class="fld" for="editorialStatus">Estado editorial</label>
+      <select id="editorialStatus" name="st">${opts(KEYS.map(k=>[k,ST[k].n]),a.st)}</select>
       <div class="row2">
         <input type="date" name="d" value="${HOY}" aria-label="Fecha del cambio">
         <input type="text" name="n" placeholder="Nota del cambio (opcional)" aria-label="Nota del cambio">
@@ -1839,6 +1941,8 @@ function openNew(){
   if(!requireAdmin('Solo administradores pueden registrar manuscritos.'))return;
   $('#np').innerHTML=opts([['-1','Sin proyecto'],...P.map((p,i)=>[i,p[0]])],SUB?ESPS.indexOf(SUB):-1);
   $('#nst').innerHTML=opts(KEYS.map(k=>[k,ST[k].n]),'prep');
+  $('#nrt').innerHTML=researchTypeOptions('other');
+  setResearchStageOptions($('#nrs'),'other','question');
   $('#nespBox').hidden=!!SUB;$('#nesp').innerHTML=opts([['','Sin especialidad'],...ESPS.map(e=>[e,e])],'');
   $('#nt').value='';$('#nau').value='';$('#nj').value='';$('#nfile').value='';$('#nd').value=HOY;
   syncAuthorPicker('nau');
@@ -2035,6 +2139,31 @@ document.addEventListener('input',e=>{
   if(e.target.id==='nau'||e.target.id==='mau'||e.target.id==='pub-a'){syncAuthorPicker(e.target.id);}
 });
 document.addEventListener('change',e=>{
+  if(e.target.id==='researchType'||e.target.id==='nrt'){
+    const type=e.target.value,stageSelect=$('#'+(e.target.id==='researchType'?'ss':'nrs'));
+    setResearchStageOptions(stageSelect,type,'');
+    const statusSelect=$('#'+(e.target.id==='researchType'?'editorialStatus':'nst'));
+    if(statusSelect){
+      if(PROG.includes(statusSelect.value))statusSelect.value=researchEditorialStage(type,stageSelect.value);
+      else stageSelect.value=researchStageForEditorial(type,statusSelect.value,stageSelect.value);
+    }
+    updateDrawerProgress();
+    return;
+  }
+  if(e.target.id==='ss'||e.target.id==='nrs'){
+    const typeSelect=$('#'+(e.target.id==='ss'?'researchType':'nrt'));
+    const statusSelect=$('#'+(e.target.id==='ss'?'editorialStatus':'nst'));
+    if(statusSelect&&PROG.includes(statusSelect.value))statusSelect.value=researchEditorialStage(typeSelect.value,e.target.value);
+    updateDrawerProgress();
+    return;
+  }
+  if(e.target.id==='editorialStatus'||e.target.id==='nst'){
+    const stageSelect=$('#'+(e.target.id==='editorialStatus'?'ss':'nrs'));
+    const typeSelect=$('#'+(e.target.id==='editorialStatus'?'researchType':'nrt'));
+    stageSelect.value=researchStageForEditorial(typeSelect.value,e.target.value,stageSelect.value);
+    updateDrawerProgress();
+    return;
+  }
   if(e.target.matches('select[data-f]')){S[e.target.dataset.f]=e.target.value;paintArticulos();return;}
   if(e.target.matches('[data-upload]')){uploadFiles(e.target.files);return;}
   if(e.target.id==='masterAddFile'){
@@ -2088,6 +2217,11 @@ document.addEventListener('submit',async e=>{
     const fd=new FormData(form);
     const prevSt=a.st;
     const st=String(fd.get('st')||a.st);
+    const selectedType=String(fd.get('researchType')||'other');
+    a.researchType=RESEARCH_TYPES[selectedType]?selectedType:'other';
+    a.researchStage=String(fd.get('researchStage')||'');
+    normalizeResearch(a);
+    if(SENT.includes(st)||ACC.includes(st)||st==='publ')a.researchStage=researchSteps(a)[researchSteps(a).length-1][0];
     const d=String(fd.get('d')||HOY);
     const n=String(fd.get('n')||'').trim()||ST[st].note;
     if(st!==a.st||d!==last(a).d){
@@ -2162,7 +2296,8 @@ document.addEventListener('submit',async e=>{
     const pi=parseInt($('#np').value,10);
     const p=P[pi]?pi:-1;
     const au=$('#nau').value.split(',').map(s=>s.trim()).filter(Boolean);
-    const a={id,t,p,esp:SUB||$('#nesp').value||(P[p]?P[p][0]:''),j:$('#nj').value.trim()||'Por definir',st,au:au.length?au:[ME],doi:'',h:[{s:st,d,n:'Artículo registrado en el panel.'}],x:[]};
+    const a={id,t,p,esp:SUB||$('#nesp').value||(P[p]?P[p][0]:''),j:$('#nj').value.trim()||'Por definir',st,researchType:$('#nrt').value||'other',researchStage:$('#nrs').value||'question',au:au.length?au:[ME],doi:'',h:[{s:st,d,n:'Artículo registrado en el panel.'}],x:[]};
+    normalizeResearch(a);
     const nuevos=[...$('#nfile').files];
     A.push(a);save();
     $('#dlg').close();render();openDrawer(id);

@@ -134,6 +134,8 @@
 .proj-card h3{margin-top:16px;font-family:var(--serif);font-size:22px;font-weight:600;line-height:1.25;letter-spacing:-.01em;color:var(--pine)}
 .proj-lead{margin-top:9px;font-size:12.5px;color:var(--muted)}
 .proj-lead b{color:var(--pine);font-weight:600}
+.proj-methods{margin-top:8px;font-size:11.5px;line-height:1.5;color:var(--muted)}
+.proj-methods b{color:var(--pine);font-weight:600}
 .proj-progress{margin-top:20px}
 .pp-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(14,40,58,.5)}
 .pp-head b{font-family:var(--serif);font-size:21px;font-weight:600;letter-spacing:0;color:var(--pine)}
@@ -422,15 +424,15 @@
         <div>
           <span class="eyebrow">En curso</span>
           <h2>Proyectos activos de la cohorte.</h2>
-          <p class="sec-intro">Aquí se mostrarán los proyectos activos de la liga con su mentor, su avance y su próximo hito editorial.</p>
+          <p class="sec-intro">Se sincronizan con los manuscritos activos del panel. Aquí verás los proyectos asociados a tu especialidad o a tu participación como autor; los títulos de manuscritos en revisión permanecen confidenciales.</p>
         </div>
-        <span class="count"><b>0</b> proyectos activos</span>
+        <span class="count"><b id="memberProjectCount">0</b> proyectos activos</span>
       </div>
 
-      <div class="proj-grid">
-        <article class="empty-state" style="grid-column:1/-1">
-          <b>Aún no hay proyectos activos.</b>
-          <p>Cuando se abra la primera cohorte, cada proyecto aparecerá aquí con su equipo, su avance y su próximo hito editorial.</p>
+      <div class="proj-grid" id="memberProjectGrid" aria-live="polite">
+        <article class="empty-state" role="status">
+          <b>Cargando proyectos asignados…</b>
+          <p>Consultando los proyectos activos vinculados a tu perfil.</p>
           <a class="btn sm" href="index.html#contacto">Enviar tu idea</a>
         </article>
       </div>
@@ -767,6 +769,73 @@
       if(linkTxt) linkTxt.textContent=activeProjs===1?'1 proyecto activo':activeProjs+' proyectos activos';
     }
   }
+  var memberResearchTypeLabels={
+    systematic_review:'Revisión sistemática',
+    case_report:'Reporte de caso',
+    retrospective_cohort:'Cohorte retrospectiva',
+    prospective_cohort:'Cohorte prospectiva',
+    cross_sectional:'Estudio transversal',
+    case_control:'Casos y controles',
+    clinical_trial:'Ensayo clínico',
+    other:'Otro tipo de estudio'
+  };
+  function memberProjectCard(project){
+    var active=Number(project.active_manuscripts)||0;
+    var progress=Math.max(0,Math.min(100,Number(project.progress)||0));
+    var deadlineDate=project.next_deadline?memberDateLabel(project.next_deadline,{day:'numeric',month:'long',year:'numeric'}):'Sin fecha límite próxima';
+    var studyTypes=(Array.isArray(project.study_types)?project.study_types:[]).map(function(type){return memberResearchTypeLabels[type]||memberResearchTypeLabels.other;});
+    return '<article class="proj-card">'+
+      '<div class="proj-top"><span class="tag">'+esc(project.project)+'</span><span class="pc-year">'+active+' '+(active===1?'manuscrito activo':'manuscritos activos')+'</span></div>'+
+      '<h3>'+esc(project.project)+'</h3>'+
+      '<p class="proj-lead">Mentor: <b>'+esc(project.mentor||'Por asignar')+'</b></p>'+
+      '<p class="proj-methods">Diseños de investigación: <b>'+esc(studyTypes.length?studyTypes.join(' · '):'Por definir')+'</b></p>'+
+      '<div class="proj-progress"><div class="pp-head"><span>Avance del proyecto</span><b>'+progress+'%</b></div><div class="bar"><span style="transform:scaleX('+(progress/100)+')"></span></div></div>'+
+      '<div class="proj-milestone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg><div><small>Próxima fecha límite</small><b>'+esc(project.next_deadline_title||'Sin fecha límite próxima')+'</b><span>'+esc(deadlineDate)+'</span></div></div>'+
+      '<div class="proj-foot"><span>'+active+' '+(active===1?'manuscrito activo':'manuscritos activos')+'</span><span class="live"><i aria-hidden="true"></i>En curso</span></div>'+
+    '</article>';
+  }
+  function renderMemberProjects(projects,errorMessage){
+    var grid=document.getElementById('memberProjectGrid');
+    var countEl=document.getElementById('memberProjectCount');
+    var count=projects?projects.length:0;
+    if(errorMessage){
+      countEl.textContent='—';
+      grid.innerHTML='<article class="empty-state" role="status"><b>No se pudieron cargar tus proyectos.</b><p>'+esc(errorMessage)+'</p></article>';
+      return;
+    }
+    countEl.textContent=String(count);
+    updatePortalStats(count);
+    if(!count){
+      grid.innerHTML='<article class="empty-state" role="status"><b>Aún no hay proyectos activos asignados.</b><p>Cuando tu especialidad o tu participación como autor coincida con un manuscrito activo del panel, el proyecto aparecerá aquí. Los títulos confidenciales seguirán ocultos.</p><a class="btn sm" href="index.html#contacto">Enviar tu idea</a></article>';
+      return;
+    }
+    grid.innerHTML=projects.map(memberProjectCard).join('');
+  }
+  function loadMemberProjects(tries){
+    if(!window.SRL||!window.SRL.sb){
+      if((tries||0)<40){setTimeout(function(){loadMemberProjects((tries||0)+1);},250);return;}
+      renderMemberProjects(null,'No se pudo verificar tu sesión. Recarga la página.');
+      return;
+    }
+    window.SRL.sb.rpc('portal_member_projects').then(function(r){
+      if(r.error){console.error(r.error);renderMemberProjects(null,'Comprueba que la migración de sincronización de proyectos esté instalada e inténtalo de nuevo.');return;}
+      var projects=(Array.isArray(r.data)?r.data:[]).map(function(row){
+        return {
+          project:String(row.project||'Proyecto'),
+          active_manuscripts:Number(row.active_manuscripts)||0,
+          progress:Number(row.progress)||0,
+          mentor:String(row.mentor||''),
+          study_types:Array.isArray(row.study_types)?row.study_types.map(String):[],
+          next_deadline:String(row.next_deadline||''),
+          next_deadline_title:String(row.next_deadline_title||'')
+        };
+      }).filter(function(project){return project.active_manuscripts>0;});
+      renderMemberProjects(projects);
+    }).catch(function(err){
+      console.error(err);
+      renderMemberProjects(null,'No se pudo conectar con el calendario de proyectos. Inténtalo de nuevo más tarde.');
+    });
+  }
   function memberDeadlineListHtml(items,emptyText){
     if(!items.length) return '<li class="member-deadline-empty" style="grid-column:1/-1">'+esc(emptyText)+'</li>';
     return items.map(function(item){
@@ -885,7 +954,6 @@
       .catch(function(){});
     window.SRL.sb.rpc('portal_stats').then(function(r){
       if(!r.error && r.data){
-        if(typeof r.data.proyectos==='number') updatePortalStats(r.data.proyectos);
         if(r.data.ultimo_st) updateEcg(r.data.ultimo_st);
       }
     }).catch(function(){});
@@ -894,6 +962,7 @@
   render();
   loadPublicaciones(0);
   loadMemberDeadlines(0);
+  loadMemberProjects(0);
 })();
 </script>
 </body>
