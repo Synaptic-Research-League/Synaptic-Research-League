@@ -18,7 +18,11 @@ as $$
     nullif(trim(deadline->>'title'), ''),
     deadline->>'d',
     coalesce(nullif(trim(article.data->>'esp'), ''), 'Proyecto sin especialidad'),
-    coalesce(nullif(trim(deadline->>'note'), ''), '')
+    concat_ws(
+      ' · ',
+      nullif(trim(deadline->>'researchStageLabel'), ''),
+      nullif(trim(deadline->>'note'), '')
+    )
   from public.panel_articulos as article
   join public.profiles as member
     on member.id = (select auth.uid())
@@ -64,7 +68,8 @@ returns table (
   mentor text,
   study_types text[],
   next_deadline text,
-  next_deadline_title text
+  next_deadline_title text,
+  next_deadline_stage text
 )
 language sql
 stable
@@ -83,21 +88,32 @@ as $$
       article.id,
       article.data,
       coalesce(nullif(trim(article.data->>'esp'), ''), 'Proyecto sin especialidad') as project,
-      case coalesce(article.data->>'st', '')
-        when 'borr' then 1
-        when 'revint' then 2
-        when 'env' then 3
-        when 'pares' then 4
-        when 'rmen' then 4
-        when 'rmay' then 4
-        when 'reenv' then 4
-        when 'acep' then 5
-        when 'prensa' then 5
-        else 0
-      end as progress_rank
+      round(method_progress.stage_index * 100.0 / array_length(methodology.steps, 1))::integer as progress_rank
     from public.panel_articulos as article
     cross join member_profile as member
-    where coalesce(article.data->>'st', '') not in ('publ', 'rech', 'ret')
+    cross join lateral (
+      select case coalesce(article.data->>'researchType', 'other')
+        when 'systematic_review' then array['topic', 'prospero', 'protocol', 'search', 'screening', 'extraction', 'risk_of_bias', 'synthesis', 'manuscript', 'internal_review']
+        when 'case_report' then array['case_selection', 'consent', 'clinical_data', 'images', 'manuscript', 'internal_review']
+        when 'retrospective_cohort' then array['question', 'protocol', 'ethics', 'cohort', 'extraction', 'cleaning', 'analysis', 'manuscript', 'internal_review']
+        when 'prospective_cohort' then array['question', 'protocol', 'ethics', 'registration', 'recruitment', 'followup', 'analysis', 'manuscript', 'internal_review']
+        when 'cross_sectional' then array['question', 'protocol', 'ethics', 'instrument', 'collection', 'analysis', 'manuscript', 'internal_review']
+        when 'case_control' then array['question', 'ethics', 'selection', 'extraction', 'analysis', 'manuscript', 'internal_review']
+        when 'clinical_trial' then array['protocol', 'ethics', 'registration', 'recruitment', 'intervention', 'analysis', 'manuscript', 'internal_review']
+        else array['question', 'protocol', 'data_collection', 'analysis', 'manuscript', 'internal_review']
+      end as steps
+    ) as methodology
+    cross join lateral (
+      select coalesce(
+        array_position(methodology.steps, article.data->>'researchStage'),
+        case article.data->>'st'
+          when 'borr' then array_position(methodology.steps, 'manuscript')
+          when 'revint' then array_position(methodology.steps, 'internal_review')
+          else 1
+        end
+      ) as stage_index
+    ) as method_progress
+    where coalesce(article.data->>'st', '') not in ('rech', 'ret')
       and (
         (
           nullif(trim(member.especialidad), '') is not null
@@ -118,14 +134,15 @@ as $$
   project_summary as (
     select
       assigned_articles.project,
-      count(*)::integer as active_manuscripts,
-      round((max(assigned_articles.progress_rank) + 1) * 100.0 / 7)::integer as progress,
+      count(*) filter (where coalesce(assigned_articles.data->>'st', '') <> 'publ')::integer as active_manuscripts,
+      round(avg(assigned_articles.progress_rank))::integer as progress,
       array_agg(
         distinct coalesce(nullif(trim(assigned_articles.data->>'researchType'), ''), 'other')
         order by coalesce(nullif(trim(assigned_articles.data->>'researchType'), ''), 'other')
       ) as study_types
     from assigned_articles
     group by assigned_articles.project
+      having count(*) filter (where coalesce(assigned_articles.data->>'st', '') <> 'publ') > 0
   )
   select
     summary.project,
@@ -142,10 +159,14 @@ as $$
     ),
     summary.study_types,
     next_deadline.due_date,
-    next_deadline.title
+    next_deadline.title,
+    next_deadline.research_stage
   from project_summary as summary
   left join lateral (
-    select deadline->>'d' as due_date, nullif(trim(deadline->>'title'), '') as title
+    select
+      deadline->>'d' as due_date,
+      nullif(trim(deadline->>'title'), '') as title,
+      nullif(trim(deadline->>'researchStageLabel'), '') as research_stage
     from assigned_articles as article
     cross join lateral jsonb_array_elements(
       case

@@ -69,6 +69,7 @@
 .portal-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap}
 .portal-head h2{margin-top:10px;font-family:var(--serif);font-size:clamp(28px,3.3vw,40px);font-weight:600;line-height:1.12;letter-spacing:-.02em;max-width:24ch}
 .portal-head .sec-intro{max-width:26rem}
+#proyectos .portal-head .sec-intro{margin-left:clamp(12px,2vw,22px)}
 .portal-head .count{font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
 .portal-head .count b{color:var(--clay-deep)}
 
@@ -161,6 +162,9 @@
 .member-cal-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
 .member-cal-nav{display:flex;align-items:center;gap:8px}
 .member-cal-nav button{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:40px;padding:0 12px;border:1px solid var(--border-strong);border-radius:10px;background:var(--oat);font:600 13px var(--sans);color:var(--pine);cursor:pointer;transition:background .16s ease,border-color .16s ease,transform .16s ease}
+.member-cal-refresh{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 12px;border:1px solid var(--border-strong);border-radius:10px;background:var(--oat);font:600 12px var(--sans);color:var(--pine);cursor:pointer;transition:background .16s ease,border-color .16s ease,opacity .16s ease}
+.member-cal-refresh:hover{background:var(--clay-soft);border-color:var(--clay)}
+.member-cal-refresh:disabled{opacity:.55;cursor:wait}
 .member-cal-nav button:hover{background:var(--clay-soft);border-color:var(--clay)}
 .member-cal-nav button:active{transform:scale(.97)}
 .member-cal-nav button:focus-visible{outline:2px solid var(--clay);outline-offset:2px}
@@ -177,7 +181,7 @@
 .mcal-event{display:block;overflow:hidden;margin-top:5px;padding:3px 5px;border-left:3px solid var(--clay);border-radius:4px;background:#f5f7f3;text-overflow:ellipsis;white-space:nowrap;font-size:10px;color:var(--pine)}
 .mcal-more{display:block;margin-top:3px;font-size:9px;color:var(--muted)}
 .member-deadline-status{margin-top:12px;font-size:12px;line-height:1.5;color:var(--muted)}
-.member-deadline-panels{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
+.member-deadline-panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-top:22px}
 .member-deadline-panel{min-width:0;padding:18px;border:1px solid var(--border);border-radius:16px;background:var(--linen)}
 .member-deadline-panel h3{font-family:var(--serif);font-size:19px;color:var(--pine)}
 .member-deadline-list{display:grid;gap:8px;margin:12px 0 0;padding:0;list-style:none}
@@ -187,7 +191,7 @@
 .member-deadline-list span{min-width:0;line-height:1.4;color:var(--muted)}
 .member-deadline-list b{display:block;color:var(--pine);font-size:12.5px}
 .member-deadline-list small{display:block;margin-top:2px;font-size:10.5px;color:var(--muted)}
-.member-deadline-empty{font-size:12px;color:var(--muted)}
+.member-deadline-list li.member-deadline-empty{display:block;padding:4px 0 4px calc(72px + 8px + 18px);border-bottom:0;font-size:12px;color:var(--muted)}
 
 /* Administradores */
 .adm-tools{margin-top:28px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
@@ -237,6 +241,7 @@
 }
 @media (max-width:720px){
   .member-chip{display:none}
+  #proyectos .portal-head .sec-intro{margin-left:8px}
   .proj-grid{grid-template-columns:1fr}
   .member-calendar{padding:14px}
   .member-cal-grid>div{min-height:74px;padding:5px 3px}
@@ -463,7 +468,10 @@
             </button>
             <button type="button" data-member-cal="0">Hoy</button>
           </div>
-          <span class="member-cal-legend"><i aria-hidden="true"></i>Fecha límite del proyecto</span>
+          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+            <span class="member-cal-legend"><i aria-hidden="true"></i>Fecha límite del proyecto</span>
+            <button class="member-cal-refresh" type="button" data-member-deadlines-refresh>Actualizar fechas</button>
+          </div>
         </div>
         <div class="member-cal-grid" id="memberCalGrid" role="grid" aria-label="Calendario de fechas límite"></div>
         <p class="member-deadline-status" id="memberDeadlineStatus" role="status" aria-live="polite">Cargando fechas límite…</p>
@@ -474,8 +482,8 @@
           <h3>Próximas fechas límite</h3>
           <ul class="member-deadline-list" id="memberDeadlinesSoon"></ul>
         </section>
-        <section class="member-deadline-panel">
-          <h3>Después</h3>
+        <section class="member-deadline-panel" id="memberDeadlineLaterPanel" hidden>
+          <h3>Después de los próximos 60 días</h3>
           <ul class="member-deadline-list" id="memberDeadlinesLater"></ul>
         </section>
       </div>
@@ -790,7 +798,7 @@
       '<p class="proj-lead">Mentor: <b>'+esc(project.mentor||'Por asignar')+'</b></p>'+
       '<p class="proj-methods">Diseños de investigación: <b>'+esc(studyTypes.length?studyTypes.join(' · '):'Por definir')+'</b></p>'+
       '<div class="proj-progress"><div class="pp-head"><span>Avance del proyecto</span><b>'+progress+'%</b></div><div class="bar"><span style="transform:scaleX('+(progress/100)+')"></span></div></div>'+
-      '<div class="proj-milestone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg><div><small>Próxima fecha límite</small><b>'+esc(project.next_deadline_title||'Sin fecha límite próxima')+'</b><span>'+esc(deadlineDate)+'</span></div></div>'+
+      '<div class="proj-milestone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg><div><small>Próxima fecha límite</small><b>'+esc(project.next_deadline_title||'Sin fecha límite próxima')+'</b>'+(project.next_deadline_stage?'<span>Etapa metodológica: '+esc(project.next_deadline_stage)+'</span>':'')+'<span>'+esc(deadlineDate)+'</span></div></div>'+
       '<div class="proj-foot"><span>'+active+' '+(active===1?'manuscrito activo':'manuscritos activos')+'</span><span class="live"><i aria-hidden="true"></i>En curso</span></div>'+
     '</article>';
   }
@@ -827,7 +835,8 @@
           mentor:String(row.mentor||''),
           study_types:Array.isArray(row.study_types)?row.study_types.map(String):[],
           next_deadline:String(row.next_deadline||''),
-          next_deadline_title:String(row.next_deadline_title||'')
+          next_deadline_title:String(row.next_deadline_title||''),
+          next_deadline_stage:String(row.next_deadline_stage||'')
         };
       }).filter(function(project){return project.active_manuscripts>0;});
       renderMemberProjects(projects);
@@ -837,7 +846,7 @@
     });
   }
   function memberDeadlineListHtml(items,emptyText){
-    if(!items.length) return '<li class="member-deadline-empty" style="grid-column:1/-1">'+esc(emptyText)+'</li>';
+    if(!items.length) return '<li class="member-deadline-empty">'+esc(emptyText)+'</li>';
     return items.map(function(item){
       return '<li><time>'+esc(memberDateLabel(item.date,{day:'2-digit',month:'short'}))+'</time><i aria-hidden="true"></i><span><b>'+esc(item.title)+'</b>'+(item.project?'<small>'+esc(item.project)+'</small>':'')+(item.note?'<small>'+esc(item.note)+'</small>':'')+'</span></li>';
     }).join('');
@@ -877,13 +886,19 @@
     var soon=future.filter(function(item){return item.date<=horizon;}).slice(0,5);
     var later=future.filter(function(item){return item.date>horizon;}).slice(0,5);
     document.getElementById('memberDeadlinesSoon').innerHTML=memberDeadlineListHtml(soon,'No tienes fechas límite en los próximos 60 días.');
-    document.getElementById('memberDeadlinesLater').innerHTML=memberDeadlineListHtml(later,'No hay fechas posteriores asignadas.');
+    var laterPanel=document.getElementById('memberDeadlineLaterPanel');
+    laterPanel.hidden=!later.length;
+    document.getElementById('memberDeadlinesLater').innerHTML=later.length?memberDeadlineListHtml(later,''):'';
     status.textContent=statusMessage||(total?'Estas fechas corresponden a proyectos vinculados a tu participación.':'No hay fechas límite asignadas a tus proyectos.');
   }
-  function loadMemberDeadlines(tries){
+  function loadMemberDeadlines(tries,refresh){
+    var refreshButton=document.querySelector('[data-member-deadlines-refresh]');
+    if(refreshButton)refreshButton.disabled=true;
+    if(refresh)document.getElementById('memberDeadlineStatus').textContent='Actualizando fechas límite…';
     if(!window.SRL||!window.SRL.sb){
-      if((tries||0)<40){setTimeout(function(){loadMemberDeadlines((tries||0)+1);},250);return;}
+      if((tries||0)<40){setTimeout(function(){loadMemberDeadlines((tries||0)+1,refresh);},250);return;}
       renderMemberDeadlines('No se pudo verificar tu sesión para cargar el calendario. Recarga la página.');
+      if(refreshButton)refreshButton.disabled=false;
       return;
     }
     window.SRL.sb.rpc('portal_member_deadlines').then(function(r){
@@ -895,9 +910,13 @@
     }).catch(function(err){
       console.error(err);
       renderMemberDeadlines('No se pudieron cargar las fechas límite. Inténtalo de nuevo más tarde.');
+    }).then(function(){
+      if(refreshButton)refreshButton.disabled=false;
     });
   }
   document.addEventListener('click',function(event){
+    var refresh=event.target.closest('[data-member-deadlines-refresh]');
+    if(refresh){loadMemberDeadlines(0,true);return;}
     var button=event.target.closest('[data-member-cal]');
     if(!button)return;
     var direction=Number(button.getAttribute('data-member-cal'));

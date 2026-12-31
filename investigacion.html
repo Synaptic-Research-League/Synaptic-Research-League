@@ -35,7 +35,7 @@ p{margin:0}
 .mut{color:var(--mut)}
 .sm{font-size:13px}
 .eyebrow{font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 5px}
-.sec-desc{margin:5px 0 0;color:var(--mut);font-size:14px;max-width:76ch}
+.sec-desc{margin:8px 0 0;color:var(--mut);font-size:14px;line-height:1.75;max-width:76ch}
 .note{font-size:12.5px;color:var(--mut);margin:-8px 0 0;padding:10px 12px;border-left:3px solid var(--cyan);background:#eef7f9}
 .page-head{margin:0 0 20px}
 .link{background:none;border:0;padding:0;color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:2px;cursor:pointer;font-size:inherit}
@@ -161,6 +161,7 @@ nav a.on{color:var(--navy);border-bottom-color:var(--cyan);font-weight:600}
 .card>span{font-size:12.5px;font-weight:600;line-height:1.25}
 .card em{font-style:normal;font-size:11px;color:var(--mut);margin-top:auto}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:30px}
+.two.one{grid-template-columns:1fr}
 .panel{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);min-width:0}
 .panel h2{font-size:20px}
 
@@ -230,18 +231,25 @@ select,input[type=text],input[type=date],input[type=search]{font:inherit;padding
 .empty b{display:block;color:var(--navy);font:600 17px var(--serif);margin-bottom:4px}
 
 /* Manuscritos */
-.man{display:grid;grid-template-columns:minmax(0,1fr) 160px;gap:18px;padding:15px 17px;border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px;background:#fff;text-decoration:none;color:inherit;box-shadow:var(--shadow)}
+.man{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:18px;padding:15px 17px;border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px;background:#fff;text-decoration:none;color:inherit;box-shadow:var(--shadow)}
 .man:hover{border-color:#a9bcc9}
 .man h3{font:600 16px/1.35 var(--sans);margin:6px 0 4px}
 .man .last{font-size:11.5px;color:var(--mut);margin-top:6px}
-.man-side{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:8px;text-align:right}
-.man-side small{font-size:11px;color:var(--mut)}
+.man-side{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:8px;min-width:0}
+.man-next{display:grid;gap:4px;min-width:0;padding:9px 10px;border:1px solid var(--line2);border-radius:7px;background:#fbfcfd;text-align:left}
+.man-next small{font-size:10px;font-weight:600;color:var(--mut)}
+.man-next b{font-size:11.5px;line-height:1.4;font-weight:600;overflow-wrap:anywhere}
+.man-side .it-go{align-self:flex-end}
 .tl{display:grid;grid-template-columns:repeat(7,1fr);margin-top:10px}
-.progress-stack{min-width:0}
-.progress-track+.progress-track{margin-top:12px}
-.progress-caption{display:block;font-size:10px;font-weight:600;letter-spacing:.04em;color:var(--mut);margin-top:8px}
-.tl-scroll{overflow-x:auto;padding-bottom:3px}
-.research-tl{margin-top:7px}
+.progress-stack{display:grid;gap:12px;min-width:0;margin-top:10px}
+.progress-track{min-width:0;padding:10px 12px 6px;border:1px solid var(--line2);border-radius:8px;background:#fbfcfd}
+.progress-caption{display:flex;align-items:center;gap:7px;font-size:10px;font-weight:700;letter-spacing:.05em;color:var(--mut)}
+.progress-caption::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);flex:none}
+.tl-scroll{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;padding:4px 0 10px;scrollbar-width:thin;scrollbar-color:var(--accent) var(--line2)}
+.tl-scroll::-webkit-scrollbar{height:6px}
+.tl-scroll::-webkit-scrollbar-track{background:var(--line2);border-radius:99px}
+.tl-scroll::-webkit-scrollbar-thumb{background:var(--accent);border-radius:99px}
+.editorial-tl,.research-tl{margin-top:0}
 .tl-step{position:relative;padding-top:16px;text-align:center;font-size:10px;line-height:1.2;color:var(--mut)}
 .tl-step::before{content:"";position:absolute;top:5px;left:0;width:100%;height:2px;background:var(--line)}
 .tl-step:first-child::before{left:50%;width:50%}
@@ -252,7 +260,7 @@ select,input[type=text],input[type=date],input[type=search]{font:inherit;padding
 .tl-step.cur i{border-color:var(--accent);box-shadow:0 0 0 3px #cfeaf0;background:#fff}
 .tl-step.cur.stop i{background:#a92e2e;border-color:#a92e2e;box-shadow:0 0 0 3px #f3d6d6}
 .tl-step.cur b{color:var(--navy);font-weight:600}
-.tl-step b{font-weight:500}
+.tl-step b{display:block;min-height:2.4em;font-weight:500;overflow-wrap:anywhere}
 .research-tl .tl-step{font-size:9.5px}
 
 /* Tablas */
@@ -381,14 +389,19 @@ td a:hover{text-decoration:underline}
 .dr-meta{display:grid;grid-template-columns:118px 1fr;gap:7px 14px;margin:16px 0;padding:14px;background:var(--soft);border-radius:var(--r);font-size:12.5px}
 .dr-meta dt{color:var(--mut)}
 .dr-meta dd{margin:0;font-weight:500;overflow-wrap:anywhere}
-.dr-sec{margin-top:22px;padding-top:17px;border-top:1px solid var(--line)}
-.dr-form{display:grid;gap:8px;margin-top:10px}
+.dr-sec{margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
+.dr-sec h3{margin-bottom:8px}
+.dr-form{display:grid;gap:12px;margin-top:14px}
 .dr-form .row2{display:flex;gap:8px;flex-wrap:wrap}
 .dr-form select,.dr-form input{flex:1;min-width:150px}
-.deadline-list{display:grid;gap:10px;margin-top:10px}
-.deadline-row{padding:10px;border:1px solid var(--line);border-radius:var(--r);background:#fbfcfd}
-.deadline-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px}
-.deadline-row .fld{margin:6px 0 4px}
+.dr-form>.dr-sec>.fld{margin:14px 0 7px}
+.deadline-list{display:grid;gap:12px;margin-top:14px}
+.deadline-editor-desc{margin:0 0 12px;line-height:1.6}
+.deadline-row{display:grid;gap:12px;padding:14px;border:1px solid var(--line);border-radius:var(--r);background:#fbfcfd}
+.deadline-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px}
+.deadline-row .fld{display:grid;gap:6px;margin:0;line-height:1.35}
+.deadline-row input{flex:none;min-width:0}
+.deadline-row .btn{justify-self:start}
 .deadline-empty{margin-top:10px;font-size:12px;color:var(--mut)}
 .docs{width:100%;border-collapse:collapse;margin-top:8px}
 .docs td{padding:8px 6px;border-bottom:1px solid var(--line2);font-size:12px;vertical-align:middle}
@@ -436,7 +449,7 @@ dialog::backdrop{background:rgba(14,40,58,.45)}
   .cal>div{min-height:76px;padding:4px}
   .cal .ev{font-size:0;height:5px;padding:0;border-left:0;border-radius:99px;background:var(--c);margin-top:2px}
   .cal .more{display:none}
-  .man{grid-template-columns:1fr}.man-side{align-items:flex-start;text-align:left;flex-direction:row;justify-content:space-between;flex-wrap:wrap}
+  .man{grid-template-columns:1fr}.man-side{align-items:stretch;text-align:left;flex-direction:row;justify-content:space-between;flex-wrap:wrap}.man-next{flex:1 1 100%}
   .it{grid-template-columns:1fr}.it-go{display:none}
 }
 @media(max-width:600px){
@@ -663,18 +676,22 @@ const researchEditorialStage=(type,stage)=>{
 };
 const researchStageForEditorial=(type,status,current)=>{
   const steps=(RESEARCH_TYPES[type]||RESEARCH_TYPES.other).steps;
-  if(SENT.includes(status)||ACC.includes(status)||status==='publ')return steps[steps.length-1][0];
+  if(SENT.includes(status)||ACC.includes(status)||status==='publ')return steps.some(s=>s[0]===current)?current:steps[0][0];
   const match=steps.find(s=>s[2]===status);
   return match?match[0]:current;
+};
+const researchCompletion=a=>{
+  const steps=researchSteps(a),current=steps.findIndex(s=>s[0]===a.researchStage);
+  return current<0?0:Math.round((current+1)*100/steps.length);
 };
 function normalizeResearch(a){
   if(!RESEARCH_TYPES[a.researchType])a.researchType='other';
   const steps=researchSteps(a);
   if(!steps.some(s=>s[0]===a.researchStage)){
-    const progressed=SENT.includes(a.st)||ACC.includes(a.st)||a.st==='publ';
     const inferred=a.st==='borr'?steps.find(s=>s[2]==='borr'):a.st==='revint'?steps.find(s=>s[2]==='revint'):null;
-    a.researchStage=progressed?steps[steps.length-1][0]:inferred?inferred[0]:steps[0][0];
+    a.researchStage=inferred?inferred[0]:steps[0][0];
   }
+  a.researchProgress=researchCompletion(a);
   return a;
 }
 
@@ -799,7 +816,7 @@ function saveCal(){try{localStorage.setItem(CAL_KEY,JSON.stringify(CAL));}catch(
 function importantEvents(limit){
   const custom=CAL.filter(c=>c.imp&&c.d>=HOY);
   const deadlines=A.flatMap(a=>(a.deadlines||[]).filter(d=>d&&d.d>=HOY&&d.title).map(d=>({
-    d:d.d,title:d.title,label:'Fecha límite · '+projName(a),note:a.t+(d.note?' · '+d.note:''),imp:true
+    d:d.d,title:d.title,label:'Fecha límite · '+projName(a),note:a.t+(d.researchStageLabel?' · '+d.researchStageLabel:'')+(d.note?' · '+d.note:''),imp:true
   })));
   return custom.concat(deadlines).sort((a,b)=>a.d.localeCompare(b.d)).slice(0,limit||5);
 }
@@ -816,10 +833,10 @@ const isGoogleForm=u=>/^https?:\/\//i.test(u)&&/docs\.google\.com\/forms|forms\.
 const badge=(s,small)=>`<span class="badge${small?' sm':''}" style="--c:${ST[s].c}"><i aria-hidden="true"></i>${ST[s].n}</span>`;
 function tl(a){
   const ph=ST[a.st].ph,stop=['rech','ret'].includes(a.st);
-  const editorial=`<div class="progress-track"><span class="progress-caption">Seguimiento editorial</span><div class="tl" role="img" aria-label="Fase editorial ${ph+1} de 7: ${FASES[ph]}">${FASES.map((f,i)=>{ const done=i<ph || (i===ph && a.st==='publ'); const cur=i===ph && !done && !stop; const curStop=i===ph && stop; return `<span class="tl-step ${done?'done':''} ${cur||curStop?'cur':''} ${curStop?'stop':''}"><i aria-hidden="true"></i><b>${f}</b></span>`; }).join('')}</div></div>`;
-  const steps=researchSteps(a),current=steps.findIndex(s=>s[0]===a.researchStage),complete=SENT.includes(a.st)||ACC.includes(a.st)||a.st==='publ';
+  const editorial=`<div class="progress-track"><span class="progress-caption">Seguimiento editorial</span><div class="tl-scroll"><div class="tl editorial-tl" role="img" aria-label="Fase editorial ${ph+1} de 7: ${FASES[ph]}" style="min-width:560px">${FASES.map((f,i)=>{ const done=i<ph || (i===ph && a.st==='publ'); const cur=i===ph && !done && !stop; const curStop=i===ph && stop; return `<span class="tl-step ${done?'done':''} ${cur||curStop?'cur':''} ${curStop?'stop':''}"><i aria-hidden="true"></i><b>${f}</b></span>`; }).join('')}</div></div></div>`;
+  const steps=researchSteps(a),current=steps.findIndex(s=>s[0]===a.researchStage);
   const minWidth=Math.max(560,steps.length*68);
-  const research=`<div class="progress-track"><span class="progress-caption">Avance metodológico · ${esc(researchTypeLabel(a))}</span><div class="tl-scroll"><div class="tl research-tl" role="img" aria-label="Etapa metodológica: ${esc(researchStageLabel(a))}" style="grid-template-columns:repeat(${steps.length},minmax(0,1fr));min-width:${minWidth}px">${steps.map((s,i)=>{const done=complete||i<current,cur=!complete&&i===current;return `<span class="tl-step ${done?'done':''} ${cur?'cur':''}"><i aria-hidden="true"></i><b>${esc(s[1])}</b></span>`;}).join('')}</div></div></div>`;
+  const research=`<div class="progress-track"><span class="progress-caption">Avance metodológico · ${esc(researchTypeLabel(a))}</span><div class="tl-scroll"><div class="tl research-tl" role="img" aria-label="Etapa metodológica: ${esc(researchStageLabel(a))}" style="grid-template-columns:repeat(${steps.length},minmax(0,1fr));min-width:${minWidth}px">${steps.map((s,i)=>{const done=i<current,cur=i===current;return `<span class="tl-step ${done?'done':''} ${cur?'cur':''}"><i aria-hidden="true"></i><b>${esc(s[1])}</b></span>`;}).join('')}</div></div></div>`;
   return `<div class="progress-stack" data-progress-stack>${editorial}${research}</div>`;
 }
 function ring(parts,total){
@@ -881,6 +898,12 @@ function setResearchStageOptions(select,type,stage){
   const selected=steps.some(s=>s[0]===stage)?stage:steps[0][0];
   select.innerHTML=opts(steps.map(s=>[s[0],s[1]]),selected);
 }
+function setDeadlineStageOptions(select,type,stage){
+  if(!select)return;
+  const steps=(RESEARCH_TYPES[type]||RESEARCH_TYPES.other).steps;
+  const selected=stage===''?'':steps.some(s=>s[0]===stage)?stage:steps[0][0];
+  select.innerHTML=opts([['','Sin etapa vinculada'],...steps.map(s=>[s[0],s[1]])],selected);
+}
 function updateDrawerProgress(){
   const form=$('#drawerForm'),article=byId(openId);
   if(!form||!article)return;
@@ -908,6 +931,10 @@ function projStats(i){
   return {arts,total:arts.length,publ:arts.filter(a=>a.st==='publ').length,acc:arts.filter(a=>ACC.includes(a.st)).length,
     sent:arts.filter(a=>SENT.includes(a.st)).length,prep:arts.filter(a=>PROG.includes(a.st)).length,active:arts.filter(a=>!CLOSED.includes(a.st)).length};
 }
+function projectProgress(arts){
+  const progress=arts.filter(a=>!['rech','ret'].includes(a.st)).map(researchCompletion);
+  return progress.length?Math.round(progress.reduce((total,value)=>total+value,0)/progress.length):0;
+}
 function journalRows(){
   const m=new Map();
   A.forEach(a=>{
@@ -930,7 +957,7 @@ function allEvents(){
     a.h.forEach(h=>ev.push({d:h.d,id:a.id,label:ST[h.s].n,title:a.t,type:h.s,c:evColor(h.s),note:h.n||''}));
     (a.deadlines||[]).forEach(deadline=>{
       if(!deadline||!deadline.d||!deadline.title)return;
-      ev.push({d:deadline.d,id:a.id,label:deadline.title,title:a.t,type:'deadline',c:'#c2621e',note:projName(a)+(deadline.note?' · '+deadline.note:'')});
+      ev.push({d:deadline.d,id:a.id,label:deadline.title,title:a.t,type:'deadline',c:'#c2621e',note:projName(a)+(deadline.researchStageLabel?' · '+deadline.researchStageLabel:'')+(deadline.note?' · '+deadline.note:'')});
     });
     if(!CLOSED.includes(a.st)){
       const d=add(HOY,8+((a.id*7)%47));
@@ -944,7 +971,7 @@ function allEvents(){
 }
 function nextMilestone(a){
   const deadline=(a.deadlines||[]).filter(d=>d&&d.d>=HOY&&d.title).sort((x,y)=>x.d.localeCompare(y.d))[0];
-  if(deadline)return 'Fecha límite: '+deadline.title+' · '+fmt(deadline.d);
+  if(deadline)return 'Fecha límite: '+(deadline.researchStageLabel?deadline.researchStageLabel+' · ':'')+deadline.title+' · '+fmt(deadline.d);
   if(a.st==='publ')return 'Publicado el '+fmt(dOf(a,'publ')||last(a).d);
   if(a.st==='rech')return 'Cerrado el '+fmt(dOf(a,'rech')||last(a).d);
   if(a.st==='ret')return 'Retirado el '+fmt(dOf(a,'ret')||last(a).d);
@@ -953,46 +980,32 @@ function nextMilestone(a){
   return 'Envío previsto: '+fmt(add(HOY,12+(a.id%35)));
 }
 function stageLabel(a){return stage(a.st);}
+function attentionItems(){
+  const staleBefore=add(HOY,-30);
+  return A.map(a=>{
+    const reasons=[];
+    let priority=3;
+    if(['rmen','rmay','pares'].includes(a.st)){
+      reasons.push(`${ST[a.st].n} desde ${fmt(last(a).d)}`);
+      priority=1;
+    }
+    const overdue=(a.deadlines||[]).filter(d=>d&&d.title&&/^\d{4}-\d{2}-\d{2}$/.test(d.d||'')&&d.d<HOY).sort((x,y)=>x.d.localeCompare(y.d))[0];
+    if(overdue&&!CLOSED.includes(a.st)){
+      reasons.push(`Fecha límite vencida: ${overdue.title} · ${fmt(overdue.d)}`);
+      priority=0;
+    }
+    const researchDate=a.researchUpdatedAt||last(a).d;
+    if(PROG.includes(a.st)&&researchDate&&researchDate<=staleBefore){
+      reasons.push(`Sin avance metodológico desde ${fmt(researchDate)} · ${researchTypeLabel(a)} · ${researchStageLabel(a)}`);
+      priority=Math.min(priority,2);
+    }
+    return reasons.length?{a,reasons,priority,date:researchDate||last(a).d}:null;
+  }).filter(Boolean).sort((x,y)=>x.priority-y.priority||x.date.localeCompare(y.date)).slice(0,4);
+}
 
-function lastMonths(n){
-  const [y,m]=HOY.slice(0,7).split('-').map(Number);
-  const out=[];
-  for(let i=n-1;i>=0;i--){
-    const d=new Date(Date.UTC(y,m-1-i,1));
-    out.push(`${d.getUTCFullYear()}-${pad2(d.getUTCMonth()+1)}`);
-  }
-  return out;
-}
-function monthlyRows(n){
-  return lastMonths(n).map(ym=>({
-    m:ym,
-    label:MESES[+ym.slice(5,7)-1].slice(0,3),
-    full:MESES[+ym.slice(5,7)-1]+' de '+ym.slice(0,4),
-    a:A.filter(x=>x.h.some(h=>h.s==='env'&&h.d.startsWith(ym))).length,
-    b:A.filter(x=>x.h.some(h=>h.s==='publ'&&h.d.startsWith(ym))).length
-  }));
-}
-function svgGrouped(rows){
-  const W=760,H=280,PL=36,PR=8,PT=16,PB=34;
-  const max=Math.max(3,...rows.map(r=>Math.max(r.a,r.b)));
-  const iw=W-PL-PR,ih=H-PT-PB,step=iw/rows.length,bw=Math.min(20,step*.28);
-  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Envíos y publicaciones por mes durante los últimos doce meses">`;
-  for(let g=0;g<=4;g++){
-    const y=PT+ih-ih*g/4;
-    s+=`<line x1="${PL}" y1="${y}" x2="${W-PR}" y2="${y}" stroke="#e8eef2" stroke-width="1"/>`;
-    s+=`<text x="${PL-7}" y="${y+4}" text-anchor="end" font-size="10" fill="#4a5d6b">${Math.round(max*g/4)}</text>`;
-  }
-  rows.forEach((r,i)=>{
-    const cx=PL+step*(i+.5),ha=ih*r.a/max,hb=ih*r.b/max;
-    s+=`<rect x="${(cx-bw-2).toFixed(1)}" y="${(PT+ih-ha).toFixed(1)}" width="${bw.toFixed(1)}" height="${ha.toFixed(1)}" fill="#3b5f82" rx="1"><title>${r.full}: ${r.a} envíos</title></rect>`;
-    s+=`<rect x="${(cx+2).toFixed(1)}" y="${(PT+ih-hb).toFixed(1)}" width="${bw.toFixed(1)}" height="${hb.toFixed(1)}" fill="#2cb1cc" rx="1"><title>${r.full}: ${r.b} publicaciones</title></rect>`;
-    if(i%2===0)s+=`<text x="${cx}" y="${H-14}" text-anchor="middle" font-size="9.5" fill="#4a5d6b">${r.label}</text>`;
-  });
-  return s+'</svg>';
-}
 function svgHBars(rows){
   const W=560,lw=146,rowH=34,H=rows.length*rowH+12,max=Math.max(1,...rows.map(r=>r.v));
-  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Distribución de manuscritos por área clínica">`;
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Distribución de manuscritos">`;
   rows.forEach((r,i)=>{
     const y=8+i*rowH,barW=W-lw-46;
     s+=`<text x="0" y="${y+14}" font-size="11" fill="#10222f">${esc(short(r.l,25))}</text>`;
@@ -1011,7 +1024,7 @@ function vResumen(){
   const rate=pct(cnt(['publ']),cnt(['publ','rech']));
   const feed=activity(3);
   const up=allEvents().filter(e=>e.d>=HOY).slice(0,5);
-  const att=A.filter(a=>['rmen','rmay','pares'].includes(a.st)).sort((a,b)=>last(a).d.localeCompare(last(b).d)).slice(0,4);
+  const att=attentionItems();
   const maxTrk=Math.max(1,...KEYS.map(k=>cnt([k])));
   return `
   <section class="hero">
@@ -1099,15 +1112,15 @@ function vResumen(){
     </section>
   </div>
 
-  <div class="two">
+  <div class="two${att.length?'':' one'}">
     <section class="panel">
       <div class="sec-head"><div><p class="eyebrow">Agenda</p><h2>Próximos hitos</h2></div><a class="link" href="#calendario">Calendario</a></div>
       ${up.length?`<ul class="up-list">${up.map(e=>`<li><time>${fmtShort(e.d)}</time><i style="background:${e.c}"></i><span><b style="color:var(--navy)">${esc(e.label)}</b><br>${esc(short(e.title,66))}</span></li>`).join('')}</ul>`:'<p class="mut sm">No hay hitos próximos registrados.</p>'}
     </section>
-    <section class="panel">
-      <div class="sec-head"><div><p class="eyebrow">Seguimiento</p><h2>Requieren atención</h2></div><a class="link" href="#manuscritos">Ver todos</a></div>
-      ${att.length?`<ul class="attention">${att.map(a=>`<li><div><a href="#" data-open="${a.id}">${esc(short(a.t,82))}</a><small>${esc(a.j)} · ${ST[a.st].n} desde ${fmt(last(a).d)}</small></div>${badge(a.st,true)}</li>`).join('')}</ul>`:'<p class="mut sm">Ningún manuscrito requiere atención inmediata.</p>'}
-    </section>
+    ${att.length?`<section class="panel">
+      <div class="sec-head"><div><p class="eyebrow">Seguimiento</p><h2>Requieren atención</h2><p class="sm mut">Revisión pendiente, fecha vencida o 30 días sin avance metodológico.</p></div><a class="link" href="#manuscritos">Ver todos</a></div>
+      <ul class="attention">${att.map(item=>`<li><div><a href="#" data-open="${item.a.id}">${esc(short(item.a.t,82))}</a><small>${esc(item.reasons.join(' · '))}</small></div>${badge(item.a.st,true)}</li>`).join('')}</ul>
+    </section>`:''}
   </div>`;
 }
 
@@ -1238,7 +1251,7 @@ function vManuscritos(){
       ${tl(a)}
     </div>
     <div class="man-side">
-      <div><small>Próximo hito</small><b class="sm">${esc(nextMilestone(a))}</b></div>
+      <div class="man-next"><small>Próximo hito</small><b>${esc(nextMilestone(a))}</b></div>
       <span class="it-go">${ic('arrow')}</span>
     </div>
   </a>`).join(''):`<div class="empty"><b>No hay manuscritos en esta vista</b>Cambia de pestaña para consultar otros estados del ciclo editorial.</div>`}`;
@@ -1253,8 +1266,7 @@ function vProyectos(){
     const nextDeadline=st.arts.flatMap(a=>a.deadlines||[]).filter(d=>d&&d.d>=HOY&&d.title).sort((a,b)=>a.d.localeCompare(b.d))[0];
     const coords=TEAM.filter(t=>t.tipo==='especialidad'&&t.esp===esp).map(t=>t.nombre);
     const autores=[...new Set([...coords,...st.arts.flatMap(a=>a.au||[])])];
-    const maxPh=st.arts.length?Math.max(...st.arts.map(a=>ST[a.st]?ST[a.st].ph:0)):0;
-    const pct=st.arts.length?Math.round(((maxPh+1)/7)*100):0;
+    const pct=projectProgress(st.arts);
     const etapa=st.publ?'Publicado':st.acc?'Aceptado':st.sent?'En revisión':st.prep?'En preparación':'Sin manuscritos activos';
     return `<article class="proj is-esp" style="--esp-c:${col}">
       <div class="proj-top"><span class="tag">${esc(esp)}</span><span class="team">${autores.length} investigadores</span></div>
@@ -1262,7 +1274,7 @@ function vProyectos(){
       <div class="proj-meta">
         <span>Coordinación: <b>${esc(coords.length?coords.join(', '):'Por asignar')}</b></span>
         <span>Etapa actual: <b>${esc(etapa)}</b></span>
-        ${nextDeadline?`<span>Próxima fecha límite: <b>${esc(nextDeadline.title)} · ${fmt(nextDeadline.d)}</b></span>`:''}
+        ${nextDeadline?`<span>Próxima fecha límite: <b>${esc(nextDeadline.title)}${nextDeadline.researchStageLabel?' · '+esc(nextDeadline.researchStageLabel):''} · ${fmt(nextDeadline.d)}</b></span>`:''}
       </div>
       <div><div class="proj-l"><span>Avance de la línea</span><b>${pct}%</b></div>${pbar(pct,col)}</div>
       <div class="proj-stats">
@@ -1377,17 +1389,17 @@ function firstDecisionDays(a){
 }
 function vAnalitica(){
   const pubs=cnt(['publ']),sent=sentCount(),acc=cnt(ACC);
-  const decisions=cnt(['publ','rech']);
-  const rate=pct(pubs,decisions);
+  const accepted=cnt([...ACC,'publ']),decisions=accepted+cnt(['rech']);
+  const rate=decisions?pct(accepted,decisions):null;
   const dd=A.map(firstDecisionDays).filter(n=>n!=null&&n>=0);
   const pd=A.filter(a=>dOf(a,'env')&&dOf(a,'publ')).map(a=>Math.round((D(dOf(a,'publ'))-D(dOf(a,'env')))/864e5));
-  const rows=monthlyRows(12);
+  const statusRows=KEYS.map(key=>({l:ST[key].n,v:cnt([key]),c:ST[key].c})).filter(row=>row.v>0);
   const areas=[...new Set(A.map(projArea))].map((area,i)=>{
     const arts=A.filter(a=>projArea(a)===area);
     return {l:area,v:arts.length,c:AREA_C[i%AREA_C.length]};
   }).sort((a,b)=>b.v-a.v);
   const projectList=SUB?P.map((p,i)=>({p,i,s:projStats(i)})).filter(({p})=>p[0]===SUB):P.map((p,i)=>({p,i,s:projStats(i)}));
-  const projectRows=projectList.sort((a,b)=>b.s.total-a.s.total);
+  const projectRows=projectList.map(row=>({...row,progress:projectProgress(row.s.arts)})).sort((a,b)=>b.s.total-a.s.total);
   return `
   <div class="page-head">
     <p class="eyebrow">${SUB?esc(SUB):'Indicadores'}</p>
@@ -1398,16 +1410,15 @@ function vAnalitica(){
     <div class="kpi"><b>${A.length}</b><span>Manuscritos registrados</span><em>${projectList.length} ${projectList.length===1?'proyecto':'proyectos'} · ${new Set(A.flatMap(a=>a.au).filter(Boolean)).size} autores</em></div>
     <div class="kpi"><b>${sent}</b><span>Envíos acumulados</span><em>${cnt(['env'])} enviados sin respuesta</em></div>
     <div class="kpi"><b>${pubs}</b><span>Publicados</span><em>${A.filter(a=>a.st==='publ'&&(dOf(a,'publ')||'').startsWith('2026')).length} durante 2026</em></div>
-    <div class="kpi"><b>${rate}%</b><span>Tasa de aceptación</span><em>${pubs} de ${decisions} decisiones cerradas</em></div>
-    <div class="kpi"><b>${avg(dd)} días</b><span>Primera respuesta</span><em>Desde el envío hasta la primera decisión</em></div>
-    <div class="kpi"><b>${avg(pd)} días</b><span>Hasta publicación</span><em>Promedio en los trabajos publicados</em></div>
+    <div class="kpi"><b>${rate===null?'—':rate+'%'}</b><span>Tasa de aceptación</span><em>${decisions?accepted+' aceptados/publicados de '+decisions+' decisiones finales':'Se calcula al registrar decisiones de aceptación o rechazo'}</em></div>
+    <div class="kpi"><b>${dd.length?avg(dd)+' días':'—'}</b><span>Primera respuesta</span><em>${dd.length?'Promedio desde el envío hasta la primera decisión':'Faltan fechas de envío y primera decisión'}</em></div>
+    <div class="kpi"><b>${pd.length?avg(pd)+' días':'—'}</b><span>Hasta publicación</span><em>${pd.length?'Promedio desde el envío hasta la publicación':'Faltan fechas de envío y publicación'}</em></div>
     <div class="kpi"><b>${totalDocs()}</b><span>Documentos</span><em>${A.length?(totalDocs()/A.length).toFixed(1):'0.0'} por manuscrito</em></div>
     <div class="kpi"><b>${activeCount()}</b><span>Manuscritos activos</span><em>${acc} aceptados aún sin publicar</em></div>
   </div>
   <section class="chart-card">
-    <div class="sec-head"><div><p class="eyebrow">Ritmo editorial</p><h2>Envíos y publicaciones por mes</h2></div><span class="sm mut">Últimos 12 meses</span></div>
-    ${A.length?svgGrouped(rows):'<div class="empty"><b>Aún no hay datos</b>Registra el primer manuscrito para ver el ritmo editorial de los últimos doce meses.</div>'}
-    <div class="legend"><span><i style="background:#3b5f82"></i>Envíos</span><span><i style="background:#2cb1cc"></i>Publicaciones</span></div>
+    <div class="sec-head"><div><p class="eyebrow">Estado editorial</p><h2>Manuscritos por etapa</h2></div><span class="sm mut">Distribución actual</span></div>
+    ${statusRows.length?svgHBars(statusRows):'<div class="empty"><b>Aún no hay datos</b>Registra el primer manuscrito para ver su etapa editorial.</div>'}
   </section>
   <div class="two">
     <section class="chart-card">
@@ -1419,7 +1430,7 @@ function vAnalitica(){
       <div class="sec-head"><div><p class="eyebrow">Producción</p><h2>Rendimiento por proyecto</h2></div></div>
       <div class="table-wrap"><table>
         <thead><tr><th>Proyecto</th><th class="n">Manus.</th><th class="n">Publ.</th><th class="n">Rev.</th><th>Avance</th></tr></thead>
-        <tbody>${projectRows.length?projectRows.map(({p,i,s})=>`<tr><td><a href="#" data-open="${s.arts[0]?s.arts[0].id:0}">${esc(short(p[0],42))}</a><div class="it-sub">${esc(p[1])}</div></td><td class="n">${s.total}</td><td class="n">${s.publ}</td><td class="n">${s.sent}</td><td style="min-width:110px">${pbar(p[5],'var(--accent)')}<div class="it-sub">${p[5]}%</div></td></tr>`).join(''):'<tr><td colspan="5" class="mut sm">Aún no hay proyectos registrados.</td></tr>'}</tbody>
+        <tbody>${projectRows.length?projectRows.map(({p,s,progress})=>`<tr><td><a href="#" data-open="${s.arts[0]?s.arts[0].id:0}">${esc(short(p[0],42))}</a><div class="it-sub">${esc(p[1])}</div></td><td class="n">${s.total}</td><td class="n">${s.publ}</td><td class="n">${s.sent}</td><td style="min-width:110px">${pbar(progress,'var(--accent)')}<div class="it-sub">${progress}%</div></td></tr>`).join(''):'<tr><td colspan="5" class="mut sm">Aún no hay proyectos registrados.</td></tr>'}</tbody>
       </table></div>
     </section>
   </div>
@@ -1780,14 +1791,17 @@ function newDeadlineId(){
     ?window.crypto.randomUUID()
     :'dl-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
 }
-function deadlineRowHtml(d){
+function deadlineRowHtml(d,a){
   d=d||{};
+  const hasStage=Object.prototype.hasOwnProperty.call(d,'researchStage');
+  const stage=hasStage&&d.researchStage===''?'':researchSteps(a).some(s=>s[0]===d.researchStage)?d.researchStage:a.researchStage;
   return `<div class="deadline-row" data-deadline-row>
     <input type="hidden" data-deadline-id value="${esc(d.id||'')}">
     <div class="deadline-fields">
       <label class="fld">Hito de entrega<input type="text" maxlength="120" data-deadline-title value="${esc(d.title||'')}" placeholder="Ej. Entrega del borrador"></label>
       <label class="fld">Fecha límite<input type="date" data-deadline-date value="${esc(d.d||'')}"></label>
     </div>
+    <label class="fld">Etapa metodológica vinculada<select data-deadline-stage>${opts([['','Sin etapa vinculada'],...researchSteps(a).map(s=>[s[0],s[1]])],stage||'')}</select></label>
     <label class="fld">Nota (opcional)<input type="text" maxlength="300" data-deadline-note value="${esc(d.note||'')}" placeholder="Detalle breve para el equipo"></label>
     <button class="btn l sm" type="button" data-deadline-remove>Quitar fecha</button>
   </div>`;
@@ -1796,8 +1810,8 @@ function deadlineEditorHtml(a){
   const deadlines=Array.isArray(a.deadlines)?a.deadlines:[];
   return `<div class="dr-sec">
     <h3>Deadlines del proyecto</h3>
-    <p class="sm mut" style="margin-top:4px">Las fechas se mostrarán a los miembros de esta especialidad y a quienes estén seleccionados como autores de este manuscrito.</p>
-    <div class="deadline-list" data-deadline-list>${deadlines.map(deadlineRowHtml).join('')}</div>
+    <p class="sm mut deadline-editor-desc">Vincula cada fecha con una etapa metodológica. Se mostrará junto al plazo a los miembros asignados a este proyecto.</p>
+    <div class="deadline-list" data-deadline-list>${deadlines.map(d=>deadlineRowHtml(d,a)).join('')}</div>
     <p class="deadline-empty"${deadlines.length?' hidden':''}>Aún no hay fechas límite.</p>
     <button class="btn l sm" type="button" data-deadline-add style="margin-top:10px">${ic('calendar')}Añadir fecha límite</button>
   </div>`;
@@ -2147,6 +2161,9 @@ document.addEventListener('change',e=>{
       if(PROG.includes(statusSelect.value))statusSelect.value=researchEditorialStage(type,stageSelect.value);
       else stageSelect.value=researchStageForEditorial(type,statusSelect.value,stageSelect.value);
     }
+    if(e.target.id==='researchType'){
+      document.querySelectorAll('[data-deadline-stage]').forEach(select=>setDeadlineStageOptions(select,type,select.value));
+    }
     updateDrawerProgress();
     return;
   }
@@ -2217,18 +2234,20 @@ document.addEventListener('submit',async e=>{
     const fd=new FormData(form);
     const prevSt=a.st;
     const st=String(fd.get('st')||a.st);
+    const prevResearchType=a.researchType,prevResearchStage=a.researchStage;
+    const d=String(fd.get('d')||HOY);
     const selectedType=String(fd.get('researchType')||'other');
     a.researchType=RESEARCH_TYPES[selectedType]?selectedType:'other';
     a.researchStage=String(fd.get('researchStage')||'');
     normalizeResearch(a);
-    if(SENT.includes(st)||ACC.includes(st)||st==='publ')a.researchStage=researchSteps(a)[researchSteps(a).length-1][0];
-    const d=String(fd.get('d')||HOY);
+    if(prevResearchType!==a.researchType||prevResearchStage!==a.researchStage)a.researchUpdatedAt=d;
     const n=String(fd.get('n')||'').trim()||ST[st].note;
     if(st!==a.st||d!==last(a).d){
       a.h.push({s:st,d,n});
       a.h.sort((p,q)=>p.d.localeCompare(q.d));
       a.st=st;
     }
+    a.researchProgress=researchCompletion(a);
     const auVal=String(fd.get('au')||'').split(',').map(s=>s.trim()).filter(Boolean);
     if(auVal.length)a.au=auVal;
     a.j=String(fd.get('j')||'').trim()||'Por definir';
@@ -2247,7 +2266,9 @@ document.addEventListener('submit',async e=>{
       const note=row.querySelector('[data-deadline-note]').value.trim();
       if(!title&&!date&&!note)continue;
       if(!title||!date){toast('Completa el hito y la fecha límite, o quita la fila vacía.');row.querySelector(!title?'[data-deadline-title]':'[data-deadline-date]').focus();return;}
-      deadlines.push({id:row.querySelector('[data-deadline-id]').value||newDeadlineId(),title,d:date,note});
+      const researchStage=row.querySelector('[data-deadline-stage]').value;
+      const methodStage=researchSteps(a).find(s=>s[0]===researchStage);
+      deadlines.push({id:row.querySelector('[data-deadline-id]').value||newDeadlineId(),title,d:date,note,researchStage,researchStageLabel:methodStage?methodStage[1]:''});
     }
     a.deadlines=deadlines;
     const saved=await save();
@@ -2296,7 +2317,7 @@ document.addEventListener('submit',async e=>{
     const pi=parseInt($('#np').value,10);
     const p=P[pi]?pi:-1;
     const au=$('#nau').value.split(',').map(s=>s.trim()).filter(Boolean);
-    const a={id,t,p,esp:SUB||$('#nesp').value||(P[p]?P[p][0]:''),j:$('#nj').value.trim()||'Por definir',st,researchType:$('#nrt').value||'other',researchStage:$('#nrs').value||'question',au:au.length?au:[ME],doi:'',h:[{s:st,d,n:'Artículo registrado en el panel.'}],x:[]};
+    const a={id,t,p,esp:SUB||$('#nesp').value||(P[p]?P[p][0]:''),j:$('#nj').value.trim()||'Por definir',st,researchType:$('#nrt').value||'other',researchStage:$('#nrs').value||'question',researchUpdatedAt:d,au:au.length?au:[ME],doi:'',h:[{s:st,d,n:'Artículo registrado en el panel.'}],x:[]};
     normalizeResearch(a);
     const nuevos=[...$('#nfile').files];
     A.push(a);save();
