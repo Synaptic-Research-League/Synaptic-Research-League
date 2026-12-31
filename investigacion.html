@@ -280,8 +280,10 @@ td a:hover{text-decoration:underline}
 .proj-stats span{font-size:10px;color:var(--mut);line-height:1.25}
 .proj-stats b{display:block;font:600 17px/1 var(--serif);color:var(--navy);margin-bottom:3px}
 .proj-ms{display:grid;gap:5px}
-.proj-ms a{display:flex;align-items:center;gap:7px;text-decoration:none;font-size:11.5px;color:var(--ink);min-width:0}
-.proj-ms a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.proj-ms a{display:flex;align-items:center;gap:7px;min-width:0;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:#fff;text-decoration:none;font-size:11.5px;color:var(--ink);transition:background .15s,border-color .15s,box-shadow .15s}
+.proj-ms a:hover{background:var(--soft);border-color:var(--blue);box-shadow:0 2px 7px rgba(14,40,58,.08)}
+.proj-ms a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.proj-ms a>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .proj-ms .badge{flex:none}
 
 /* Calendario */
@@ -375,6 +377,11 @@ td a:hover{text-decoration:underline}
 .dr-form{display:grid;gap:8px;margin-top:10px}
 .dr-form .row2{display:flex;gap:8px;flex-wrap:wrap}
 .dr-form select,.dr-form input{flex:1;min-width:150px}
+.deadline-list{display:grid;gap:10px;margin-top:10px}
+.deadline-row{padding:10px;border:1px solid var(--line);border-radius:var(--r);background:#fbfcfd}
+.deadline-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px}
+.deadline-row .fld{margin:6px 0 4px}
+.deadline-empty{margin-top:10px;font-size:12px;color:var(--mut)}
 .docs{width:100%;border-collapse:collapse;margin-top:8px}
 .docs td{padding:8px 6px;border-bottom:1px solid var(--line2);font-size:12px;vertical-align:middle}
 .docs .fname{display:flex;align-items:center;gap:8px;min-width:0}
@@ -435,6 +442,7 @@ dialog::backdrop{background:rgba(14,40,58,.45)}
   .dr-meta{grid-template-columns:1fr}
   .proj-stats{grid-template-columns:1fr 1fr}
   .dr-form .row2{flex-direction:column}
+  .deadline-fields{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
@@ -614,8 +622,8 @@ function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.v===5&
 let cloudOk=false,SNAP=new Map(),cola=Promise.resolve();
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify({v:5,articles:A}));}catch(e){}}
 function save(){
-  if(!cloudOk){saveLocal();toast('Sin conexión con la nube: el cambio quedó solo en este navegador.');return cola;}
-  cola=cola.then(syncCloud).catch(err=>{console.error(err);saveLocal();toast('No se pudo guardar en la nube.');});
+  if(!cloudOk){saveLocal();toast('Sin conexión con la nube: el cambio quedó solo en este navegador.');return cola.then(()=>false);}
+  cola=cola.then(syncCloud).then(()=>true).catch(err=>{console.error(err);saveLocal();toast('No se pudo guardar en la nube.');return false;});
   return cola;
 }
 async function syncCloud(){
@@ -644,7 +652,7 @@ async function syncCloud(){
     SNAP.delete(id);
   }
 }
-const normalize=a=>{if(!Array.isArray(a.au))a.au=[];if(!Array.isArray(a.h))a.h=[];if(!Array.isArray(a.x))a.x=[];if(!a.doi)a.doi='';return a;};
+const normalize=a=>{if(!Array.isArray(a.au))a.au=[];if(!Array.isArray(a.h))a.h=[];if(!Array.isArray(a.x))a.x=[];if(!Array.isArray(a.deadlines))a.deadlines=[];if(!a.esp&&P[Number(a.p)])a.esp=P[Number(a.p)][0];if(!a.doi)a.doi='';return a;};
 async function loadCloud(){
   try{
     const {data,error}=await SRL.sb.from('panel_articulos').select('id,data').order('id');
@@ -665,7 +673,7 @@ async function loadCloud(){
   await syncAllPubs();
 }
 let A=load()||[];
-A.forEach(a=>{if(!Array.isArray(a.au))a.au=[];if(!Array.isArray(a.h))a.h=[];if(!Array.isArray(a.x))a.x=[];if(!a.doi)a.doi='';});
+A.forEach(a=>{if(!Array.isArray(a.au))a.au=[];if(!Array.isArray(a.h))a.h=[];if(!Array.isArray(a.x))a.x=[];if(!Array.isArray(a.deadlines))a.deadlines=[];if(!a.esp&&P[Number(a.p)])a.esp=P[Number(a.p)][0];if(!a.doi)a.doi='';});
 
 /* ===== Cuenta, roles y modo de trabajo ===== */
 const ME=SRL.user.nombre; /* nombre y rol reales, leídos de Supabase tras iniciar sesión */
@@ -712,7 +720,11 @@ let CAL=(function(){
 })();
 function saveCal(){try{localStorage.setItem(CAL_KEY,JSON.stringify(CAL));}catch(e){}}
 function importantEvents(limit){
-  return CAL.filter(c=>c.imp&&c.d>=HOY).sort((a,b)=>a.d.localeCompare(b.d)).slice(0,limit||5);
+  const custom=CAL.filter(c=>c.imp&&c.d>=HOY);
+  const deadlines=A.flatMap(a=>(a.deadlines||[]).filter(d=>d&&d.d>=HOY&&d.title).map(d=>({
+    d:d.d,title:d.title,label:'Fecha límite · '+projName(a),note:a.t+(d.note?' · '+d.note:''),imp:true
+  })));
+  return custom.concat(deadlines).sort((a,b)=>a.d.localeCompare(b.d)).slice(0,limit||5);
 }
 
 /* ===== Formulario de postulación (Google Forms) ===== */
@@ -821,6 +833,10 @@ function allEvents(){
   const ev=[];
   A.forEach(a=>{
     a.h.forEach(h=>ev.push({d:h.d,id:a.id,label:ST[h.s].n,title:a.t,type:h.s,c:evColor(h.s),note:h.n||''}));
+    (a.deadlines||[]).forEach(deadline=>{
+      if(!deadline||!deadline.d||!deadline.title)return;
+      ev.push({d:deadline.d,id:a.id,label:deadline.title,title:a.t,type:'deadline',c:'#c2621e',note:projName(a)+(deadline.note?' · '+deadline.note:'')});
+    });
     if(!CLOSED.includes(a.st)){
       const d=add(HOY,8+((a.id*7)%47));
       const label=ACC.includes(a.st)?'Publicación prevista':PROG.includes(a.st)?'Entrega interna prevista':'Decisión editorial estimada';
@@ -832,6 +848,8 @@ function allEvents(){
   return ev;
 }
 function nextMilestone(a){
+  const deadline=(a.deadlines||[]).filter(d=>d&&d.d>=HOY&&d.title).sort((x,y)=>x.d.localeCompare(y.d))[0];
+  if(deadline)return 'Fecha límite: '+deadline.title+' · '+fmt(deadline.d);
   if(a.st==='publ')return 'Publicado el '+fmt(dOf(a,'publ')||last(a).d);
   if(a.st==='rech')return 'Cerrado el '+fmt(dOf(a,'rech')||last(a).d);
   if(a.st==='ret')return 'Retirado el '+fmt(dOf(a,'ret')||last(a).d);
@@ -1137,6 +1155,7 @@ function vProyectos(){
   const cards=list.map(([p,i])=>{
     const esp=p[0], st=projStats(i), col=ESP_C[esp]||'#0894ad';
     const recent=st.arts.slice().sort((a,b)=>last(b).d.localeCompare(last(a).d)).slice(0,3);
+    const nextDeadline=st.arts.flatMap(a=>a.deadlines||[]).filter(d=>d&&d.d>=HOY&&d.title).sort((a,b)=>a.d.localeCompare(b.d))[0];
     const coords=TEAM.filter(t=>t.tipo==='especialidad'&&t.esp===esp).map(t=>t.nombre);
     const autores=[...new Set([...coords,...st.arts.flatMap(a=>a.au||[])])];
     const maxPh=st.arts.length?Math.max(...st.arts.map(a=>ST[a.st]?ST[a.st].ph:0)):0;
@@ -1148,6 +1167,7 @@ function vProyectos(){
       <div class="proj-meta">
         <span>Coordinación: <b>${esc(coords.length?coords.join(', '):'Por asignar')}</b></span>
         <span>Etapa actual: <b>${esc(etapa)}</b></span>
+        ${nextDeadline?`<span>Próxima fecha límite: <b>${esc(nextDeadline.title)} · ${fmt(nextDeadline.d)}</b></span>`:''}
       </div>
       <div><div class="proj-l"><span>Avance de la línea</span><b>${pct}%</b></div>${pbar(pct,col)}</div>
       <div class="proj-stats">
@@ -1237,6 +1257,7 @@ function vCalendario(){
       <span><i style="background:#2f6fb0"></i>Envío o revisión</span>
       <span><i style="background:#b8860b"></i>Decisión pendiente</span>
       <span><i style="background:#a92e2e"></i>Cierre</span>
+      <span><i style="background:#c2621e"></i>Fecha límite del proyecto</span>
       <span><i style="background:#0a7b94"></i>Fecha propia</span>
       <span><i style="background:#c2621e"></i>Evento importante</span>
     </div>
@@ -1659,6 +1680,33 @@ function docsHtml(a){
 function histHtml(a){
   return `<ol class="hist">${a.h.slice().reverse().map(h=>`<li style="--c:${ST[h.s].c}"><div class="hd">${fmt(h.d)} · ${rel(h.d)}</div><b>${ST[h.s].n}</b>${h.n?`<p>${esc(h.n)}</p>`:''}</li>`).join('')}</ol>`;
 }
+function newDeadlineId(){
+  return window.crypto&&typeof window.crypto.randomUUID==='function'
+    ?window.crypto.randomUUID()
+    :'dl-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+}
+function deadlineRowHtml(d){
+  d=d||{};
+  return `<div class="deadline-row" data-deadline-row>
+    <input type="hidden" data-deadline-id value="${esc(d.id||'')}">
+    <div class="deadline-fields">
+      <label class="fld">Hito de entrega<input type="text" maxlength="120" data-deadline-title value="${esc(d.title||'')}" placeholder="Ej. Entrega del borrador"></label>
+      <label class="fld">Fecha límite<input type="date" data-deadline-date value="${esc(d.d||'')}"></label>
+    </div>
+    <label class="fld">Nota (opcional)<input type="text" maxlength="300" data-deadline-note value="${esc(d.note||'')}" placeholder="Detalle breve para el equipo"></label>
+    <button class="btn l sm" type="button" data-deadline-remove>Quitar fecha</button>
+  </div>`;
+}
+function deadlineEditorHtml(a){
+  const deadlines=Array.isArray(a.deadlines)?a.deadlines:[];
+  return `<div class="dr-sec">
+    <h3>Deadlines del proyecto</h3>
+    <p class="sm mut" style="margin-top:4px">Las fechas se mostrarán a los miembros de esta especialidad y a quienes estén seleccionados como autores de este manuscrito.</p>
+    <div class="deadline-list" data-deadline-list>${deadlines.map(deadlineRowHtml).join('')}</div>
+    <p class="deadline-empty"${deadlines.length?' hidden':''}>Aún no hay fechas límite.</p>
+    <button class="btn l sm" type="button" data-deadline-add style="margin-top:10px">${ic('calendar')}Añadir fecha límite</button>
+  </div>`;
+}
 function drawerHtml(a){
   return `
   <div class="dr-top">
@@ -1700,6 +1748,7 @@ function drawerHtml(a){
       </div>
       ${SUB?'':`<select name="esp" aria-label="Especialidad">${opts([['','Sin especialidad'],...ESPS.map(e=>[e,e])],a.esp||'')}</select>`}
     </div>
+    ${canAdmin()?deadlineEditorHtml(a):''}
     <div class="dr-sec" style="padding-top:14px;border-top:0">
       <button class="btn" type="submit">${ic('check')}Guardar cambios</button>
     </div>
@@ -1896,6 +1945,26 @@ function go(hash){
 
 /* ===== Interacción ===== */
 document.addEventListener('click',e=>{
+  const deadlineAdd=e.target.closest('[data-deadline-add]');
+  if(deadlineAdd){
+    e.preventDefault();
+    if(!requireAdmin('Solo administradores pueden editar las fechas límite.'))return;
+    const sec=deadlineAdd.closest('.dr-sec'),list=sec&&sec.querySelector('[data-deadline-list]');
+    if(!list)return;
+    list.insertAdjacentHTML('beforeend',deadlineRowHtml({id:newDeadlineId()}));
+    const empty=sec.querySelector('.deadline-empty');if(empty)empty.hidden=true;
+    list.lastElementChild.querySelector('[data-deadline-title]').focus();
+    return;
+  }
+  const deadlineRemove=e.target.closest('[data-deadline-remove]');
+  if(deadlineRemove){
+    e.preventDefault();
+    if(!requireAdmin('Solo administradores pueden editar las fechas límite.'))return;
+    const sec=deadlineRemove.closest('.dr-sec'),list=sec&&sec.querySelector('[data-deadline-list]');
+    deadlineRemove.closest('[data-deadline-row]').remove();
+    const empty=sec&&sec.querySelector('.deadline-empty');if(empty&&list)empty.hidden=list.children.length>0;
+    return;
+  }
   const auChip=e.target.closest('[data-au-name]');
   if(auChip){
     e.preventDefault();
@@ -2037,8 +2106,19 @@ document.addEventListener('submit',async e=>{
       const espSel=String(fd.get('esp')||'');
       a.esp=espSel||(P[a.p]?P[a.p][0]:'');
     }
-    save();render();openDrawer(a.id);
-    toast('Cambios del manuscrito guardados');
+    const deadlines=[];
+    for(const row of form.querySelectorAll('[data-deadline-row]')){
+      const title=row.querySelector('[data-deadline-title]').value.trim();
+      const date=row.querySelector('[data-deadline-date]').value;
+      const note=row.querySelector('[data-deadline-note]').value.trim();
+      if(!title&&!date&&!note)continue;
+      if(!title||!date){toast('Completa el hito y la fecha límite, o quita la fila vacía.');row.querySelector(!title?'[data-deadline-title]':'[data-deadline-date]').focus();return;}
+      deadlines.push({id:row.querySelector('[data-deadline-id]').value||newDeadlineId(),title,d:date,note});
+    }
+    a.deadlines=deadlines;
+    const saved=await save();
+    render();openDrawer(a.id);
+    if(saved)toast('Cambios del manuscrito y sus fechas límite guardados');
     if(st==='publ')publicar(a);else if(prevSt==='publ')despublicar(a);
     return;
   }
